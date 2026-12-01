@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from gtfsrepair.repairs.scope import IN_SCOPE
+from tools import lines
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ("README.md", "docs/LIMITS.md", "docs/METHOD.md", "docs/LINES.md", "docs/PRODUCTION.md")
@@ -305,6 +306,7 @@ BLOCKS = {
     "codes": codes,
     "reliability": reliability,
     "choices": choices,
+    "lines": lines.page,
     "load": load,
     "bench": bench,
 }

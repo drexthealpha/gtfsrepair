@@ -113,6 +113,10 @@ Drawn by rule with a seed, not picked ([`eval/draw.py`](eval/draw.py)).
 <!-- numbers:compare_eval -->
 | tool | feeds at 0 errors | trips lost | changes cited | certificates that verify | errors left |
 |---|---:|---:|---:|---:|---:|
+| gtfsrepair | 14 of 20 | 0 | 179,091 of 179,091 | 20 | 12,961 |
+| other tool A, safe fixes | 0 of 20 | 0 | none | 0 | 57,957 |
+| other tool A, all fixes | 0 of 20 | 15 | none | 0 | 58,191 |
+| other tool B, drop errors | 7 of 20 | 21 | none | 0 | 16,768 |
 <!-- /numbers -->
 
 ## Check it yourself

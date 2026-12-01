@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "description": "What a user sends.",
+  "properties": {
+    "feed_url": {
+      "default": "",
+      "maxLength": 2048,
+      "title": "Feed Url",
+      "type": "string"
+    },
+    "sha256": {
+      "default": "",
+      "pattern": "^([0-9a-f]{64})?$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "fault": {
+      "default": "",
+      "enum": [
+        "",
+        "429",
+        "529",
+        "timeout",
+        "kill_mid_job"
+      ],
+      "title": "Fault",
+      "type": "string"
+    }
+  },
+  "title": "JobRequest",
+  "type": "object",
+  "examples": [
+    {
+      "feed_url": "https://files.mobilitydatabase.org/feed.zip",
+      "sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+      "fault": ""
+    }
+  ]
+}

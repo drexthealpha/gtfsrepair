@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "description": "One line on the job page.",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "seq": {
+      "title": "Seq",
+      "type": "integer"
+    },
+    "at": {
+      "title": "At",
+      "type": "string"
+    },
+    "node": {
+      "title": "Node",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "job_id",
+    "seq",
+    "at",
+    "node",
+    "text"
+  ],
+  "title": "JobEvent",
+  "type": "object",
+  "examples": [
+    {
+      "job_id": "j_1",
+      "seq": 1,
+      "at": "2026-12-05T10:00:00Z",
+      "node": "validate",
+      "text": "17 errors, 3,277 trips"
+    }
+  ]
+}

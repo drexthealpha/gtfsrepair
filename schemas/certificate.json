@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "ValidatorRef": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "jar_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Jar Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "jar_sha256"
+      ],
+      "title": "ValidatorRef",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "What a third party re-checks with tools/verify_certificate.py.",
+  "properties": {
+    "schema": {
+      "const": "gtfsrepair.certificate/1",
+      "default": "gtfsrepair.certificate/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "input_zip_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Zip Sha256",
+      "type": "string"
+    },
+    "output_zip_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Output Zip Sha256",
+      "type": "string"
+    },
+    "change_list_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Change List Sha256",
+      "type": "string"
+    },
+    "validator": {
+      "$ref": "#/$defs/ValidatorRef"
+    },
+    "errors_before": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Errors Before",
+      "type": "object"
+    },
+    "errors_after": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Errors After",
+      "type": "object"
+    },
+    "invariants": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Invariants",
+      "type": "object"
+    },
+    "verdict": {
+      "enum": [
+        "repaired",
+        "improved",
+        "unchanged",
+        "already_valid"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "changes": {
+      "title": "Changes",
+      "type": "integer"
+    },
+    "agency_decisions": {
+      "title": "Agency Decisions",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "job_id",
+    "created_at",
+    "input_zip_sha256",
+    "output_zip_sha256",
+    "change_list_sha256",
+    "validator",
+    "errors_before",
+    "errors_after",
+    "invariants",
+    "verdict",
+    "changes",
+    "agency_decisions"
+  ],
+  "title": "Certificate",
+  "type": "object",
+  "examples": [
+    {
+      "schema": "gtfsrepair.certificate/1",
+      "job_id": "j_1",
+      "created_at": "2026-12-05T10:00:00Z",
+      "input_zip_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+      "output_zip_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+      "change_list_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+      "validator": {
+        "version": "9.0.0",
+        "jar_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf"
+      },
+      "errors_before": {
+        "duplicate_key": 17
+      },
+      "errors_after": {},
+      "invariants": {
+        "I1_no_loss": {
+          "pass": true,
+          "trips": [
+            3277,
+            3277
+          ]
+        }
+      },
+      "verdict": "repaired",
+      "changes": 17,
+      "agency_decisions": 0
+    }
+  ]
+}

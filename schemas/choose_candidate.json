@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "description": "Claude's reply to one choice.",
+  "properties": {
+    "choice": {
+      "description": "Index of the chosen candidate",
+      "minimum": 0,
+      "title": "Choice",
+      "type": "integer"
+    },
+    "reason": {
+      "maxLength": 400,
+      "title": "Reason",
+      "type": "string"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    }
+  },
+  "required": [
+    "choice",
+    "reason",
+    "confidence"
+  ],
+  "title": "ChooseCandidate",
+  "type": "object",
+  "examples": [
+    {
+      "choice": 0,
+      "reason": "The other trips of the block are on route 1.",
+      "confidence": "high"
+    }
+  ]
+}

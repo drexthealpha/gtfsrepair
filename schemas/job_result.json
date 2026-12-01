@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "JobStatus": {
+      "description": "The life of a job.",
+      "enum": [
+        "queued",
+        "running",
+        "killed",
+        "failed",
+        "done"
+      ],
+      "title": "JobStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The end of a job.",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/JobStatus"
+    },
+    "verdict": {
+      "default": "",
+      "title": "Verdict",
+      "type": "string"
+    },
+    "errors_before": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Errors Before",
+      "type": "object"
+    },
+    "errors_after": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Errors After",
+      "type": "object"
+    },
+    "trips": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Trips",
+      "type": "array"
+    },
+    "changes": {
+      "default": 0,
+      "title": "Changes",
+      "type": "integer"
+    },
+    "agency_decisions": {
+      "default": 0,
+      "title": "Agency Decisions",
+      "type": "integer"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    }
+  },
+  "required": [
+    "job_id",
+    "status"
+  ],
+  "title": "JobResult",
+  "type": "object",
+  "examples": [
+    {
+      "job_id": "j_1",
+      "status": "done",
+      "verdict": "repaired",
+      "errors_before": {
+        "duplicate_key": 17
+      },
+      "errors_after": {},
+      "trips": [
+        3277,
+        3277
+      ],
+      "changes": 17,
+      "agency_decisions": 0
+    }
+  ]
+}

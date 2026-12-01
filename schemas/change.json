@@ -1,0 +1,156 @@
+{
+  "$defs": {
+    "Candidate": {
+      "additionalProperties": false,
+      "description": "One valid value Claude may pick. `value` None in a row case means the row is removed.",
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "evidence": {
+          "default": "",
+          "title": "Evidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Method": {
+      "description": "How a new value was found.",
+      "enum": [
+        "computed",
+        "claude_choice",
+        "agency_decision"
+      ],
+      "title": "Method",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One edited cell or removed duplicate row, with the rule it satisfies.",
+  "properties": {
+    "change_id": {
+      "title": "Change Id",
+      "type": "string"
+    },
+    "file": {
+      "title": "File",
+      "type": "string"
+    },
+    "csv_row_number": {
+      "title": "Csv Row Number",
+      "type": "integer"
+    },
+    "key": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Key",
+      "type": "object"
+    },
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "old_value": {
+      "title": "Old Value",
+      "type": "string"
+    },
+    "new_value": {
+      "title": "New Value",
+      "type": "string"
+    },
+    "notice_code": {
+      "title": "Notice Code",
+      "type": "string"
+    },
+    "notice_url": {
+      "title": "Notice Url",
+      "type": "string"
+    },
+    "gtfs_reference_url": {
+      "title": "Gtfs Reference Url",
+      "type": "string"
+    },
+    "rule_quote": {
+      "title": "Rule Quote",
+      "type": "string"
+    },
+    "method": {
+      "$ref": "#/$defs/Method"
+    },
+    "candidates": {
+      "items": {
+        "$ref": "#/$defs/Candidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+    },
+    "evidence": {
+      "default": "",
+      "title": "Evidence",
+      "type": "string"
+    },
+    "model": {
+      "default": "",
+      "title": "Model",
+      "type": "string"
+    },
+    "explanation": {
+      "default": "",
+      "title": "Explanation",
+      "type": "string"
+    },
+    "validator_version": {
+      "default": "9.0.0",
+      "title": "Validator Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "change_id",
+    "file",
+    "csv_row_number",
+    "key",
+    "field",
+    "old_value",
+    "new_value",
+    "notice_code",
+    "notice_url",
+    "gtfs_reference_url",
+    "rule_quote",
+    "method"
+  ],
+  "title": "Change",
+  "type": "object",
+  "examples": [
+    {
+      "change_id": "c1",
+      "file": "fare_rules.txt",
+      "csv_row_number": 19,
+      "key": {
+        "fare_id": "1",
+        "route_id": "4098"
+      },
+      "field": "*",
+      "old_value": "1,4098,,,",
+      "new_value": "",
+      "notice_code": "duplicate_key",
+      "notice_url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule",
+      "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#fare_rulestxt",
+      "rule_quote": "Primary key (*)",
+      "method": "computed",
+      "evidence": "an exact copy of row 2, which is kept"
+    }
+  ]
+}

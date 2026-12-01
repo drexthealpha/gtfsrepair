@@ -1,0 +1,79 @@
+{
+  "additionalProperties": false,
+  "description": "A problem with no safe automatic answer. Nothing was edited.",
+  "properties": {
+    "notice_code": {
+      "title": "Notice Code",
+      "type": "string"
+    },
+    "file": {
+      "title": "File",
+      "type": "string"
+    },
+    "csv_row_number": {
+      "title": "Csv Row Number",
+      "type": "integer"
+    },
+    "key": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Key",
+      "type": "object"
+    },
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "options": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "count": {
+      "default": 1,
+      "title": "Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "notice_code",
+    "file",
+    "csv_row_number",
+    "key",
+    "field",
+    "value",
+    "reason",
+    "options"
+  ],
+  "title": "AgencyDecision",
+  "type": "object",
+  "examples": [
+    {
+      "notice_code": "foreign_key_violation",
+      "file": "trips.txt",
+      "csv_row_number": 2,
+      "key": {
+        "trip_id": "T1"
+      },
+      "field": "service_id",
+      "value": "WK",
+      "reason": "8 rows name a service_id that calendar.txt does not hold.",
+      "options": [
+        "add the missing row",
+        "remove these rows"
+      ],
+      "count": 8
+    }
+  ]
+}

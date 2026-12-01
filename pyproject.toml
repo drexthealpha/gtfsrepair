@@ -28,6 +28,7 @@ packages = ["src/gtfsrepair"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "rules" = "gtfsrepair/rules"
+"prompts" = "gtfsrepair/prompts"
 
 [tool.ruff]
 line-length = 100

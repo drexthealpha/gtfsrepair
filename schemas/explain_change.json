@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "description": "Claude's explanation of one change group.",
+  "properties": {
+    "change_id": {
+      "title": "Change Id",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 300,
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "change_id",
+    "text"
+  ],
+  "title": "ExplainChange",
+  "type": "object",
+  "examples": [
+    {
+      "change_id": "c1",
+      "text": "Row 19 repeated row 2, so it was removed."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "additionalProperties": false,
+  "description": "One finished node. Posting the same one twice is a no-op.",
+  "properties": {
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "round": {
+      "title": "Round",
+      "type": "integer"
+    },
+    "node": {
+      "title": "Node",
+      "type": "string"
+    },
+    "inputs_sha256": {
+      "title": "Inputs Sha256",
+      "type": "string"
+    },
+    "output_sha256": {
+      "title": "Output Sha256",
+      "type": "string"
+    },
+    "ms": {
+      "title": "Ms",
+      "type": "integer"
+    },
+    "model": {
+      "default": "",
+      "title": "Model",
+      "type": "string"
+    },
+    "tokens": {
+      "default": 0,
+      "title": "Tokens",
+      "type": "integer"
+    },
+    "dollars": {
+      "default": 0.0,
+      "title": "Dollars",
+      "type": "number"
+    },
+    "request_id": {
+      "default": "",
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "job_id",
+    "round",
+    "node",
+    "inputs_sha256",
+    "output_sha256",
+    "ms"
+  ],
+  "title": "Checkpoint",
+  "type": "object",
+  "examples": [
+    {
+      "job_id": "j_1",
+      "round": 1,
+      "node": "repair(duplicates)",
+      "inputs_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+      "output_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+      "ms": 12
+    }
+  ]
+}

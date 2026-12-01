@@ -23,7 +23,7 @@ from typing import Any
 from gtfsrepair.errors import GtfsRepairError
 from gtfsrepair.http.client import download, get_text
 from gtfsrepair.orchestrator.refine import case_to_json
-from gtfsrepair.repairs.base import RepairContext
+from gtfsrepair.repairs.base import ChoiceCase, RepairContext
 from gtfsrepair.repairs.families import FAMILIES, detect, plan
 from gtfsrepair.repairs.geometry import meters
 from gtfsrepair.repairs.scope import IN_SCOPE
@@ -42,6 +42,8 @@ CHOICE_FAMILIES = {
 CHOICE_CODES = frozenset().union(*(item.codes for item in FAMILIES if item.name in CHOICE_FAMILIES))
 MAX_ZIP = 150_000_000
 PLACE_M = 150.0
+RULE_SHARE = 0.95
+MIN_KEYS = 10
 
 
 @dataclass(frozen=True)
@@ -174,6 +176,39 @@ def _row_label(case: dict[str, Any], old: RepairContext, new: RepairContext) -> 
     return _unknown("N+1 holds another row for the key")
 
 
+def _rule_label(case: ChoiceCase, old: RepairContext, new: RepairContext) -> dict[str, Any]:
+    """The rule whose kept rows are the rows of N+1 for nearly every key, when only one is."""
+    file = case.cells[0].file
+    names = list(case.cells[0].key)
+    then = rows_by_key(new, file, names)
+    header = old.feed.header(file)
+    at = [header.index(name) for name in names]
+    rows: dict[tuple[str, ...], dict[int, dict[str, str]]] = {}
+    for number, values in old.table(file, *header):
+        key = tuple(values[index] for index in at)
+        rows.setdefault(key, {})[number] = dict(zip(header, values, strict=True))
+    shares = []
+    for option in case.candidates:
+        dropped: dict[tuple[str, ...], set[int]] = {}
+        for cell, _, _ in case.edits_for(option):
+            dropped.setdefault(tuple(cell.key.values()), set()).add(cell.row)
+        scored = [key for key in dropped if len(then.get(key, [])) == 1]
+        hits = sum(
+            any(
+                all(then[key][0].get(name, "") == value for name, value in row.items())
+                for number, row in rows[key].items()
+                if number not in dropped[key]
+            )
+            for key in scored
+        )
+        shares.append((hits / len(scored) if len(scored) >= MIN_KEYS else 0.0, len(scored)))
+    good = [index for index, (share, _) in enumerate(shares) if share >= RULE_SHARE]
+    if len(good) != 1:
+        return _unknown(f"rules agree with N+1 for {[round(share, 2) for share, _ in shares]}")
+    index = good[0]
+    return {"kind": "value", "index": index, "value": case.candidates[index].value}
+
+
 def _cell_label(case: dict[str, Any], new: RepairContext) -> dict[str, Any]:
     first = case["first"]
     names = [name for name in first["key"] if name != case["column"]]
@@ -205,7 +240,8 @@ def cases_of(pair: Pair, work: Path) -> list[dict[str, Any]]:
                 continue
             plain = case_to_json(case)
             plain.pop("edits")
-            label = label_of(plain, old, new)
+            whole = ":all:" in plain["case_id"] and case.notice_code == "duplicate_key"
+            label = _rule_label(case, old, new) if whole else label_of(plain, old, new)
             found.append(
                 {
                     "case": plain,

@@ -14,7 +14,16 @@ FAKE = "sk-ant-" + "api03-" + "x" * 40
 
 
 def test_repository_holds_no_key() -> None:
-    skip = {".git", "node_modules", ".venv", "data", "out", ".mypy_cache", ".ruff_cache"}
+    skip = {
+        ".git",
+        "node_modules",
+        "__pycache__",
+        ".venv",
+        "data",
+        "out",
+        ".mypy_cache",
+        ".ruff_cache",
+    }
     files = [
         path
         for path in ROOT.rglob("*")

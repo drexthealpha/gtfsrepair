@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-BOM = "﻿"
+BOM = "\N{ZERO WIDTH NO-BREAK SPACE}"
 HEADER_ROW = 1
 
 

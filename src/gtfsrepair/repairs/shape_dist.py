@@ -11,10 +11,10 @@ from gtfsrepair.repairs.base import Cell, Outcome, RepairContext
 from gtfsrepair.repairs.geometry import (
     Point,
     along,
+    best_subset,
     cumulative,
     fill_between,
     format_increasing,
-    increasing_subset,
     meters,
     project,
 )
@@ -134,7 +134,8 @@ def _repair_shape(outcome: Outcome, shape_id: str, points: list[ShapePoint], cod
     values = [group[0].dist for group in groups]
     filled = [value if value is not None else math.nan for value in values]
     usable = [i for i, value in enumerate(filled) if not math.isnan(value)]
-    keep = {usable[i] for i in increasing_subset([filled[i] for i in usable])}
+    run = best_subset([filled[i] for i in usable], [places[i] for i in usable])
+    keep = {usable[i] for i in run}
     texts = None
     if len(keep) * 2 > len(groups):
         numbers = fill_between(values, places, keep, 0.0)
@@ -369,9 +370,12 @@ def _interpolate(
     if not real or (limit > 0 and max(real) > limit * SAME_UNIT):
         return None, ""
     inside = [i for i, value in enumerate(real) if limit <= 0 or value < limit]
-    keep = {inside[i] for i in increasing_subset([real[i] for i in inside])}
     places = tools.places(shape_id, valued, "meters")
-    if places is None or len(keep) * 2 < len(valued):
+    if places is None:
+        return None, ""
+    run = best_subset([real[i] for i in inside], [places[i] for i in inside])
+    keep = {inside[i] for i in run}
+    if len(keep) * 2 < len(valued):
         return None, ""
     filled = fill_between(numbers, places, keep, limit)
     old = [v.text for v in valued]

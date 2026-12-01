@@ -104,6 +104,27 @@ def increasing_subset(values: Sequence[float]) -> set[int]:
     return keep
 
 
+def best_subset(values: Sequence[float], places: Sequence[float]) -> set[int]:
+    """Return a longest increasing run; of the two found, the one that fits the places better."""
+    low = increasing_subset(values)
+    size = len(values)
+    flipped = increasing_subset([-value for value in reversed(values)])
+    high = {size - 1 - index for index in flipped}
+    if low == high:
+        return low
+    return min((low, high), key=lambda keep: _misfit(values, places, sorted(keep)))
+
+
+def _misfit(values: Sequence[float], places: Sequence[float], keep: Sequence[int]) -> float:
+    """Return how far kept values are from a straight relation to the places."""
+    first, last = keep[0], keep[-1]
+    span = places[last] - places[first]
+    if span <= 0:
+        return math.inf
+    unit = (values[last] - values[first]) / span
+    return sum(abs(values[i] - values[first] - unit * (places[i] - places[first])) for i in keep)
+
+
 def fill_between(
     values: Sequence[float | None], places: Sequence[float], keep: set[int], top: float
 ) -> list[float] | None:

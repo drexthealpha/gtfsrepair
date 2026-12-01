@@ -32,8 +32,10 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     show(error);
   } finally {
-    say("");
-    go.disabled = false;
+    if (document.getElementById("go")) {
+      say("");
+      go.disabled = false;
+    }
   }
 });
 
@@ -85,8 +87,31 @@ async function fetchFeed(address, sha256) {
 async function inTab(zip, name, fault) {
   const { createJob, MAX_ZIP } = await import("./tabjob.js");
   if (zip.length > MAX_ZIP) throw new Error("The feed is larger than the limit in docs/LIMITS.md.");
-  location.assign(`job.html?run=${await createJob(zip, name, fault, say)}`);
+  await showJob(`job.html?run=${await createJob(zip, name, fault, say)}`);
 }
+
+/**
+ * Shows the job page in this document, so the loaded Python and Java are kept.
+ * @param {string} address
+ */
+async function showJob(address) {
+  const html = await fetch("./job.html").then((r) => r.text());
+  const next = new DOMParser().parseFromString(html, "text/html");
+  history.pushState({}, "", address);
+  document.title = next.title;
+  document.body.replaceChildren(...[...next.body.children].filter((node) => node.tagName !== "SCRIPT"));
+  await import("./job.js");
+}
+addEventListener("popstate", () => location.reload());
+
+/** Loads Python and Java when the visitor shows interest, so the first verdict comes sooner. */
+async function warm() {
+  if (live) return;
+  const { loadJava, loadPython } = await import("./engine.js");
+  void loadPython(() => {}).catch(() => {});
+  void loadJava(() => {}).catch(() => {});
+}
+for (const kind of ["pointerenter", "focusin"]) form.addEventListener(kind, warm, { once: true });
 
 el("file").addEventListener("change", async () => {
   clear();
@@ -108,6 +133,7 @@ el("file").addEventListener("change", async () => {
 const demos = await call("./demo_feeds.json").catch(() => []);
 for (const demo of demos) {
   const button = add(el("demos"), "button", demo.name);
+  button.addEventListener("pointerenter", warm, { once: true });
   button.addEventListener("click", () => {
     url.value = demo.url;
     form.requestSubmit();

@@ -98,12 +98,12 @@ mark("site");
 await sleep(1200);
 if (name === "demo") {
   await repair(lons.url, count(lons));
-  await sleep(2000);
+  await sleep(1200);
   await click(page.getByRole("link", { name: "output.zip" }));
   mark("download");
-  await sleep(1200);
+  await sleep(600);
   await verify();
-  await sleep(3000);
+  await sleep(2000);
 } else {
   await repair(blue.url, count(blue));
   await sleep(2500);

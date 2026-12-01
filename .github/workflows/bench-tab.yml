@@ -1,6 +1,10 @@
 name: bench-tab
 on:
   workflow_dispatch:
+    inputs:
+      runtime:
+        description: address of another Java runtime loader
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -12,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
       - run: npm ci && npx playwright install --with-deps chromium
-      - env: { BENCH_HOST: "GitHub runner, 4 vCPU 16 GB, Chromium" }
+      - env: { BENCH_HOST: "GitHub runner, 4 vCPU 16 GB, Chromium", JAVA_RUNTIME: "${{ inputs.runtime }}" }
         run: node bench/tab.mjs https://drexthealpha.github.io/gtfsrepair/ out/tab.json
       - uses: actions/upload-artifact@v4
         if: always()

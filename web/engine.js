@@ -48,7 +48,7 @@ export function loadJava(say) {
     say("Loading Java into this tab");
     await new Promise((done, fail) => {
       const tag = document.createElement("script");
-      tag.src = CHEERPJ;
+      tag.src = /** @type {any} */ (window).javaRuntime ?? CHEERPJ;
       tag.onload = () => done(undefined);
       tag.onerror = () => fail(new Error("The Java runtime did not load. Try again."));
       document.head.append(tag);

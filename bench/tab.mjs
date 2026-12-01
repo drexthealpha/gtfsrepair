@@ -7,6 +7,7 @@ import { chromium } from "@playwright/test";
 
 const [url, out] = process.argv.slice(2);
 const browser = await chromium.launch();
+const runtime = process.env.JAVA_RUNTIME;
 const rows = [];
 const feeds = [
   { label: "Lons, cold", name: /Lons/, before: "1,381" },
@@ -15,6 +16,7 @@ const feeds = [
 ];
 for (const { label, name, before } of feeds) {
   const page = rows.length ? rows.page : await browser.newPage();
+  if (runtime && !rows.length) await page.addInitScript((src) => (window.javaRuntime = src), runtime);
   rows.page = page;
   await page.goto(url);
   const started = Date.now();

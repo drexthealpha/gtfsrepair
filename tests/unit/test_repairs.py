@@ -46,16 +46,10 @@ def test_plan_runs_only_the_families_of_the_codes() -> None:
 
 
 def test_exact_copies_go_and_part_rows_go(tmp_path: Path) -> None:
-    head = "service_id,date,exception_type
-"
-    rows = head + "WK,20261225,2
-WK,20261225,2
-WK,20261226,
-WK,20261226,1
-"
-    c = context(
-        tmp_path, {"duplicate_key": [{"filename": "calendar_dates.txt"}]}, calendar_dates=rows
-    )
+    rows = "service_id,date,exception_type\nWK,20261225,2\nWK,20261225,2\n"
+    rows += "WK,20261226,\nWK,20261226,1\n"
+    samples: Samples = {"duplicate_key": [{"filename": "calendar_dates.txt"}]}
+    c = context(tmp_path, samples, calendar_dates=rows)
     outcome, _ = detect("duplicates", c)
     assert after(c, outcome, "calendar_dates.txt")[1:] == ["WK,20261225,2", "WK,20261226,1"]
     check_listed(tmp_path, outcome)

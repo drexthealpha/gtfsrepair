@@ -1,0 +1,20 @@
+{
+ "scan": "scan/results/2026-12-01",
+ "note": "the Netherlands, reported apart from the eval and held-out scores",
+ "feeds": [
+  {
+   "rank": 1,
+   "feed_id": "mdb-1077",
+   "provider": "OVapi",
+   "dataset_id": "mdb-1077-202612010148",
+   "url": "https://files.mobilitydatabase.org/mdb-1077/mdb-1077-202612010148/mdb-1077-202612010148.zip",
+   "sha256": "c13427b717855751890be57dd4ebc9a109c98dd03dce73937eae97b5d34e3eb8",
+   "zip_bytes": 295944801,
+   "trips": 1161859,
+   "errors": {
+    "decreasing_or_equal_stop_time_distance": 19576,
+    "point_near_origin": 233
+   }
+  }
+ ]
+}

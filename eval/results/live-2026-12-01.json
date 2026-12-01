@@ -1,0 +1,46 @@
+{
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46735981596",
+ "url": "https://drexthealpha.github.io/gtfsrepair/",
+ "tests": 7,
+ "passed": 7,
+ "resume_passed": true,
+ "rerun_count": 1,
+ "fault_passed": false,
+ "journeys": [
+  {
+   "name": "Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verifies (laptop)",
+   "passed": true,
+   "seconds": 153.407
+  },
+  {
+   "name": "a killed job resumes and skips its finished steps (laptop)",
+   "passed": true,
+   "seconds": 64.986
+  },
+  {
+   "name": "a bad address gets one plain sentence (laptop)",
+   "passed": true,
+   "seconds": 0.304
+  },
+  {
+   "name": "a bad address gets one plain sentence (phone)",
+   "passed": true,
+   "seconds": 0.92
+  },
+  {
+   "name": "the front page fits the screen (laptop)",
+   "passed": true,
+   "seconds": 0.263
+  },
+  {
+   "name": "the front page fits the screen (phone)",
+   "passed": true,
+   "seconds": 0.347
+  },
+  {
+   "name": "the host is ready (laptop)",
+   "passed": true,
+   "seconds": 5.685
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46735981388",
+ "coverage": 93.9,
+ "tests": 230,
+ "tests_passed": 230,
+ "invariant_tests": 46,
+ "invariant_tests_passed": 46,
+ "docs_tests": 18,
+ "docs_tests_passed": 18,
+ "ruff_rule_groups": 17
+}

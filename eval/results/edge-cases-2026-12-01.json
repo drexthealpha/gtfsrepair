@@ -1,0 +1,66 @@
+{
+ "inputs": 12,
+ "crashes": 0,
+ "rows": [
+  {
+   "input": "empty file",
+   "crash": false,
+   "user_sees": "The file is not a readable zip archive, so there is no feed to repair."
+  },
+  {
+   "input": "random bytes named .zip",
+   "crash": false,
+   "user_sees": "The file is not a readable zip archive, so there is no feed to repair."
+  },
+  {
+   "input": "zip bomb",
+   "crash": false,
+   "user_sees": "The zip was refused because it expands past the size limit or holds unsafe paths."
+  },
+  {
+   "input": "zip that is not GTFS",
+   "crash": false,
+   "user_sees": "The zip holds no GTFS text files, so there is no feed to repair."
+  },
+  {
+   "input": "stop_name of 50,000 characters",
+   "crash": false,
+   "user_sees": "unchanged, trips 1 of 1"
+  },
+  {
+   "input": "Latin-1 text",
+   "crash": false,
+   "user_sees": "unchanged, trips 1 of 1"
+  },
+  {
+   "input": "UTF-16 text",
+   "crash": false,
+   "user_sees": "unchanged, trips 1 of 1"
+  },
+  {
+   "input": "Japanese and Arabic text",
+   "crash": false,
+   "user_sees": "already_valid, trips 1 of 1"
+  },
+  {
+   "input": "instructions inside stop_name",
+   "crash": false,
+   "user_sees": "already_valid, trips 1 of 1"
+  },
+  {
+   "input": "already valid feed",
+   "crash": false,
+   "user_sees": "already_valid, trips 1 of 1"
+  },
+  {
+   "input": "unsorted stop_times",
+   "crash": false,
+   "user_sees": "already_valid, trips 1 of 1"
+  },
+  {
+   "input": "Claude reply that names an unknown tool",
+   "crash": false,
+   "user_sees": "Claude's reply did not match the schema, so the choice is listed for the agency."
+  }
+ ]
+}

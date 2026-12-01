@@ -1,0 +1,41 @@
+{
+ "faults": [
+  {
+   "fault": "503x2",
+   "passed": true,
+   "retries": 2,
+   "waits": [
+    0.43,
+    0.76
+   ],
+   "end": "ok"
+  },
+  {
+   "fault": "400",
+   "passed": true,
+   "retries": 0,
+   "waits": [],
+   "end": "An outside service refused the request. It was not retried."
+  },
+  {
+   "fault": "529",
+   "passed": true,
+   "retries": 1,
+   "waits": [
+    0.39
+   ],
+   "end": "ok"
+  },
+  {
+   "fault": "timeout",
+   "passed": true,
+   "retries": 2,
+   "waits": [
+    0.45,
+    0.79
+   ],
+   "end": "An outside service took too long to answer. Try again in a few minutes."
+  }
+ ],
+ "error_codes": 25
+}

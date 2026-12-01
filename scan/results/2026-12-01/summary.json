@@ -1,0 +1,236 @@
+{
+  "scanned_at": "2026-12-01T17:17Z",
+  "validator": {
+    "version": "9.0.0",
+    "jar_sha256": "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
+  },
+  "catalog_sha256": "2b6ba477b91e0d5c62c0bf876b1d1da644cd0bf0d093364346ba7127627113d4",
+  "feeds_in_catalog": 2788,
+  "feeds_validated": 2741,
+  "feeds_failing": 551,
+  "trips_in_failing_feeds": 23005290,
+  "failing_with_an_in_scope_code": 431,
+  "failing_with_only_in_scope_codes": 367,
+  "status": {
+    "pass": 2190,
+    "fail": 551,
+    "no_dated_dataset": 47
+  },
+  "codes": {
+    "decreasing_or_equal_stop_time_distance": {
+      "feeds": 140,
+      "notices": 6394597,
+      "trips_in_feeds": 5514733
+    },
+    "trip_distance_exceeds_shape_distance": {
+      "feeds": 118,
+      "notices": 68711,
+      "trips_in_feeds": 2293899
+    },
+    "block_trips_with_overlapping_stop_times": {
+      "feeds": 90,
+      "notices": 146064,
+      "trips_in_feeds": 13187193
+    },
+    "stop_time_with_arrival_before_previous_departure_time": {
+      "feeds": 57,
+      "notices": 15921,
+      "trips_in_feeds": 1629080
+    },
+    "equal_shape_distance_diff_coordinates": {
+      "feeds": 56,
+      "notices": 223446,
+      "trips_in_feeds": 3029067
+    },
+    "point_near_origin": {
+      "feeds": 38,
+      "notices": 5668,
+      "trips_in_feeds": 10222772
+    },
+    "duplicate_key": {
+      "feeds": 37,
+      "notices": 450013,
+      "trips_in_feeds": 1512545
+    },
+    "missing_required_file": {
+      "feeds": 36,
+      "notices": 165,
+      "trips_in_feeds": 120
+    },
+    "missing_calendar_and_calendar_date_files": {
+      "feeds": 35,
+      "notices": 35,
+      "trips_in_feeds": 0
+    },
+    "missing_required_field": {
+      "feeds": 31,
+      "notices": 4474,
+      "trips_in_feeds": 911565
+    },
+    "invalid_url": {
+      "feeds": 26,
+      "notices": 3597,
+      "trips_in_feeds": 1739399
+    },
+    "foreign_key_violation": {
+      "feeds": 25,
+      "notices": 25253,
+      "trips_in_feeds": 548258
+    },
+    "invalid_input_files_in_subfolder": {
+      "feeds": 25,
+      "notices": 25,
+      "trips_in_feeds": 0
+    },
+    "start_and_end_range_out_of_order": {
+      "feeds": 21,
+      "notices": 459252,
+      "trips_in_feeds": 213496
+    },
+    "missing_required_column": {
+      "feeds": 16,
+      "notices": 42,
+      "trips_in_feeds": 484098
+    },
+    "decreasing_shape_distance": {
+      "feeds": 8,
+      "notices": 58169,
+      "trips_in_feeds": 580650
+    },
+    "empty_file": {
+      "feeds": 7,
+      "notices": 41,
+      "trips_in_feeds": 61319
+    },
+    "empty_required_file": {
+      "feeds": 7,
+      "notices": 18,
+      "trips_in_feeds": 516
+    },
+    "invalid_character": {
+      "feeds": 7,
+      "notices": 9,
+      "trips_in_feeds": 134281
+    },
+    "invalid_row_length": {
+      "feeds": 7,
+      "notices": 98117,
+      "trips_in_feeds": 15039
+    },
+    "number_out_of_range": {
+      "feeds": 7,
+      "notices": 37243,
+      "trips_in_feeds": 7391562
+    },
+    "pathway_unreachable_location": {
+      "feeds": 6,
+      "notices": 3981,
+      "trips_in_feeds": 1045220
+    },
+    "invalid_time": {
+      "feeds": 5,
+      "notices": 301350,
+      "trips_in_feeds": 476501
+    },
+    "location_with_unexpected_stop_time": {
+      "feeds": 5,
+      "notices": 89,
+      "trips_in_feeds": 7122800
+    },
+    "csv_parsing_failed": {
+      "feeds": 4,
+      "notices": 5,
+      "trips_in_feeds": 68612
+    },
+    "invalid_line_ending": {
+      "feeds": 4,
+      "notices": 8,
+      "trips_in_feeds": 7228
+    },
+    "invalid_pickup_drop_off_window": {
+      "feeds": 4,
+      "notices": 66,
+      "trips_in_feeds": 884
+    },
+    "stop_time_timepoint_without_times": {
+      "feeds": 4,
+      "notices": 40590,
+      "trips_in_feeds": 56540
+    },
+    "invalid_date": {
+      "feeds": 3,
+      "notices": 3,
+      "trips_in_feeds": 20098
+    },
+    "missing_required_agency_id": {
+      "feeds": 3,
+      "notices": 101,
+      "trips_in_feeds": 58493
+    },
+    "stop_without_location": {
+      "feeds": 3,
+      "notices": 332,
+      "trips_in_feeds": 6645
+    },
+    "invalid_color": {
+      "feeds": 2,
+      "notices": 10,
+      "trips_in_feeds": 5365
+    },
+    "invalid_float": {
+      "feeds": 2,
+      "notices": 43,
+      "trips_in_feeds": 54
+    },
+    "missing_trip_edge": {
+      "feeds": 2,
+      "notices": 116,
+      "trips_in_feeds": 927
+    },
+    "overlapping_frequency": {
+      "feeds": 2,
+      "notices": 3,
+      "trips_in_feeds": 21488
+    },
+    "route_both_short_and_long_name_missing": {
+      "feeds": 2,
+      "notices": 4,
+      "trips_in_feeds": 301
+    },
+    "invalid_currency_amount": {
+      "feeds": 1,
+      "notices": 22,
+      "trips_in_feeds": 14323
+    },
+    "invalid_geometry": {
+      "feeds": 1,
+      "notices": 2,
+      "trips_in_feeds": 31
+    },
+    "missing_level_id": {
+      "feeds": 1,
+      "notices": 124,
+      "trips_in_feeds": 298018
+    },
+    "missing_prior_notice_duration_min": {
+      "feeds": 1,
+      "notices": 11,
+      "trips_in_feeds": 67
+    },
+    "missing_stop_name": {
+      "feeds": 1,
+      "notices": 1,
+      "trips_in_feeds": 753
+    },
+    "start_and_end_range_equal": {
+      "feeds": 1,
+      "notices": 1,
+      "trips_in_feeds": 288
+    },
+    "translation_foreign_key_violation": {
+      "feeds": 1,
+      "notices": 2,
+      "trips_in_feeds": 122
+    }
+  }
+}

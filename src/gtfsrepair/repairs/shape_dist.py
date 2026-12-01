@@ -1,0 +1,368 @@
+"""Computes shape_dist_traveled from geometry where it goes back, stands still or passes the end."""
+
+from __future__ import annotations
+
+import itertools
+import math
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+
+from gtfsrepair.repairs.base import Cell, Outcome, RepairContext
+from gtfsrepair.repairs.geometry import (
+    Point,
+    along,
+    cumulative,
+    fill_between,
+    format_increasing,
+    increasing_subset,
+    meters,
+    project,
+)
+
+FIELD = "shape_dist_traveled"
+SAME_PLACE_M = 1.11
+END_GAP_M = 11.1
+EQUAL = "equal_shape_distance_diff_coordinates"
+DECREASE = "decreasing_shape_distance"
+STOP_TIMES = "decreasing_or_equal_stop_time_distance"
+EXCEEDS = "trip_distance_exceeds_shape_distance"
+
+
+def number(text: str) -> float | None:
+    """Read a finite number, or None."""
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    return value if math.isfinite(value) else None
+
+
+def point_of(lat: str, lon: str) -> Point | None:
+    """Read a coordinate pair; the place (0, 0) counts as unknown."""
+    a, b = number(lat), number(lon)
+    if a is None or b is None or (abs(a) <= 1 and abs(b) <= 1):
+        return None
+    return a, b
+
+
+@dataclass
+class ShapePoint:
+    row: int
+    sequence: int
+    point: Point
+    text: str
+
+    @property
+    def dist(self) -> float | None:
+        """Return the distance as a number."""
+        return number(self.text)
+
+
+@dataclass
+class TripStop:
+    row: int
+    sequence: int
+    stop_id: str
+    text: str
+
+    @property
+    def dist(self) -> float | None:
+        """Return the distance as a number."""
+        return number(self.text)
+
+
+@dataclass
+class Shapes:
+    """Shape points by shape id, loaded only for the shapes asked for."""
+
+    points: dict[str, list[ShapePoint]] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, context: RepairContext, wanted: set[str] | None = None) -> Shapes:
+        """Read the wanted shapes, sorted by sequence."""
+        found: dict[str, list[ShapePoint]] = {}
+        names = ("shape_id", "shape_pt_lat", "shape_pt_lon", "shape_pt_sequence", FIELD)
+        for row, (shape_id, lat, lon, sequence, dist) in context.table("shapes.txt", *names):
+            if wanted is not None and shape_id not in wanted:
+                continue
+            order, where = number(sequence), point_of(lat, lon)
+            if order is None or where is None:
+                continue
+            found.setdefault(shape_id, []).append(ShapePoint(row, int(order), where, dist))
+        for points in found.values():
+            points.sort(key=lambda item: item.sequence)
+        return cls(found)
+
+    def top(self, shape_id: str) -> tuple[float, Point] | None:
+        """Return the largest distance of a shape and its place."""
+        points = self.points.get(shape_id, [])
+        known = [(item.dist, item.point) for item in points if item.dist is not None]
+        return max(known, key=lambda pair: pair[0]) if known else None
+
+
+def shape_problem(before: ShapePoint, after: ShapePoint) -> str:
+    """Return the notice code two neighbors break, or an empty string."""
+    if before.dist is None or after.dist is None:
+        return ""
+    if before.dist > after.dist:
+        return DECREASE
+    if before.dist == after.dist and meters(before.point, after.point) >= SAME_PLACE_M:
+        return EQUAL
+    return ""
+
+
+def repair_shapes(context: RepairContext) -> Outcome:
+    """Give every point of a broken shape a distance that increases along the line."""
+    outcome = Outcome()
+    broken: dict[str, str] = {}
+    ordered = Shapes.load(context)
+    for shape_id, points in ordered.points.items():
+        for before, after in itertools.pairwise(points):
+            code = shape_problem(before, after)
+            if code:
+                broken.setdefault(shape_id, code)
+    for shape_id, code in broken.items():
+        _repair_shape(outcome, shape_id, ordered.points[shape_id], code)
+    return outcome
+
+
+def _repair_shape(outcome: Outcome, shape_id: str, points: list[ShapePoint], code: str) -> None:
+    """Repair one shape: keep the longest valid run, compute the rest from the line."""
+    groups = _group_same_place(points)
+    places = cumulative([group[0].point for group in groups])
+    values = [group[0].dist for group in groups]
+    filled = [value if value is not None else math.nan for value in values]
+    usable = [i for i, value in enumerate(filled) if not math.isnan(value)]
+    keep = {usable[i] for i in increasing_subset([filled[i] for i in usable])}
+    texts = None
+    if len(keep) * 2 > len(groups):
+        numbers = fill_between(values, places, keep, 0.0)
+        texts = format_increasing(numbers, [g[0].text for g in groups], keep) if numbers else None
+    how = f"interpolated along the shape line between {len(keep)} kept points"
+    if texts is None:
+        texts = format_increasing(places, [""] * len(places), set())
+        how = "meters along the shape line from its first point"
+    if texts is None:
+        cell = Cell("shapes.txt", points[0].row, {"shape_id": shape_id}, FIELD)
+        outcome.ask_agency(cell, shape_id, code, "The shape line has no length to measure.")
+        return
+    for group, text in zip(groups, texts, strict=True):
+        for item in group:
+            if item.text == text or (item.dist is not None and item.dist == number(text)):
+                continue
+            key = {"shape_id": shape_id, "shape_pt_sequence": str(item.sequence)}
+            cell = Cell("shapes.txt", item.row, key, FIELD)
+            outcome.set_cell(cell, (item.text, text), code, how)
+
+
+def _group_same_place(points: list[ShapePoint]) -> list[list[ShapePoint]]:
+    """Join neighbors that share one place, so they share one distance."""
+    groups: list[list[ShapePoint]] = []
+    for item in points:
+        if groups and meters(groups[-1][-1].point, item.point) < SAME_PLACE_M:
+            groups[-1].append(item)
+        else:
+            groups.append([item])
+    return groups
+
+
+def trips_by_row(context: RepairContext) -> Iterator[tuple[str, list[TripStop]]]:
+    """Yield every trip with its stop times in order, whatever the order of the file.
+
+    A trip whose rows are apart in the file is yielded once all its rows are known.
+    """
+    names = ("trip_id", "stop_sequence", "stop_id", FIELD)
+    counts: dict[str, int] = {}
+    runs: dict[str, int] = {}
+    before = ""
+    for _, (trip_id, *_rest) in context.table("stop_times.txt", *names):
+        counts[trip_id] = counts.get(trip_id, 0) + 1
+        if trip_id != before:
+            runs[trip_id] = runs.get(trip_id, 0) + 1
+            before = trip_id
+    held: dict[str, list[TripStop]] = {}
+    for row, (trip_id, sequence, stop_id, dist) in context.table("stop_times.txt", *names):
+        order = number(sequence)
+        held.setdefault(trip_id, []).append(
+            TripStop(row, int(order) if order is not None else 0, stop_id, dist)
+        )
+        if len(held[trip_id]) == counts[trip_id]:
+            stops = held.pop(trip_id)
+            stops.sort(key=lambda item: item.sequence)
+            yield trip_id, stops
+
+
+def goes_back(stops: list[TripStop]) -> bool:
+    """Return True when a distance does not increase, the way the validator compares rows."""
+    before: float | None = None
+    for item in stops:
+        if not item.stop_id:
+            continue
+        if before is not None and item.dist is not None and before >= item.dist:
+            return True
+        before = item.dist
+    return False
+
+
+@dataclass
+class TripRepair:
+    """Places, shapes and a cache shared by the trips of one round."""
+
+    context: RepairContext
+    stop_points: dict[str, Point | None] = field(default_factory=dict)
+    trip_shape: dict[str, str] = field(default_factory=dict)
+    shapes: Shapes = field(default_factory=Shapes)
+    cache: dict[tuple[str, tuple[str, ...]], list[float]] = field(default_factory=dict)
+
+    def places(self, shape_id: str, stops: list[TripStop], marks: str) -> list[float] | None:
+        """Return how far along the line each stop is; `marks` picks shape units or meters."""
+        pattern = tuple(item.stop_id for item in stops)
+        key = (f"{marks}|{shape_id}", pattern)
+        if key in self.cache:
+            return self.cache[key]
+        points = [self.stop_points.get(stop_id) for stop_id in pattern]
+        known = [(i, point) for i, point in enumerate(points) if point is not None]
+        if len(known) < 2:
+            return None
+        line = self.shapes.points.get(shape_id, [])
+        if len(line) >= 2:
+            at = self._on_shape([point for _, point in known], line, marks)
+        else:
+            at = cumulative([point for _, point in known])
+        spread = _spread(len(points), [i for i, _ in known], at)
+        self.cache[key] = spread
+        return spread
+
+    def _on_shape(self, stops: list[Point], line: list[ShapePoint], marks: str) -> list[float]:
+        """Project the stops on the line, in shape units when the shape has them."""
+        coordinates = [item.point for item in line]
+        dists = [item.dist for item in line]
+        usable = [value for value in dists if value is not None]
+        sorted_marks = len(usable) == len(line) and usable == sorted(usable) and usable[-1] > 0
+        scale = usable if marks == "units" and sorted_marks else cumulative(coordinates)
+        return along(project(stops, coordinates), scale)
+
+
+def _spread(size: int, known: list[int], at: list[float]) -> list[float]:
+    """Fill the stops with no known place evenly between their neighbors."""
+    out = [math.nan] * size
+    for index, value in zip(known, at, strict=True):
+        out[index] = value
+    for left, right in itertools.pairwise(known):
+        for index in range(left + 1, right):
+            out[index] = out[left] + (out[right] - out[left]) * (index - left) / (right - left)
+    for index in range(known[0] - 1, -1, -1):
+        out[index] = out[index + 1]
+    for index in range(known[-1] + 1, size):
+        out[index] = out[index - 1]
+    return out
+
+
+def repair_stop_times(context: RepairContext) -> Outcome:
+    """Compute the distances of every trip that goes back or runs past its shape."""
+    tools = TripRepair(context)
+    for _, (stop_id, lat, lon) in context.table("stops.txt", "stop_id", "stop_lat", "stop_lon"):
+        tools.stop_points[stop_id] = point_of(lat, lon)
+    for _, (trip_id, shape_id) in context.table("trips.txt", "trip_id", "shape_id"):
+        tools.trip_shape[trip_id] = shape_id
+    tops = _shape_tops(context) if EXCEEDS in context.report.errors else {}
+    todo: list[tuple[str, str, list[TripStop]]] = []
+    for trip_id, stops in trips_by_row(context):
+        code = _trip_problem(tools, tops, trip_id, stops)
+        if code:
+            todo.append((trip_id, code, stops))
+    wanted = {tools.trip_shape.get(trip_id, "") for trip_id, _, _ in todo} - {""}
+    tools.shapes = Shapes.load(context, wanted)
+    outcome = Outcome()
+    for trip_id, code, stops in todo:
+        _repair_trip(outcome, tools, trip_id, code, stops)
+    return outcome
+
+
+def _shape_tops(context: RepairContext) -> dict[str, tuple[float, Point]]:
+    """Return the largest distance of each shape and its place, the way the validator finds it."""
+    tops: dict[str, tuple[float, Point]] = {}
+    names = ("shape_id", "shape_pt_lat", "shape_pt_lon", FIELD)
+    for _, (shape_id, lat, lon, text) in context.table("shapes.txt", *names):
+        value, where = number(text) or 0.0, point_of(lat, lon)
+        if where is not None and (shape_id not in tops or value > tops[shape_id][0]):
+            tops[shape_id] = (value, where)
+    return tops
+
+
+def _trip_problem(
+    tools: TripRepair, tops: dict[str, tuple[float, Point]], trip_id: str, stops: list[TripStop]
+) -> str:
+    """Return the notice code of a trip, or an empty string."""
+    if goes_back(stops):
+        return STOP_TIMES
+    top = tops.get(tools.trip_shape.get(trip_id, ""))
+    last = stops[-1]
+    where = tools.stop_points.get(last.stop_id)
+    if top is None or where is None or last.dist is None or top[0] == 0:
+        return ""
+    passes = last.dist > top[0] and meters(top[1], where) > END_GAP_M
+    return EXCEEDS if passes else ""
+
+
+def _repair_trip(
+    outcome: Outcome, tools: TripRepair, trip_id: str, code: str, stops: list[TripStop]
+) -> None:
+    """Keep the values that are in order and compute the others; recompute all if too few are."""
+    stops = [item for item in stops if item.stop_id]
+    shape_id = tools.trip_shape.get(trip_id, "")
+    top = tools.shapes.top(shape_id)
+    limit = top[0] if top else 0.0
+    texts, how = None, ""
+    if code == STOP_TIMES:
+        texts, how = _interpolate(tools, shape_id, stops, limit)
+    if texts is None:
+        texts, how = _recompute(tools, shape_id, stops)
+    cell = Cell("stop_times.txt", stops[0].row, {"trip_id": trip_id}, FIELD)
+    if texts is None:
+        reason = "The stops of this trip have no known places, so no distance can be computed."
+        outcome.ask_agency(cell, trip_id, code, reason)
+        return
+    for item, text in zip(stops, texts, strict=True):
+        if item.text == text or not (item.text or code == EXCEEDS):
+            continue
+        if item.dist is not None and item.dist == number(text):
+            continue
+        key = {"trip_id": trip_id, "stop_sequence": str(item.sequence)}
+        place = Cell("stop_times.txt", item.row, key, FIELD)
+        outcome.set_cell(place, (item.text, text), code, how)
+
+
+def _interpolate(
+    tools: TripRepair, shape_id: str, stops: list[TripStop], limit: float
+) -> tuple[list[str] | None, str]:
+    """Keep the longest increasing run of values and interpolate the rest along the shape."""
+    valued = [item for item in stops if item.dist is not None]
+    numbers = [item.dist for item in valued]
+    real = [value for value in numbers if value is not None]
+    keep = increasing_subset(real)
+    places = tools.places(shape_id, valued, "meters")
+    if places is None or len(keep) * 2 < len(valued):
+        return None, ""
+    filled = fill_between(numbers, places, keep, limit)
+    texts = format_increasing(filled, [v.text for v in valued], keep) if filled else None
+    if texts is None:
+        return None, ""
+    by_row = {item.row: text for item, text in zip(valued, texts, strict=True)}
+    how = f"interpolated along the trip between {len(keep)} kept values"
+    return [by_row.get(item.row, item.text) for item in stops], how
+
+
+def _recompute(
+    tools: TripRepair, shape_id: str, stops: list[TripStop]
+) -> tuple[list[str] | None, str]:
+    """Compute every value: the place of each stop along the shape, in the units of the shape."""
+    places = tools.places(shape_id, stops, "units")
+    if places is None:
+        return None, ""
+    first, span = places[0], places[-1] - places[0]
+    size = max(len(places) - 1, 1)
+    even = [first + span * index / size for index in range(len(places))]
+    spaced = [0.9999 * a + 0.0001 * b for a, b in zip(places, even, strict=True)]
+    texts = format_increasing(spaced, [item.text for item in stops], set())
+    return texts, "distance along the shape to the closest place of each stop"

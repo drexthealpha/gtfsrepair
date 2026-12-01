@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 from collections import Counter
@@ -74,6 +75,14 @@ def main() -> int:
     ]
     rows.sort(key=lambda row: row["feed_id"])
     args.out.mkdir(parents=True, exist_ok=True)
+    history = [
+        {"feed_id": row["feed_id"], "history": row.pop("history")}
+        for row in rows
+        if "history" in row
+    ]
+    with gzip.GzipFile(args.out / "history.jsonl.gz", "wb", mtime=0) as packed:
+        for item in history:
+            packed.write((json.dumps(item, separators=(",", ":")) + "\n").encode())
     body = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
     (args.out / "feeds.jsonl").write_text(body, encoding="utf-8", newline="\n")
     summary = summarize(rows, sha256_file(args.catalog))

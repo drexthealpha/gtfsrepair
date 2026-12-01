@@ -1,0 +1,183 @@
+"""duplicate_key: drops exact copies, renumbers repeated sequences, asks about real conflicts."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from gtfsrepair.protocol import Candidate
+from gtfsrepair.repairs.base import WHOLE_ROW, Cell, ChoiceCase, Outcome, RepairContext
+from gtfsrepair.repairs.rules import primary_key
+from gtfsrepair.validator.stream import Row, read_rows
+
+CODE = "duplicate_key"
+SEQUENCE = {"stop_times.txt": "stop_sequence", "shapes.txt": "shape_pt_sequence"}
+KEEP_ENTITY = frozenset({"stop_times.txt", "shapes.txt"})
+
+
+@dataclass(frozen=True)
+class Table:
+    """A file's header and the columns that identify a row."""
+
+    file: str
+    header: list[str]
+    columns: list[str]
+
+    def key(self, row: Row) -> tuple[str, ...]:
+        """Return the key values of a row."""
+        cells = row.cells + [""] * (len(self.header) - len(row.cells))
+        return tuple(cells[self.header.index(name)] for name in self.columns)
+
+
+def files_named(context: RepairContext) -> list[str]:
+    """Return the files the report names for duplicate keys."""
+    names = [str(item.get("filename", "")) for item in context.report.samples.get(CODE, [])]
+    return sorted({name for name in names if context.feed.has(name)})
+
+
+def repair(context: RepairContext) -> Outcome:
+    """Repair every file the report names."""
+    outcome = Outcome()
+    for file in files_named(context):
+        header = context.feed.header(file)
+        columns = primary_key(file)
+        named = [name for name in (header if columns == ["*"] else columns) if name in header]
+        if named:
+            _repair_file(context, outcome, Table(file, header, named))
+    return outcome
+
+
+def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None:
+    """Group rows by key with two streaming passes, then handle each repeated key."""
+    path = context.feed.path(table.file)
+    seen: set[int] = set()
+    repeated: set[tuple[str, ...]] = set()
+    rows = read_rows(path)
+    next(rows, None)
+    for row in rows:
+        key = table.key(row)
+        mark = hash(key)
+        if mark in seen:
+            repeated.add(key)
+        seen.add(mark)
+    groups: dict[tuple[str, ...], list[Row]] = {}
+    rows = read_rows(path)
+    next(rows, None)
+    for row in rows:
+        key = table.key(row)
+        if key in repeated:
+            groups.setdefault(key, []).append(row)
+    renumber: set[str] = set()
+    for key, group in groups.items():
+        rest = _drop_copies(outcome, table, key, group)
+        if len(rest) < 2:
+            continue
+        if table.file in SEQUENCE:
+            renumber.add(key[0])
+        else:
+            _conflict(outcome, table, key, rest)
+    if renumber:
+        _renumber(context, outcome, table, renumber)
+
+
+def _drop_copies(
+    outcome: Outcome, table: Table, key: tuple[str, ...], group: list[Row]
+) -> list[Row]:
+    """Drop rows whose cells all equal an earlier row, or are a blank-filled part of one."""
+    kept: list[Row] = []
+    for row in sorted(group, key=lambda item: -sum(bool(cell) for cell in item.cells)):
+        twin = next((other for other in kept if _covers(other, row, table)), None)
+        if twin is None:
+            kept.append(row)
+            continue
+        cell = Cell(table.file, row.number, dict(zip(table.columns, key, strict=True)), WHOLE_ROW)
+        same = "an exact copy of" if twin.cells == row.cells else "already held in full by"
+        raw = row.raw.rstrip("\r\n")
+        outcome.drop_row(cell, raw, CODE, f"{same} row {twin.number}, which is kept")
+    return kept
+
+
+def _covers(full: Row, part: Row, table: Table) -> bool:
+    """Return True when `full` holds every value of `part`."""
+    if full.cells == part.cells:
+        return full.number < part.number or True
+    if table.file in KEEP_ENTITY:
+        return False
+    size = max(len(full.cells), len(part.cells))
+    left = full.cells + [""] * (size - len(full.cells))
+    right = part.cells + [""] * (size - len(part.cells))
+    return all(b in {"", a} for a, b in zip(left, right, strict=True))
+
+
+def _conflict(outcome: Outcome, table: Table, key: tuple[str, ...], rows: list[Row]) -> None:
+    """Rows share a key but differ: offer each row as a candidate."""
+    values = dict(zip(table.columns, key, strict=True))
+    differ = [
+        name
+        for at, name in enumerate(table.header)
+        if len({row.cells[at] if at < len(row.cells) else "" for row in rows}) > 1
+    ]
+    candidates = [
+        Candidate(
+            value=str(row.number),
+            label=f"keep row {row.number}",
+            evidence=", ".join(f"{name}={_cell(row, table, name)}" for name in differ)[:400],
+        )
+        for row in rows
+    ]
+    by_row = {str(row.number): row for row in rows}
+
+    def edits(chosen: Candidate) -> list[tuple[Cell, str, str]]:
+        return [
+            (Cell(table.file, row.number, values, WHOLE_ROW), row.raw.rstrip("\r\n"), "")
+            for number, row in by_row.items()
+            if number != chosen.value
+        ]
+
+    outcome.cases.append(
+        ChoiceCase(
+            case_id=f"{CODE}:{table.file}:{'|'.join(key)}",
+            notice_code=CODE,
+            column=WHOLE_ROW,
+            old_value="",
+            question=f"Rows of {table.file} share one primary key but differ. Which row is right?",
+            candidates=candidates,
+            cells=[Cell(table.file, rows[0].number, values, WHOLE_ROW)],
+            context={"key": str(values), "columns_that_differ": ", ".join(differ)},
+            per_candidate=edits,
+        )
+    )
+
+
+def _cell(row: Row, table: Table, name: str) -> str:
+    at = table.header.index(name)
+    return row.cells[at] if at < len(row.cells) else ""
+
+
+def _renumber(context: RepairContext, outcome: Outcome, table: Table, owners: set[str]) -> None:
+    """Give each row of a trip or shape with repeated sequences its own number, in file order."""
+    column = SEQUENCE[table.file]
+    at = table.header.index(column)
+    owner_at = table.header.index(table.columns[0])
+    time_at = [table.header.index(n) for n in ("departure_time",) if n in table.header]
+    groups: dict[str, list[Row]] = {}
+    rows = read_rows(context.feed.path(table.file))
+    next(rows, None)
+    for row in rows:
+        if row.cells[owner_at] in owners and row.number not in outcome.file(table.file).drops:
+            groups.setdefault(row.cells[owner_at], []).append(row)
+    for owner, group in groups.items():
+        ordered = sorted(group, key=lambda row: (int(row.cells[at] or 0), row.number))
+        times = [row.cells[time_at[0]].rjust(8, "0") for row in ordered] if time_at else []
+        filled = [value for value in times if value.strip("0")]
+        cell = Cell(table.file, ordered[0].number, {table.columns[0]: owner}, column)
+        if filled != sorted(filled):
+            reason = "Rows share a sequence number and their times do not give one order."
+            outcome.ask_agency(cell, owner, CODE, reason)
+            continue
+        for number, row in enumerate(ordered, 1):
+            old = row.cells[at]
+            if old == str(number):
+                continue
+            place = Cell(table.file, row.number, {table.columns[0]: owner, column: old}, column)
+            evidence = "renumbered in the order of the file, which agrees with the times"
+            outcome.set_cell(place, (old, str(number)), CODE, evidence)

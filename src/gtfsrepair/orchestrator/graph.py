@@ -1,0 +1,322 @@
+"""The state machine of one job. Every step is a node with a checkpoint.
+
+fetch, unpack_guard, profile, validate, plan, then rounds of
+repair(family), claude_choose(case), apply(family), invariants, revalidate,
+then certify, deliver, claude_explain.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+from dataclasses import asdict, dataclass, field
+from functools import partial
+from pathlib import Path
+from typing import Any, Protocol
+
+from gtfsrepair.errors import FeedHashMismatchError, InvariantBrokenError
+from gtfsrepair.http.client import download
+from gtfsrepair.orchestrator.certify import certify
+from gtfsrepair.orchestrator.checkpoint import NodeOutput, NodeRunner, Usage
+from gtfsrepair.orchestrator.refine import (
+    MAX_ROUNDS,
+    Answer,
+    Progress,
+    all_changes,
+    apply_family,
+    case_to_json,
+    decision_for,
+    write_outcome,
+)
+from gtfsrepair.protocol import JobResult, JobStatus
+from gtfsrepair.repairs.base import RepairContext
+from gtfsrepair.repairs.changes import read_changes
+from gtfsrepair.repairs.families import detect, plan
+from gtfsrepair.repairs.scope import IN_SCOPE
+from gtfsrepair.store.blobs import BlobStore
+from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator.invariants import FeedFacts, feed_facts, no_loss, same_service
+from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, validate
+
+MAX_FEED_BYTES = 800_000_000
+MAX_CASES = 60
+
+
+class Chooser(Protocol):
+    """Answers one case from its closed list, and explains changes."""
+
+    def choose(self, case: dict[str, Any], job_id: str) -> tuple[Answer, Usage]:
+        """Return the answer and what it cost."""
+
+    def explain(self, groups: list[dict[str, Any]], job_id: str) -> tuple[dict[str, str], Usage]:
+        """Return one sentence per change group."""
+
+
+@dataclass
+class JobInput:
+    """What a job starts from: a URL or a stored upload, and limits."""
+
+    job_id: str
+    feed_url: str = ""
+    upload_sha256: str = ""
+    sha256: str = ""
+    limits: ValidatorLimits | None = None
+
+
+@dataclass
+class Graph:
+    """Runs a job to its certificate. A killed job starts again here and skips finished nodes."""
+
+    job: JobInput
+    nodes: NodeRunner
+    blobs: BlobStore
+    chooser: Chooser
+    delivered: dict[str, str] = field(default_factory=dict)
+
+    def run(self) -> JobResult:
+        """Run every node and return the result."""
+        job = self.nodes
+        fetched = job.run(0, "fetch", self._fetch)
+        unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
+        progress = Progress(files=unpacked["files"])
+        profile = job.run(0, "profile", lambda: self._profile(progress.files))
+        before = job.run(0, "validate", lambda: self._validate(progress.files, fetched["bytes"]))
+        job.say("validate", f"{_total(before)} errors, {profile['facts']['trips']:,} trips")
+        planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
+        report, kept = before, progress
+        if planned["families"]:
+            kept, report = self._rounds(progress, before, profile, fetched["bytes"])
+        sealed = job.run(
+            0, "certify", lambda: self._certify(fetched["zip"], kept, (before, report), profile)
+        )
+        delivered = job.run(0, "deliver", lambda: NodeOutput({"files": sealed["files"]}))
+        text = f"{_total(before)} errors to {_total(report)}, trips {sealed['trips'][1]:,} kept"
+        job.say("deliver", text)
+        result = JobResult(
+            job_id=self.job.job_id,
+            status=JobStatus.DONE,
+            verdict=sealed["verdict"],
+            errors_before=before["errors"],
+            errors_after=report["errors"],
+            trips=sealed["trips"],
+            changes=sealed["changes"],
+            agency_decisions=sealed["agency_decisions"],
+        )
+        self.delivered = delivered["files"]
+        return result
+
+    def explain(self) -> dict[str, str]:
+        """Write one sentence per change group. Runs after the verdict and never blocks it."""
+        done = self.nodes.run(0, "claude_explain", self._explain)
+        texts: dict[str, str] = done["texts"]
+        return texts
+
+    def _fetch(self) -> NodeOutput:
+        if self.job.upload_sha256:
+            digest = self.job.upload_sha256
+        else:
+            with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
+                part = download(self.job.feed_url, Path(work) / "feed.zip", MAX_FEED_BYTES)
+                digest = self.blobs.put(part)
+        if self.job.sha256 and digest != self.job.sha256:
+            raise FeedHashMismatchError(digest)
+        size = self.blobs.path(digest).stat().st_size
+        return NodeOutput({"zip": digest, "bytes": size}, [digest])
+
+    def _unpack(self, digest: str) -> NodeOutput:
+        feed = FeedState.unpack(self.blobs.path(digest), self.blobs)
+        return NodeOutput({"files": feed.files}, sorted(set(feed.files.values())))
+
+    def _profile(self, files: dict[str, str]) -> NodeOutput:
+        return NodeOutput({"facts": asdict(self._facts(files))})
+
+    def _facts(self, files: dict[str, str]) -> FeedFacts:
+        feed = FeedState(self.blobs, files)
+        return feed_facts(lambda name: feed.path(name) if feed.has(name) else None)
+
+    def _validate(self, files: dict[str, str], size: int) -> NodeOutput:
+        with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
+            folder = FeedState(self.blobs, files).materialize(Path(work) / "feed")
+            limits = self.job.limits or limits_for(size)
+            report = validate(folder, Path(work) / "out", limits)
+        return NodeOutput(asdict(report))
+
+    def _rounds(
+        self, progress: Progress, before: dict[str, Any], profile: dict[str, Any], size: int
+    ) -> tuple[Progress, dict[str, Any]]:
+        """Repair and validate until nothing in scope is left or nothing more changes."""
+        kept, report = progress, before
+        for number in range(1, MAX_ROUNDS + 1):
+            families = plan(report["errors"])
+            if not families:
+                break
+            tried = kept.copy()
+            for name in families:
+                tried = self._family(number, name, tried, report)
+            if tried.files == kept.files:
+                kept.decisions, kept.answers = tried.decisions, tried.answers
+                break
+            check = partial(self._check, tried.files, _gone(tried), profile)
+            self.nodes.run(number, "invariants", check)
+            again = partial(self._validate, tried.files, size)
+            after = self.nodes.run(number, "revalidate", again)
+            self.nodes.say("revalidate", f"round {number}: {_total(after)} errors")
+            if _worse(report, after):
+                kept.decisions = tried.decisions
+                break
+            kept, report = tried, after
+        return kept, report
+
+    def _family(
+        self, number: int, name: str, progress: Progress, report: dict[str, Any]
+    ) -> Progress:
+        """Run one family: computed edits, choices, then both applied to the same rows."""
+        found = self.nodes.run(
+            number, f"repair({name})", lambda: self._repair(name, progress.files, report)
+        )
+        progress = progress.copy()
+        answers: dict[str, Answer] = {}
+        for case in found["cases"]:
+            known = progress.answers.get(case["case_id"])
+            if known is None:
+                known = self._answer(number, case)
+                progress.answers[case["case_id"]] = known
+            answers[case["case_id"]] = Answer(**known)
+        here = {item["notice_code"] for item in found["decisions"]}
+        progress.decisions = [d for d in progress.decisions if d["notice_code"] not in here]
+        progress.decisions += found["decisions"]
+        for case in found["cases"]:
+            answer = answers[case["case_id"]]
+            if answer.choice is None:
+                progress.decisions.append(decision_for(case, answer))
+        done = self.nodes.run(
+            number,
+            f"apply({name})",
+            lambda: self._apply(progress, found, answers),
+        )
+        return Progress.from_json(done["progress"])
+
+    def _answer(self, number: int, case: dict[str, Any]) -> dict[str, Any]:
+        """Ask Claude for one case. Each call is its own node."""
+
+        def work() -> NodeOutput:
+            answer, usage = self.chooser.choose(case, self.job.job_id)
+            return NodeOutput(asdict(answer), usage=usage)
+
+        done = self.nodes.run(number, f"claude_choose({_short(case['case_id'])})", work)
+        if done["note"]:
+            self.nodes.say("claude_choose", done["note"])
+        return done
+
+    def _repair(self, name: str, files: dict[str, str], report: dict[str, Any]) -> NodeOutput:
+        feed = FeedState(self.blobs, files)
+        outcome, replaced = detect(name, RepairContext(feed, Report(**report)))
+        blob = write_outcome(outcome, self.blobs)
+        cases = [case_to_json(case) for case in outcome.cases[:MAX_CASES]]
+        late = [case_to_json(case) for case in outcome.cases[MAX_CASES:]]
+        limit = Answer(None, "More choices than one job may ask; listed for the agency.")
+        decisions = [item.model_dump() for item in outcome.decisions]
+        decisions += [decision_for(case, limit) for case in late]
+        self.nodes.say(
+            f"repair({name})", f"{len(outcome.changes):,} computed changes, {len(cases)} choices"
+        )
+        data = {
+            "outcome": blob,
+            "replaced": replaced,
+            "cases": cases,
+            "decisions": decisions,
+        }
+        return NodeOutput(data, [blob, *replaced.values()])
+
+    def _apply(
+        self, progress: Progress, found: dict[str, Any], answers: dict[str, Answer]
+    ) -> NodeOutput:
+        base = progress.copy()
+        base.files |= found["replaced"]
+        done = apply_family(base, self.blobs, found["outcome"], found["cases"], answers)
+        blobs = sorted({*done.files.values(), *done.changes})
+        return NodeOutput({"progress": done.to_json()}, blobs)
+
+    def _check(self, files: dict[str, str], gone: int, profile: dict[str, Any]) -> NodeOutput:
+        facts = self._facts(files)
+        before = FeedFacts(**profile["facts"])
+        loss = no_loss(before, facts, gone)
+        if not loss["pass"]:
+            raise InvariantBrokenError(json.dumps(loss))
+        return NodeOutput({"I1": loss, "I2": same_service(before, facts, moved=True)})
+
+    def _certify(
+        self,
+        feed_zip: str,
+        progress: Progress,
+        reports: tuple[dict[str, Any], dict[str, Any]],
+        profile: dict[str, Any],
+    ) -> NodeOutput:
+        changes = all_changes(progress, self.blobs)
+        before, after = FeedFacts(**profile["facts"]), self._facts(progress.files)
+        moved = any(c.field == "service_id" or c.file.startswith("calendar") for c in changes)
+        timed = any(c.field in {"arrival_time", "departure_time"} for c in changes)
+        checks = {
+            "I1_no_loss": no_loss(before, after, _gone(progress)),
+            "I2_service_seconds": same_service(before, after, moved=moved or timed),
+            **self.nodes.runtime_checks(),
+        }
+        return certify(
+            self.job.job_id,
+            self.blobs,
+            (feed_zip, progress),
+            reports,
+            (changes, checks),
+        )
+
+    def _explain(self) -> NodeOutput:
+        changes_blob = self.delivered["changes.json"]
+        groups = change_groups(self.blobs.path(changes_blob))
+        if not groups:
+            return NodeOutput({"texts": {}})
+        texts, usage = self.chooser.explain(groups, self.job.job_id)
+        return NodeOutput({"texts": texts}, usage=usage)
+
+
+def change_groups(path: Path) -> list[dict[str, Any]]:
+    """Return one sample per (rule, method, evidence) of a change list, with its count."""
+    rules, lines = read_changes(path)
+    groups: dict[tuple[int, str], dict[str, Any]] = {}
+    for line in lines:
+        place = (line["rule"], line["method"])
+        if place not in groups:
+            rule = rules[line["rule"]]
+            groups[place] = {
+                "change_id": line["id"],
+                "file": line["file"],
+                "field": line["field"],
+                "old": line["old"][:120],
+                "new": line["new"][:120],
+                "notice_code": rule["notice_code"],
+                "rule_quote": rule["rule_quote"],
+                "evidence": line["evidence"],
+                "count": 0,
+            }
+        groups[place]["count"] += 1
+    return list(groups.values())[:20]
+
+
+def _short(case_id: str) -> str:
+    return hashlib.sha256(case_id.encode()).hexdigest()[:12]
+
+
+def _total(report: dict[str, Any]) -> int:
+    return sum(report["errors"].values())
+
+
+def _gone(progress: Progress) -> int:
+    return len(progress.dropped.get("stop_times.txt", []))
+
+
+def _worse(before: dict[str, Any], after: dict[str, Any]) -> bool:
+    """Return True when the in-scope codes that were there before grew in total."""
+    codes = set(before["errors"]) & IN_SCOPE
+    old = sum(before["errors"][code] for code in codes)
+    new = sum(after["errors"].get(code, 0) for code in codes)
+    return bool(new > old)

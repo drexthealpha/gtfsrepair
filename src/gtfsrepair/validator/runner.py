@@ -115,7 +115,7 @@ def limits_for(zip_bytes: int) -> ValidatorLimits:
 
 
 def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = None) -> Report:
-    """Validate a zip and return the report; raise a typed error on OOM, timeout or crash."""
+    """Validate a zip or a folder; raise a typed error on memory, time or crash."""
     limits = limits or limits_for(feed_zip.stat().st_size)
     java = shutil.which("java")
     if java is None:

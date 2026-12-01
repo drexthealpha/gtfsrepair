@@ -18,8 +18,10 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/gtfsrepair, key: validator-9.0.0 }
       - run: pip install -q .
-      - env: { GTFSREPAIR_HEAP: 10g }
+      - env: { GTFSREPAIR_HEAP: 12g }
         run: python -m eval.build_real_cases --scan scan/results/2026-12-01 --shard ${{ matrix.shard }} --shards 20 --out "out/${{ matrix.shard }}.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()

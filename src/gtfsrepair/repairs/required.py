@@ -161,6 +161,10 @@ def _options(context: RepairContext, file: str, field: str, row: Values) -> list
         for _, (value,) in context.table(source, column):
             if value:
                 found.setdefault(value, f"a {column} of {source}")
+    if len(found) > MAX_CANDIDATES and file == "trips.txt":
+        near = context.table(file, "route_id", field)
+        used = {value for _, (route, value) in near if value and route == row.get("route_id")}
+        found = {value: "used by other trips of the route" for value in found if value in used}
     return list(found.items()) if len(found) <= MAX_CANDIDATES else []
 
 
@@ -172,7 +176,7 @@ def _fill_column(context: RepairContext, outcome: Outcome, file: str, field: str
         reason = f"{file} has no {field} column and the feed states no one value for it."
         outcome.ask_agency(Cell(file, 1, {}, field), "", COLUMN_CODE, reason)
         return
-    outcome.file(file).new_columns.append(field)
+    outcome.add_column(file, field, COLUMN_CODE, "the required column is missing")
     for number, row, options in filled:
         cell = Cell(file, number, _key(file, row), field)
         outcome.set_cell(cell, ("", options[0][0]), COLUMN_CODE, options[0][1])
@@ -248,7 +252,7 @@ def _default_category(context: RepairContext, outcome: Outcome) -> None:
     shared = _categories_that_share_a_product(context)
     rows = _rows(context, RIDERS)
     if not shared:
-        outcome.file(RIDERS).new_columns.append(DEFAULT)
+        outcome.add_column(RIDERS, DEFAULT, COLUMN_CODE, "the required column is missing")
         for number, row in rows:
             cell = Cell(RIDERS, number, _key(RIDERS, row), DEFAULT)
             evidence = "no fare product lists two rider categories, so none must be the default"

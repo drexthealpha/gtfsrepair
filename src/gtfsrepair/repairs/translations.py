@@ -47,7 +47,8 @@ def repair(context: RepairContext) -> Outcome:
     rows = list(context.table(FILE, *OLD))
     holders = _holders(context, {values[0] for _, values in rows})
     header = context.feed.header(FILE) + list(NEW)
-    outcome.file(FILE).new_columns += NEW
+    for name in NEW:
+        outcome.add_column(FILE, name, CODE, "the required column is missing")
     seen: set[tuple[str, str]] = set()
     for row, (text, language, translation) in rows:
         key = {"trans_id": text, "lang": language}

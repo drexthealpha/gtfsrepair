@@ -136,6 +136,9 @@ def add_choice(
         entry = edits.setdefault(name, FileEdits())
         if column not in entry.new_columns:
             entry.new_columns.append(column)
+            why = "the required column is missing"
+            code = case["notice_code"]
+            changes.append(ChangeRow(name, 1, (), column, "", column, code, evidence=why))
     offered = json.dumps([item["label"] for item in case["candidates"]])
     for cell, old, new in case["edits"][answer.choice]:
         entry = edits.setdefault(cell["file"], FileEdits())

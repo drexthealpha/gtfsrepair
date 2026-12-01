@@ -237,10 +237,9 @@ class TripRepair:
     def _on_shape(self, stops: list[Point], line: list[ShapePoint], marks: str) -> list[float]:
         """Project the stops on the line, in shape units when the shape has them."""
         coordinates = [item.point for item in line]
-        dists = [item.dist for item in line]
-        usable = [value for value in dists if value is not None]
-        sorted_marks = len(usable) == len(line) and usable == sorted(usable) and usable[-1] > 0
-        scale = usable if marks == "units" and sorted_marks else cumulative(coordinates)
+        usable = [item.dist for item in line if item.dist is not None]
+        in_units = marks == "units" and _measured(line)
+        scale = usable if in_units else cumulative(coordinates)
         return along(project(stops, coordinates), scale)
 
 
@@ -312,6 +311,9 @@ def _repair_trip(
     """Keep the values that are in order and compute the others; recompute all if too few are."""
     stops = [item for item in stops if item.stop_id]
     shape_id = tools.trip_shape.get(trip_id, "")
+    line = tools.shapes.points.get(shape_id, [])
+    if code == EXCEEDS and len(line) >= 2 and not _measured(line):
+        _remeasure(outcome, shape_id, line)
     top = tools.shapes.top(shape_id)
     limit = top[0] if top else 0.0
     over = code == EXCEEDS
@@ -333,6 +335,25 @@ def _repair_trip(
         key = {"trip_id": trip_id, "stop_sequence": str(item.sequence)}
         place = Cell("stop_times.txt", item.row, key, FIELD)
         outcome.set_cell(place, (item.text, text), code, how)
+
+
+def _measured(line: list[ShapePoint]) -> bool:
+    """Return True when every point has a distance and they do not go back."""
+    dists = [item.dist for item in line if item.dist is not None]
+    return len(dists) == len(line) and dists == sorted(dists) and dists[-1] > 0
+
+
+def _remeasure(outcome: Outcome, shape_id: str, line: list[ShapePoint]) -> None:
+    """Give every point of a half-measured shape its meters along the line."""
+    places = cumulative([item.point for item in line])
+    how = "meters along the shape line; the shape had no full set of distances"
+    for item, place in zip(line, places, strict=True):
+        text = f"{place:.2f}"
+        if item.dist is None or item.dist != number(text):
+            key = {"shape_id": shape_id, "shape_pt_sequence": str(item.sequence)}
+            cell = Cell("shapes.txt", item.row, key, FIELD)
+            outcome.set_cell(cell, (item.text, text), EXCEEDS, how)
+            item.text = text
 
 
 def _interpolate(

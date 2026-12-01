@@ -35,6 +35,8 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: actions/download-artifact@v4
         with: { name: catalog }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/gtfsrepair, key: validator-9.0.0 }
       - run: pip install -q .
       - env:
           LIMIT: ${{ inputs.limit }}

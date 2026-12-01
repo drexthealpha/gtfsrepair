@@ -153,9 +153,9 @@ def check_file(before: zipfile.ZipFile, after: zipfile.ZipFile, name: str, ch: C
     extra = new_header[len(old_header) :]
     if new_header[: len(old_header)] != old_header:
         fail(f"{name}: the header changed")
-    if extra and not all(set(extra) <= set(fields) for fields in edits.values()):
-        fail(f"{name}: a column was added without a listed change in every row")
-    seen = {row for row in edits if row > 0}
+    if set(extra) != set(edits.get(1, {})):
+        fail(f"{name}: the added columns are not the listed ones")
+    seen = {row for row in edits if row > 1}
     kept: set[tuple[str, ...]] = set()
     gone: list[tuple[int, list[str]]] = []
     for number, raw in old_rows:
@@ -167,8 +167,8 @@ def check_file(before: zipfile.ZipFile, after: zipfile.ZipFile, name: str, ch: C
         _, other = next(new_rows, (0, None))
         if other is None:
             fail(f"{name}: row {number} of the input is missing from the output")
-        if number in edits:
-            check_row(name, number, (raw, other), (new_header, edits[number]))
+        if number in edits or (extra and raw.strip()):
+            check_row(name, number, (raw, other), (new_header, edits.get(number, {})))
         elif raw != other and not (name in ch.endings and cells(raw) == cells(other)):
             fail(f"{name}: row {number} changed and no change lists it")
         if dropped:
@@ -216,7 +216,7 @@ def check_copies(name: str, gone: list[tuple[int, list[str]]], kept: set[tuple[s
     if name != "stop_times.txt":
         return
     for number, row in gone:
-        if tuple(row) not in kept:
+        if any(row) and tuple(row) not in kept:
             fail(f"{name}: removed row {number} is not an exact copy of a kept row")
 
 

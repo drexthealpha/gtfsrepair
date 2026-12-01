@@ -95,6 +95,11 @@ class Outcome:
         self.file(cell.file).drops.add(cell.row)
         self.record(cell, (raw, ""), code, evidence)
 
+    def add_column(self, file: str, column: str, code: str, why: str) -> None:
+        """Add a column to a file and list it as a change of the header, row 1."""
+        self.file(file).new_columns.append(column)
+        self.record(Cell(file, 1, {}, column), ("", column), code, why)
+
     def add_row(self, file: str, text: str, code: str, evidence: str) -> None:
         """Add one row at the end of a file and list it as row 0."""
         self.file(file).added.append(text)

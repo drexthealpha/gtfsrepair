@@ -1,6 +1,7 @@
 """Merges the shards of a repair run into eval/results/repair-<date>.json and repairs.jsonl.
 
-A feed whose run stopped counts in every total, with all its notices left.
+A feed whose run stopped counts in every total, with all its notices left. When a feed ran twice, the
+run that ended counts.
 
 python -m scan.merge_repairs --shards downloaded/ --date 2026-12-02
 """
@@ -108,7 +109,8 @@ def main() -> int:
         for path in sorted(args.shards.rglob("*.jsonl"))
         for line in path.read_text(encoding="utf-8").splitlines()
     ]
-    rows.sort(key=lambda row: row["feed_id"])
+    rows.sort(key=lambda row: (row["feed_id"], row["status"] == "done"))
+    rows = list({row["feed_id"]: row for row in rows}.values())
     body = {"date": args.date, "commit": args.commit} | summarize(rows)
     out = ROOT / "eval" / "results"
     out.mkdir(parents=True, exist_ok=True)

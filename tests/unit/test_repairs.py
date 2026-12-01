@@ -63,7 +63,10 @@ def test_rows_that_differ_are_a_choice(tmp_path: Path) -> None:
     outcome, _ = detect("duplicates", c)
     assert len(outcome.cases) == 1
     case = outcome.cases[0]
-    assert [item.evidence for item in case.candidates] == ["exception_type=2", "exception_type=1"]
+    assert [item.evidence for item in case.candidates] == [
+        "exception_type=2 (in 1 rows of the file)",
+        "exception_type=1 (in 1 rows of the file)",
+    ]
     edits = case.edits_for(case.candidates[0])
     assert [(cell.row, old) for cell, old, _ in edits] == [(3, "WK,20261225,1")]
 

@@ -167,9 +167,23 @@ def _case(
         ),
         candidates=[offer(span) for span in pair],
         cells=[Cell("trips.txt", pair[0].row, {"trip_id": pair[0].trip_id}, "block_id")],
-        context={"block_id": block, "trips_in_block": str(len(spans))},
+        context={
+            "block_id": block,
+            "trips_in_block": str(len(spans)),
+            "block_by_start_time": "; ".join(
+                f"{span.trip_id} route {span.route_id} service {span.service_id} "
+                f"{_clock(span.first)} to {_clock(span.last)}"
+                for span in _near(spans, pair)
+            )[:1500],
+        },
         per_candidate=edits,
     )
+
+
+def _near(spans: list[Span], pair: tuple[Span, Span]) -> list[Span]:
+    """Return the trips of the block around a pair, in order of start time."""
+    at = [spans.index(span) for span in pair]
+    return spans[max(0, min(at) - 5) : max(at) + 6]
 
 
 def _moves(

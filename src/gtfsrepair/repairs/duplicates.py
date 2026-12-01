@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 
 from gtfsrepair.protocol import Candidate
@@ -10,6 +11,7 @@ from gtfsrepair.repairs.rules import primary_key
 from gtfsrepair.validator.stream import Row, read_rows
 
 CODE = "duplicate_key"
+MAX_KIN = 8
 SEQUENCE = {"stop_times.txt": "stop_sequence", "shapes.txt": "shape_pt_sequence"}
 KEEP_ENTITY = frozenset({"stop_times.txt", "shapes.txt"})
 
@@ -67,6 +69,7 @@ def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None
         if key in repeated:
             groups.setdefault(key, []).append(row)
     renumber: set[str] = set()
+    conflicts: list[tuple[tuple[str, ...], list[Row]]] = []
     for key, group in groups.items():
         rest = _drop_copies(outcome, table, key, group)
         if len(rest) < 2:
@@ -74,7 +77,11 @@ def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None
         if table.file in SEQUENCE:
             renumber.add(key[0])
         else:
-            _conflict(outcome, table, key, rest)
+            conflicts.append((key, rest))
+    if conflicts:
+        facts = Facts.read(context, table)
+        for key, rest in conflicts:
+            _conflict(outcome, facts, key, rest)
     if renumber:
         _renumber(context, outcome, table, renumber)
 
@@ -108,8 +115,43 @@ def _covers(full: Row, part: Row, table: Table) -> bool:
     return all(b in {"", a} for a, b in zip(left, right, strict=True))
 
 
-def _conflict(outcome: Outcome, table: Table, key: tuple[str, ...], rows: list[Row]) -> None:
+@dataclass
+class Facts:
+    """How often each value stands in a file, and the rows that share part of a key."""
+
+    table: Table
+    counts: dict[str, Counter[str]]
+    kin: dict[str, list[Row]]
+
+    @classmethod
+    def read(cls, context: RepairContext, table: Table) -> Facts:
+        """Read the file once."""
+        counts: dict[str, Counter[str]] = {name: Counter() for name in table.header}
+        kin: dict[str, list[Row]] = {}
+        rows = read_rows(context.feed.path(table.file))
+        next(rows, None)
+        for row in rows:
+            for name, value in zip(table.header, row.cells, strict=False):
+                counts[name][value] += 1
+            for value in {v for v in table.key(row) if v}:
+                held = kin.setdefault(value, [])
+                if len(held) < MAX_KIN:
+                    held.append(row)
+        return cls(table, counts, kin)
+
+    def rarest(self, key: tuple[str, ...]) -> list[Row]:
+        """Return the rows that share the rarest value of a key."""
+        groups = [self.kin[value] for value in key if value and value in self.kin]
+        return min(groups, key=len) if groups else []
+
+
+def _plain(row: Row) -> str:
+    return row.raw.strip()[:200]
+
+
+def _conflict(outcome: Outcome, facts: Facts, key: tuple[str, ...], rows: list[Row]) -> None:
     """Rows share a key but differ: offer each row as a candidate."""
+    table = facts.table
     values = dict(zip(table.columns, key, strict=True))
     differ = [
         name
@@ -120,11 +162,16 @@ def _conflict(outcome: Outcome, table: Table, key: tuple[str, ...], rows: list[R
         Candidate(
             value=str(row.number),
             label=f"keep row {row.number}",
-            evidence=", ".join(f"{name}={_cell(row, table, name)}" for name in differ)[:400],
+            evidence=", ".join(
+                f"{name}={value} (in {facts.counts[name][value]} rows of the file)"
+                for name in differ
+                for value in [_cell(row, table, name)]
+            )[:500],
         )
         for row in rows
     ]
     by_row = {str(row.number): row for row in rows}
+    by_row_numbers = {row.number for row in rows}
 
     def edits(chosen: Candidate) -> list[tuple[Cell, str, str]]:
         return [
@@ -142,7 +189,17 @@ def _conflict(outcome: Outcome, table: Table, key: tuple[str, ...], rows: list[R
             question=f"Rows of {table.file} share one primary key but differ. Which row is right?",
             candidates=candidates,
             cells=[Cell(table.file, rows[0].number, values, WHOLE_ROW)],
-            context={"key": str(values), "columns_that_differ": ", ".join(differ)},
+            context={
+                "key": str(values),
+                "columns_that_differ": ", ".join(differ),
+                "header": ",".join(table.header)[:300],
+                "rows": " | ".join(f"row {row.number}: {_plain(row)}" for row in rows[:4]),
+                "related_rows": " | ".join(
+                    f"row {row.number}: {_plain(row)}"
+                    for row in facts.rarest(key)
+                    if row.number not in by_row_numbers
+                )[:900],
+            },
             per_candidate=edits,
         )
     )

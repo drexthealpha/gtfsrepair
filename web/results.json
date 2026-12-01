@@ -41,85 +41,85 @@
   }
  },
  "scan": {
-  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01).",
+  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 367 that fail only on codes in scope were brought to 0 errors. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.",
   "codes": [
    {
     "code": "decreasing_or_equal_stop_time_distance",
     "feeds": 140,
     "trips": 5514733,
-    "repaired": ""
+    "repaired": "138 of 138"
    },
    {
     "code": "trip_distance_exceeds_shape_distance",
     "feeds": 118,
     "trips": 2293899,
-    "repaired": ""
+    "repaired": "117 of 117"
    },
    {
     "code": "block_trips_with_overlapping_stop_times",
     "feeds": 90,
     "trips": 13187193,
-    "repaired": ""
+    "repaired": "0 of 90"
    },
    {
     "code": "equal_shape_distance_diff_coordinates",
     "feeds": 56,
     "trips": 3029067,
-    "repaired": ""
+    "repaired": "56 of 56"
    },
    {
     "code": "point_near_origin",
     "feeds": 38,
     "trips": 10222772,
-    "repaired": ""
+    "repaired": "8 of 37"
    },
    {
     "code": "duplicate_key",
     "feeds": 37,
     "trips": 1512545,
-    "repaired": ""
+    "repaired": "25 of 36"
    },
    {
     "code": "missing_required_field",
     "feeds": 31,
     "trips": 911565,
-    "repaired": ""
+    "repaired": "9 of 31"
    },
    {
     "code": "foreign_key_violation",
     "feeds": 25,
     "trips": 548258,
-    "repaired": ""
+    "repaired": "10 of 25"
    },
    {
     "code": "missing_required_column",
     "feeds": 16,
     "trips": 484098,
-    "repaired": ""
+    "repaired": "15 of 16"
    },
    {
     "code": "decreasing_shape_distance",
     "feeds": 8,
     "trips": 580650,
-    "repaired": ""
+    "repaired": "8 of 8"
    },
    {
     "code": "invalid_line_ending",
     "feeds": 4,
     "trips": 7228,
-    "repaired": ""
+    "repaired": "4 of 4"
    },
    {
     "code": "stop_time_timepoint_without_times",
     "feeds": 4,
     "trips": 56540,
-    "repaired": ""
+    "repaired": "4 of 4"
    },
    {
     "code": "invalid_currency_amount",
     "feeds": 1,
     "trips": 14323,
-    "repaired": ""
+    "repaired": "1 of 1"
    }
   ]
  }

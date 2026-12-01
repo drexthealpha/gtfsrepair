@@ -36,11 +36,20 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes c
 "No output" means the tool wrote no repaired feed, so the errors are the ones in the input. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
-551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01).
+551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 367 that fail only on codes in scope were brought to 0 errors. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.
 <!-- /numbers -->
 
 <!-- numbers:reliability -->
-
+| measure | result |
+|---|---:|
+| in-scope notices resolved | 3,468,536 of 3,650,688 (95.01%) |
+| feeds with only in-scope codes brought to 0 errors | 244 of 367 |
+| feeds with only shape_dist_traveled codes brought to 0 errors | 203 of 204 |
+| trips lost | 0 of 20,917,640 |
+| changes cited | 4,361,626 of 4,361,626 |
+| certificates that verify | 429 of 429 |
+| feeds marked repaired whose certificate fails | 0 |
+| problems listed for the agency | 3,709 |
 <!-- /numbers -->
 
 Every feed that is not at 0 errors is listed with its reasons in [`eval/results/`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).

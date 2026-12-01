@@ -5,10 +5,17 @@ on:
       runs:
         description: live reruns after recording
         default: "3"
+      only:
+        description: choices, bare or both
+        default: both
+      shares:
+        description: the caps are split by this number in each job
+        default: "2"
 permissions:
   contents: read
 jobs:
   choices:
+    if: inputs.only != 'bare'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -20,7 +27,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "2"
+          CLAUDE_CAP_SHARES: ${{ inputs.shares }}
           RUNS: ${{ inputs.runs }}
         run: |
           python -m eval.run --record --out out/choices.json
@@ -33,6 +40,7 @@ jobs:
             out
             eval/cassettes
   bare:
+    if: inputs.only != 'choices'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -48,7 +56,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "2"
+          CLAUDE_CAP_SHARES: ${{ inputs.shares }}
           GTFSREPAIR_HEAP: 8g
         run: python -m eval.bare_model --lock eval/feeds/feeds.lock --out out/bare.json
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,41 @@
+name: load
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: address of a running app; empty starts one on the runner
+        default: ""
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/gtfsrepair, key: validator-9.0.0 }
+      - run: pip install -q -e .
+      - name: pinned feed
+        run: |
+          curl -fsSL -o big-blue-bus.zip https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip
+          echo "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf  big-blue-bus.zip" | sha256sum -c
+      - name: load
+        env:
+          URL: ${{ inputs.url }}
+          BENCH_HOST: GitHub runner, 4 vCPU 16 GB
+          GTFSREPAIR_JOBS_PER_DAY: "1000"
+        run: |
+          if [ -z "$URL" ]; then
+            URL=http://127.0.0.1:8080
+            python -m gtfsrepair.api.app > app.log &
+            for i in $(seq 60); do curl -fs $URL/health/readiness && break; sleep 1; done
+          fi
+          mkdir -p out && python -m bench.load --url "$URL" --feed big-blue-bus.zip --out out/load.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: load, path: out }

@@ -1,0 +1,44 @@
+{
+ "scan": "scan/results/2026-12-01",
+ "note": "the largest feeds of the catalog: Germany and the largest zip, run as a worker",
+ "feeds": [
+  {
+   "rank": 1,
+   "feed_id": "mdb-1090",
+   "provider": "Public Transport Germany",
+   "dataset_id": "mdb-1090-202611290036",
+   "url": "https://files.mobilitydatabase.org/mdb-1090/mdb-1090-202611290036/mdb-1090-202611290036.zip",
+   "sha256": "9607dea21521e83c2e21b25ec82a69dc6e45439ded7b39a9437474a470490796",
+   "zip_bytes": 335246691,
+   "trips": 2236107,
+   "errors": {}
+  },
+  {
+   "rank": 2,
+   "feed_id": "mdb-3215",
+   "provider": "DELFI Germany-wide scheduled timetable data (GTFS)",
+   "dataset_id": "mdb-3215-202611290000",
+   "url": "https://files.mobilitydatabase.org/mdb-3215/mdb-3215-202611290000/mdb-3215-202611290000.zip",
+   "sha256": "7b321336b03bccf3025467abcc9ed9f1fd29fcb842884c4b453ed1af16476f31",
+   "zip_bytes": 620779492,
+   "trips": 3332567,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 106,
+    "location_with_unexpected_stop_time": 4,
+    "number_out_of_range": 18339,
+    "point_near_origin": 22
+   }
+  },
+  {
+   "rank": 3,
+   "feed_id": "mdb-2014",
+   "provider": "BODS UK aggregate feed",
+   "dataset_id": "mdb-2014-202609300045",
+   "url": "https://files.mobilitydatabase.org/mdb-2014/mdb-2014-202609300045/mdb-2014-202609300045.zip",
+   "sha256": "31ccacda84be94145dad40e02b2019392709113a95f9aec2c27d4e90ac5779bd",
+   "zip_bytes": 1344637686,
+   "trips": 1550120,
+   "errors": {}
+  }
+ ]
+}

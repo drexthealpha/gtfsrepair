@@ -1,6 +1,7 @@
 """Merges the shards of build_real_cases into eval/choices/real/cases.jsonl.
 
 A case appears once; at most 5 cases per feed and notice code, so no feed decides the score.
+At most 20 cases have an unknown label; they are used for validity only.
 
 python -m eval.collect_real_cases --shards downloaded/
 """
@@ -15,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 PER_FEED = 5
+MAX_UNKNOWN = 20
 
 
 def main() -> int:
@@ -37,6 +39,10 @@ def main() -> int:
         group = (feed, case["notice_code"])
         if identity in seen or len(case["candidates"]) < 2 or counts[group] >= PER_FEED:
             continue
+        unknown = item["label"]["kind"] == "unknown"
+        if unknown and (counts[("", "unknown")] >= MAX_UNKNOWN or ":all:" in case["case_id"]):
+            continue
+        counts[("", "unknown")] += unknown
         seen.add(identity)
         counts[group] += 1
         kept.append(item)

@@ -39,7 +39,7 @@ from gtfsrepair.store.feed import FeedState
 from gtfsrepair.validator.invariants import FeedFacts, feed_facts, no_loss, same_service
 from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, validate
 
-MAX_FEED_BYTES = 800_000_000
+MAX_FEED_BYTES = 1_400_000_000
 MAX_CASES = 60
 
 

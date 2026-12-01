@@ -1,0 +1,17 @@
+# Goals of the load and bench runs. docs/LIMITS.md states the same numbers; a test compares them.
+small_verdict_p99_s: 60
+small_jobs_at_once: 20
+netherlands_total_s: 1200
+overflow_verdict_p99_s: 180
+error_rate: 0
+dollars_per_small_feed: 0.05
+small_slots: 2
+large_slots: 1
+small_heap: 768m
+large_heap: 3g
+small_zip_mb: 40
+box_zip_mb: 320
+feed_zip_mb: 1400
+upload_mb: 200
+jobs_per_day: 5
+overflow_after: 4

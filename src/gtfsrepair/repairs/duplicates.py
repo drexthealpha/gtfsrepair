@@ -51,7 +51,25 @@ def repair(context: RepairContext) -> Outcome:
 
 
 def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None:
-    """Group rows by key with two streaming passes, then handle each repeated key."""
+    """Drop copies, then renumber repeated sequences or offer the rows that differ."""
+    renumber: set[str] = set()
+    conflicts: list[tuple[tuple[str, ...], list[Row]]] = []
+    for key, group in _repeated(context, table).items():
+        rest = _drop_copies(outcome, table, key, group)
+        if len(rest) < 2:
+            continue
+        if table.file in SEQUENCE:
+            renumber.add(key[0])
+        else:
+            conflicts.append((key, rest))
+    if conflicts:
+        _offer(context, outcome, table, conflicts)
+    if renumber:
+        _renumber(context, outcome, table, renumber)
+
+
+def _repeated(context: RepairContext, table: Table) -> dict[tuple[str, ...], list[Row]]:
+    """Return the rows of every repeated key, with two streaming passes."""
     path = context.feed.path(table.file)
     seen: set[int] = set()
     repeated: set[tuple[str, ...]] = set()
@@ -70,25 +88,22 @@ def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None
         key = table.key(row)
         if key in repeated:
             groups.setdefault(key, []).append(row)
-    renumber: set[str] = set()
-    conflicts: list[tuple[tuple[str, ...], list[Row]]] = []
-    for key, group in groups.items():
-        rest = _drop_copies(outcome, table, key, group)
-        if len(rest) < 2:
-            continue
-        if table.file in SEQUENCE:
-            renumber.add(key[0])
-        else:
-            conflicts.append((key, rest))
-    if conflicts:
-        facts = Facts.read(context, table, conflicts)
-        if len(conflicts) > ONE_BY_ONE:
-            outcome.cases.append(_rule_case(facts, conflicts))
-        else:
-            for key, rest in conflicts:
-                _conflict(outcome, facts, key, rest)
-    if renumber:
-        _renumber(context, outcome, table, renumber)
+    return groups
+
+
+def _offer(
+    context: RepairContext,
+    outcome: Outcome,
+    table: Table,
+    conflicts: list[tuple[tuple[str, ...], list[Row]]],
+) -> None:
+    """Few conflicts: one choice each. Many: one choice of a rule."""
+    facts = Facts.read(context, table, conflicts)
+    if len(conflicts) > ONE_BY_ONE:
+        outcome.cases.append(_rule_case(facts, conflicts))
+        return
+    for key, rest in conflicts:
+        _conflict(outcome, facts, key, rest)
 
 
 def _drop_copies(
@@ -242,7 +257,7 @@ def _rule_case(facts: Facts, conflicts: list[tuple[tuple[str, ...], list[Row]]])
             kept = rules[chosen.value][1](ordered)
             values = dict(zip(table.columns, key, strict=True))
             out += [
-                (Cell(table.file, row.number, values, WHOLE_ROW), row.raw.rstrip(), "")
+                (Cell(table.file, row.number, values, WHOLE_ROW), row.raw.rstrip("\r\n"), "")
                 for row in ordered
                 if row.number != kept.number
             ]
@@ -257,7 +272,7 @@ def _rule_case(facts: Facts, conflicts: list[tuple[tuple[str, ...], list[Row]]])
         column=WHOLE_ROW,
         old_value="",
         question=(
-            f"{len(conflicts)} keys of {table.file} have rows that differ. Every key keeps one row. "
+            f"{len(conflicts)} keys of {table.file} have rows that differ. Each keeps one. "
             "Which rule keeps the right rows?"
         ),
         candidates=[Candidate(value=name, label=text) for name, (text, _) in rules.items()],

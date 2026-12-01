@@ -461,10 +461,8 @@ def test_every_family_code_is_in_scope() -> None:
 
 
 def test_many_conflicts_are_one_rule_choice(tmp_path: Path) -> None:
-    rows = "service_id,date,exception_type
-"
-    rows += "".join(f"WK,202612{day:02},{kind}
-" for day in range(1, 23) for kind in (2, 1))
+    rows = "service_id,date,exception_type\n"
+    rows += "".join(f"WK,202612{day:02},{kind}\n" for day in range(1, 23) for kind in (2, 1))
     samples: Samples = {"duplicate_key": [{"filename": "calendar_dates.txt"}]}
     c = context(tmp_path, samples, calendar_dates=rows)
     outcome, _ = detect("duplicates", c)

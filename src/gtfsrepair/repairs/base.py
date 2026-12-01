@@ -95,6 +95,11 @@ class Outcome:
         self.file(cell.file).drops.add(cell.row)
         self.record(cell, (raw, ""), code, evidence)
 
+    def add_row(self, file: str, text: str, code: str, evidence: str) -> None:
+        """Add one row at the end of a file and list it as row 0."""
+        self.file(file).added.append(text)
+        self.record(Cell(file, 0, {}, WHOLE_ROW), ("", text), code, evidence)
+
     def ask_agency(
         self, cell: Cell, value: str, code: str, reason: str, options: Iterable[str] = ()
     ) -> None:

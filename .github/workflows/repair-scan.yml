@@ -33,6 +33,10 @@ jobs:
       - run: pip install -q .
       - env:
           SCAN: ${{ inputs.scan }}
+          GTFSREPAIR_HEAP: 10g
+          CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
+          CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
+          CLAUDE_CAP_SHARES: "60"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m scan.repair_shard --scan "$SCAN" --shard ${{ matrix.shard }} --shards 60 --out "out/${{ matrix.shard }}.jsonl"
       - uses: actions/upload-artifact@v4

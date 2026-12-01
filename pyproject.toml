@@ -9,7 +9,7 @@ description = "Certified repair of public GTFS feeds"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
-  "anthropic==2.16.0",
+  "anthropic>=2.16,<3",
   "fastapi>=0.115",
   "httpx>=0.27",
   "pydantic>=2.9",
@@ -50,6 +50,7 @@ known-first-party = ["gtfsrepair", "scan", "eval", "tools", "bench"]
 [tool.mypy]
 strict = true
 python_version = "3.12"
+platform = "linux"
 mypy_path = "src"
 explicit_package_bases = true
 files = ["src", "scan", "tools", "tests"]
@@ -62,3 +63,9 @@ addopts = "-q"
 [tool.coverage.run]
 source = ["src/gtfsrepair"]
 branch = true
+
+[tool.deptry]
+pep621_dev_dependency_groups = ["dev"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["python-multipart", "uvicorn"]

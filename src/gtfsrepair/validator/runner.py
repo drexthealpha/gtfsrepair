@@ -105,7 +105,13 @@ class ValidatorLimits:
 
 
 def limits_for(zip_bytes: int) -> ValidatorLimits:
-    """Pick heap and time limit by zip size: 3 times the measured time of the size class."""
+    """Pick heap and time limit by zip size: 3 times the measured time of the size class.
+
+    GTFSREPAIR_HEAP sets the heap of a large worker, such as a runner.
+    """
+    heap = os.environ.get("GTFSREPAIR_HEAP")
+    if heap:
+        return ValidatorLimits(heap, 900 * 3, 4)
     small, national = 40_000_000, 320_000_000
     if zip_bytes < small:
         return ValidatorLimits("768m", 180)

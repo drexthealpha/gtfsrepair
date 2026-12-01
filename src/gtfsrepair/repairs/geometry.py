@@ -6,6 +6,7 @@ import bisect
 import itertools
 import math
 from collections.abc import Sequence
+from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 
 EARTH_M = 6_371_008.8
 Point = tuple[float, float]
@@ -131,11 +132,18 @@ def fill_between(
         _even_fill(out, places, 0, first)
     if last < len(out) - 1:
         end = known[last] + unit * (places[-1] - places[last])
-        out[-1] = min(end, top) if top > 0 else end
+        out[-1] = _end_value(end, known[-1], top)
         if out[-1] <= known[last]:
             return None
         _even_fill(out, places, last, len(out) - 1)
     return out
+
+
+def _end_value(end: float, old: float, top: float) -> float:
+    """Return the last value: the top when the old value passed it, else the extrapolated end."""
+    if top <= 0:
+        return end
+    return top if old >= top else min(end, top)
 
 
 def _even_fill(out: list[float], places: Sequence[float], left: int, right: int) -> None:
@@ -150,12 +158,20 @@ def _even_fill(out: list[float], places: Sequence[float], left: int, right: int)
 
 
 def format_increasing(
-    values: Sequence[float], old: Sequence[str], keep: set[int]
+    values: Sequence[float], old: Sequence[str], keep: set[int], top: float = 0.0
 ) -> list[str] | None:
-    """Write values with the decimals the file uses, adding decimals until the order is strict."""
+    """Write values with the decimals the file uses, adding decimals until the order is strict.
+
+    With a `top`, values are rounded down so that none passes it.
+    """
     used = max((len(text.partition(".")[2]) for text in old), default=0)
-    for places in range(min(max(used, 2), 7), 9):
-        texts = [old[i] if i in keep else f"{value:.{places}f}" for i, value in enumerate(values)]
+    rounding = ROUND_FLOOR if top > 0 else ROUND_HALF_EVEN
+    for places in range(min(max(used, 2), 9), 12):
+        step = Decimal(1).scaleb(-places)
+        texts = [
+            old[i] if i in keep else f"{Decimal(value).quantize(step, rounding):f}"
+            for i, value in enumerate(values)
+        ]
         numbers = [float(text) for text in texts]
         if all(a < b for a, b in itertools.pairwise(numbers)):
             return texts

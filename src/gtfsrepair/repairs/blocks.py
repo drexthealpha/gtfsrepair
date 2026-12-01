@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 
 from gtfsrepair.protocol import Candidate
 from gtfsrepair.repairs.base import Cell, ChoiceCase, Outcome, RepairContext
 
+PAIRS_ONE_BY_ONE = 8
 CODE = "block_trips_with_overlapping_stop_times"
 DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
@@ -109,16 +111,24 @@ def overlaps(spans: list[Span], days: dict[str, set[date]]) -> list[tuple[Span, 
 
 
 def repair(context: RepairContext) -> Outcome:
-    """Offer each trip of an overlapping pair; trips are never removed."""
+    """Few pairs: offer each trip. Many: offer rules that each settle the whole feed."""
     outcome = Outcome()
     days = service_days(context)
-    for block, spans in _spans(context).items():
+    blocks = {
+        block: (spans, pairs)
+        for block, spans in _spans(context).items()
+        if (pairs := overlaps(spans, days))
+    }
+    if sum(len(pairs) for _, pairs in blocks.values()) > PAIRS_ONE_BY_ONE:
+        outcome.cases.append(_rule_case(blocks, days))
+        return outcome
+    for block, (spans, pairs) in blocks.items():
         taken: set[str] = set()
-        for one, two in overlaps(spans, days):
+        for one, two in pairs:
             if taken & {one.trip_id, two.trip_id}:
                 continue
             taken |= {one.trip_id, two.trip_id}
-            outcome.cases.append(_case(block, one, two, spans))
+            outcome.cases.append(_case(block, (one, two), spans, pairs))
     return outcome
 
 
@@ -127,21 +137,27 @@ def _clock(pair: tuple[int, int]) -> str:
     return f"{hours:02}:{rest // 60:02}"
 
 
-def _label(span: Span) -> str:
-    times = f"{_clock(span.first)} to {_clock(span.last)}"
-    return f"move trip {span.trip_id}, route {span.route_id}, {times}"
-
-
-def _case(block: str, one: Span, two: Span, spans: list[Span]) -> ChoiceCase:
-    rows = {span.trip_id: span.row for span in (one, two)}
+def _case(
+    block: str, pair: tuple[Span, Span], spans: list[Span], pairs: list[tuple[Span, Span]]
+) -> ChoiceCase:
+    rows = {span.trip_id: span.row for span in pair}
 
     def edits(chosen: Candidate) -> list[tuple[Cell, str, str]]:
         cell = Cell("trips.txt", rows[chosen.value], {"trip_id": chosen.value}, "block_id")
         return [(cell, block, f"{block}-{chosen.value}")]
 
-    others = sorted({span.route_id for span in spans if span.trip_id not in rows})
+    def offer(span: Span) -> Candidate:
+        times = f"{_clock(span.first)} to {_clock(span.last)}"
+        hits = sum(span in other for other in pairs)
+        same = sum(s.route_id == span.route_id for s in spans) - 1
+        return Candidate(
+            value=span.trip_id,
+            label=f"move trip {span.trip_id}, route {span.route_id}, {times}",
+            evidence=f"overlaps {hits} trips of the block; {same} other trips share its route",
+        )
+
     return ChoiceCase(
-        case_id=f"{CODE}:{block}:{one.trip_id}:{two.trip_id}",
+        case_id=f"{CODE}:{block}:{pair[0].trip_id}:{pair[1].trip_id}",
         notice_code=CODE,
         column="block_id",
         old_value=block,
@@ -149,8 +165,95 @@ def _case(block: str, one: Span, two: Span, spans: list[Span]) -> ChoiceCase:
             "Two trips of one block overlap, so one vehicle cannot run both. "
             "Which trip moves to its own block?"
         ),
-        candidates=[Candidate(value=s.trip_id, label=_label(s)) for s in (one, two)],
-        cells=[Cell("trips.txt", one.row, {"trip_id": one.trip_id}, "block_id")],
-        context={"block_id": block, "routes_of_other_trips": ", ".join(others)[:200]},
+        candidates=[offer(span) for span in pair],
+        cells=[Cell("trips.txt", pair[0].row, {"trip_id": pair[0].trip_id}, "block_id")],
+        context={"block_id": block, "trips_in_block": str(len(spans))},
+        per_candidate=edits,
+    )
+
+
+def _moves(
+    spans: list[Span], days: dict[str, set[date]], rule: Callable[[Span, list[Span]], float]
+) -> list[Span]:
+    """Return the trips that leave a block: in each overlap the one the rule ranks higher."""
+    stay = list(spans)
+    gone: list[Span] = []
+    while pairs := overlaps(stay, days):
+        out: set[str] = set()
+        for one, two in pairs:
+            if one.trip_id in out or two.trip_id in out:
+                continue
+            leaver = max((one, two), key=lambda s: (rule(s, spans), s.first, s.trip_id))
+            out.add(leaver.trip_id)
+        gone += [span for span in stay if span.trip_id in out]
+        stay = [span for span in stay if span.trip_id not in out]
+    return gone
+
+
+def _by_start(span: Span, _spans: list[Span]) -> float:
+    return span.first[0]
+
+
+def _by_route(span: Span, spans: list[Span]) -> float:
+    return -sum(other.route_id == span.route_id for other in spans)
+
+
+def _by_length(span: Span, _spans: list[Span]) -> float:
+    return span.first[0] - span.last[1]
+
+
+RULES: dict[str, tuple[str, Callable[[Span, list[Span]], float]]] = {
+    "later": ("in each overlap the trip that starts later moves", _by_start),
+    "route": ("in each overlap the trip on the rarer route of the block moves", _by_route),
+    "shorter": ("in each overlap the shorter trip moves", _by_length),
+}
+
+
+def _rule_case(
+    blocks: dict[str, tuple[list[Span], list[tuple[Span, Span]]]], days: dict[str, set[date]]
+) -> ChoiceCase:
+    """One case for the whole feed: each candidate is a rule, worked out to its edits."""
+    worked = {
+        name: [
+            (block, span)
+            for block, (spans, _) in blocks.items()
+            for span in _moves(spans, days, rule)
+        ]
+        for name, (_, rule) in RULES.items()
+    }
+
+    def edits(chosen: Candidate) -> list[tuple[Cell, str, str]]:
+        return [
+            (
+                Cell("trips.txt", span.row, {"trip_id": span.trip_id}, "block_id"),
+                block,
+                f"{block}-{span.trip_id}",
+            )
+            for block, span in worked[chosen.value]
+        ]
+
+    total = sum(len(pairs) for _, pairs in blocks.values())
+    sample = [
+        f"block {block}: {a.trip_id} route {a.route_id} {_clock(a.first)} to {_clock(a.last)} and "
+        f"{b.trip_id} route {b.route_id} {_clock(b.first)} to {_clock(b.last)}"
+        for block, (_, pairs) in list(blocks.items())[:4]
+        for a, b in pairs[:1]
+    ]
+    first = next(iter(blocks.values()))[0][0]
+    return ChoiceCase(
+        case_id=f"{CODE}:all:{total}",
+        notice_code=CODE,
+        column="block_id",
+        old_value="",
+        question=(
+            f"{total} pairs of trips in {len(blocks)} blocks overlap, so one vehicle cannot run "
+            "both. Trips that move get their own block. Which rule keeps the blocks most useful?"
+        ),
+        candidates=[
+            Candidate(value=name, label=text, evidence=f"{len(worked[name])} trips move")
+            for name, (text, _) in RULES.items()
+        ],
+        cells=[Cell("trips.txt", first.row, {"trip_id": first.trip_id}, "block_id")],
+        context={"samples": "; ".join(sample)},
         per_candidate=edits,
     )

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import re
-from collections import Counter
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
 from gtfsrepair.protocol import Candidate
 from gtfsrepair.repairs.base import MAX_CANDIDATES, Cell, ChoiceCase, Outcome, RepairContext
 from gtfsrepair.repairs.rules import ForeignKey, foreign_keys, primary_key
+from gtfsrepair.repairs.shape_match import ShapeFinder, settle_shape
 
 CODE = "foreign_key_violation"
 CLOSE = 0.82
@@ -89,7 +89,7 @@ def repair(context: RepairContext) -> Outcome:
     for broken in find_broken(context):
         rule = broken.rule
         if (rule.file, rule.field) == ("trips.txt", "shape_id"):
-            _shape_of_twin(context, outcome, broken)
+            _shape_of_trip(context, outcome, broken)
             continue
         parents = sorted(parent_values(context, rule))
         exact = [p for p in parents if normal(p) and normal(p) == normal(broken.value)]
@@ -133,52 +133,15 @@ def _case(broken: Broken, close: list[tuple[float, str]]) -> ChoiceCase:
     )
 
 
-def _shape_of_twin(context: RepairContext, outcome: Outcome, broken: Broken) -> None:
-    """A trip with no shape takes the shape of trips with the same route, direction and stops."""
-    shapes = parent_values(context, broken.rule)
-    stops = _stop_lists(context)
-    names = ("trip_id", "route_id", "direction_id", "shape_id")
-    trips = dict(context.table("trips.txt", *names))
-    used: dict[tuple[str, str, tuple[str, ...]], Counter[str]] = {}
-    for trip, route, direction, shape in trips.values():
-        if shape in shapes:
-            pattern = (route, direction, stops.get(trip, ()))
-            used.setdefault(pattern, Counter())[shape] += 1
+def _shape_of_trip(context: RepairContext, outcome: Outcome, broken: Broken) -> None:
+    """A trip whose shape does not exist takes the shape that fits it, else no shape."""
+    finder = ShapeFinder.build(context)
     for cell in broken.cells:
-        trip, route, direction, _ = trips[cell.row]
-        options = used.get((route, direction, stops.get(trip, ())), Counter())
-        place = Cell(cell.file, cell.row, {"trip_id": trip}, cell.field)
-        if len(options) == 1:
-            evidence = "the shape of every trip with the same route, direction and stops"
-            outcome.set_cell(place, (broken.value, next(iter(options))), CODE, evidence)
-        elif options:
-            outcome.cases.append(_shape_case(place, broken.value, options))
-        else:
-            reason = "No trip with the same route, direction and stops has a shape."
-            choices = ["add the missing shape", "clear shape_id"]
-            outcome.ask_agency(place, broken.value, CODE, reason, choices)
-
-
-def _shape_case(cell: Cell, value: str, options: Counter[str]) -> ChoiceCase:
-    return ChoiceCase(
-        case_id=f"{CODE}:trips.txt:shape_id:{cell.key['trip_id']}",
-        notice_code=CODE,
-        column="shape_id",
-        old_value=value,
-        question="Trips with the same route, direction and stops use more than one shape. Which?",
-        candidates=[
-            Candidate(value=shape, label=shape, evidence=f"used by {count} such trips")
-            for shape, count in options.most_common(MAX_CANDIDATES)
-        ],
-        cells=[cell],
-    )
-
-
-def _stop_lists(context: RepairContext) -> dict[str, tuple[str, ...]]:
-    """Return the ordered stops of every trip."""
-    held: dict[str, list[tuple[int, str]]] = {}
-    names = ("trip_id", "stop_sequence", "stop_id")
-    for _, (trip, sequence, stop) in context.table("stop_times.txt", *names):
-        order = int(sequence) if sequence.isdigit() else 0
-        held.setdefault(trip, []).append((order, stop))
-    return {trip: tuple(stop for _, stop in sorted(rows)) for trip, rows in held.items()}
+        place = Cell(cell.file, cell.row, {"trip_id": finder.trips[cell.row][0]}, cell.field)
+        if settle_shape(outcome, finder, place, broken.value, CODE):
+            continue
+        evidence = (
+            "shape_id is optional here, names no shape, and no shape in the feed fits this trip; "
+            "the trip and its stop times are kept"
+        )
+        outcome.set_cell(place, (broken.value, ""), CODE, evidence)

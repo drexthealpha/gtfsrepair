@@ -1,6 +1,7 @@
 """The standalone script accepts a real job's files. It imports nothing from src/."""
 
 import ast
+import sys
 from pathlib import Path
 
 import pytest
@@ -24,6 +25,4 @@ def test_script_needs_only_the_standard_library() -> None:
         for node in ast.walk(tree)
         if isinstance(node, (ast.Import, ast.ImportFrom))
     }
-    import sys
-
     assert names <= set(sys.stdlib_module_names)

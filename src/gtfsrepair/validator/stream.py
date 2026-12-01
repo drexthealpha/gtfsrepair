@@ -94,11 +94,12 @@ def ending_of(raw: str) -> str:
 
 @dataclass
 class FileEdits:
-    """Edits for one file: cells by row and column, rows to drop, columns to add."""
+    """Edits for one file: cells by row and column, rows to drop, columns and rows to add."""
 
     cells: dict[int, dict[str, str]] = field(default_factory=dict)
     drops: set[int] = field(default_factory=set)
     new_columns: list[str] = field(default_factory=list)
+    added: list[str] = field(default_factory=list)
 
     def set_cell(self, row: int, column: str, value: str) -> None:
         """Record one cell edit."""
@@ -107,7 +108,7 @@ class FileEdits:
     @property
     def empty(self) -> bool:
         """Return True when there is nothing to write."""
-        return not (self.cells or self.drops or self.new_columns)
+        return not (self.cells or self.drops or self.new_columns or self.added)
 
 
 def edited_row(row: Row, header: list[str], values: dict[str, str]) -> str:
@@ -122,19 +123,25 @@ def rewrite(source: Path, target: Path, edits: FileEdits) -> None:
     """Copy a file with its edits; every unedited record keeps its exact bytes."""
     with target.open("w", encoding="utf-8", errors="surrogateescape", newline="") as out:
         header: list[str] = []
+        ending, tail = "\n", ""
         for number, raw in enumerate(lines_of(source), HEADER_ROW):
             if number == HEADER_ROW:
-                header, text = _write_header(raw, edits)
-                out.write(text)
+                header, tail = _write_header(raw, edits)
+                ending = ending_of(raw) or ending
+                out.write(tail)
                 continue
             if number in edits.drops:
                 continue
+            tail = raw
             changed = edits.cells.get(number)
             if changed is None and not (edits.new_columns and raw.strip()):
                 out.write(raw)
                 continue
             row = Row(number, raw, split_row(raw))
             out.write(edited_row(row, header, changed or {}))
+        if edits.added and not ending_of(tail):
+            out.write(ending)
+        out.writelines(text + ending for text in edits.added)
 
 
 def _write_header(raw: str, edits: FileEdits) -> tuple[list[str], str]:

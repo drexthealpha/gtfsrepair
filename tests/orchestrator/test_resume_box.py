@@ -27,7 +27,7 @@ def start(root: Path, feed: Path, stop_after: str = "") -> Graph:
 
     def after(number: int, node: str) -> None:
         if node == stop_after:
-            raise KilledError(f"{number} {node}")
+            raise KilledError(number, node)
 
     nodes.after_node = after
     job = JobInput("j_kill", upload_sha256=blobs.put(feed))
@@ -71,7 +71,7 @@ def test_a_real_sigkill_resumes(tmp_path: Path) -> None:
     data = tmp_path / "data"
     command = [sys.executable, "-m", "gtfsrepair.cli", "repair", str(feed)]
     command += ["--data", str(data), "--out", str(tmp_path / "out"), "--job", "j_sig"]
-    worker = subprocess.Popen(command, start_new_session=True)
+    worker = subprocess.Popen(command, start_new_session=True)  # noqa: S603 - our own CLI
     db = Database(data / "gtfsrepair.db")
     limit = time.monotonic() + 60
     while time.monotonic() < limit:
@@ -82,6 +82,8 @@ def test_a_real_sigkill_resumes(tmp_path: Path) -> None:
     worker.wait()
     finished = [row["node"] for row in db.checkpoints("j_sig")]
     assert "deliver" not in finished
-    again = subprocess.run(command, check=True, capture_output=True, text=True)
+    again = subprocess.run(  # noqa: S603 - our own CLI
+        command, check=True, capture_output=True, text=True
+    )
     assert f'"nodes_skipped": {len(finished)}' in again.stdout
     assert '"verdict": "repaired"' in again.stdout

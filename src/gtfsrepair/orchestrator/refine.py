@@ -93,6 +93,8 @@ def write_outcome(outcome: Outcome, blobs: BlobStore) -> str:
                 out.write(json.dumps(["drops", name, sorted(edits.drops)]) + "\n")
             if edits.new_columns:
                 out.write(json.dumps(["columns", name, edits.new_columns]) + "\n")
+            if edits.added:
+                out.write(json.dumps(["added", name, edits.added]) + "\n")
         for change in outcome.changes:
             out.write(json.dumps(["change", *change]) + "\n")
     return blobs.put(part, move=True)
@@ -115,6 +117,8 @@ def read_outcome(path: Path) -> tuple[dict[str, FileEdits], list[ChangeRow]]:
                 entry.cells[int(rest[0])] = rest[1]
             elif kind == "drops":
                 entry.drops |= set(rest[0])
+            elif kind == "added":
+                entry.added += rest[0]
             else:
                 entry.new_columns += rest[0]
     return edits, changes
@@ -211,7 +215,9 @@ def apply_family(
     done = progress.copy()
     maps = {name: RowMap(rows) for name, rows in progress.dropped.items()}
     listed = [
-        change._replace(row=maps[change.file](change.row)) if change.file in maps else change
+        change._replace(row=maps[change.file](change.row))
+        if change.file in maps and change.row > 0
+        else change
         for change in changes
     ]
     for name, entry in edits.items():
@@ -228,11 +234,12 @@ def apply_family(
 
 def all_changes(progress: Progress, blobs: BlobStore) -> list[ChangeRow]:
     """Return the changes of every round; later edits of one cell replace earlier ones."""
-    merged: dict[tuple[str, int, str], ChangeRow] = {}
+    merged: dict[tuple[str, int, str, str], ChangeRow] = {}
     for blob in progress.changes:
         _, changes = read_outcome(blobs.path(blob))
         for change in changes:
-            place = (change.file, change.row, change.field)
+            extra = change.new if change.field == WHOLE_ROW and not change.old else ""
+            place = (change.file, change.row, change.field, extra)
             known = merged.get(place)
             merged[place] = change if known is None else change._replace(old=known.old)
     dropped = {(c.file, c.row) for c in merged.values() if c.field == WHOLE_ROW and not c.new}

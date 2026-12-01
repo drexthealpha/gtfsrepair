@@ -183,7 +183,7 @@ class Graph:
                 known = self._answer(number, case)
                 progress.answers[case["case_id"]] = known
             answers[case["case_id"]] = Answer(**known)
-        here = {item["notice_code"] for item in found["decisions"]}
+        here = {item["notice_code"] for item in [*found["decisions"], *found["cases"]]}
         progress.decisions = [d for d in progress.decisions if d["notice_code"] not in here]
         progress.decisions += found["decisions"]
         for case in found["cases"]:

@@ -64,9 +64,6 @@ class ForeignKey:
 SAME_FILE_SERVICE = (("calendar.txt", "service_id"), ("calendar_dates.txt", "service_id"))
 NOT_CHECKED = {
     ("calendar_dates.txt", "service_id"),
-    ("fare_rules.txt", "origin_id"),
-    ("fare_rules.txt", "destination_id"),
-    ("fare_rules.txt", "contains_id"),
     ("stop_times.txt", "location_id"),
 }
 
@@ -162,6 +159,9 @@ def cite(code: str, file: str, field: str) -> Citation:
     if code == "duplicate_key" and field == "*":
         key = ", ".join(section["primary_key"])
         quote = f"Primary key ({key})"
+    if field == "*" and not quote:
+        required = [n for n, row in section["fields"].items() if row["presence"] == "Required"]
+        quote = type_sentence(file, required[0]) if required else ""
     if code in {"foreign_key_violation", "invalid_currency_amount"} or not quote:
         quote = type_sentence(file, field)
     if not quote or quote not in section["text"]:

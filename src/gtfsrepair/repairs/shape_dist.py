@@ -22,6 +22,7 @@ from gtfsrepair.repairs.geometry import (
 FIELD = "shape_dist_traveled"
 SAME_PLACE_M = 1.11
 END_GAP_M = 11.1
+SAME_UNIT = 1.25
 EQUAL = "equal_shape_distance_diff_coordinates"
 DECREASE = "decreasing_shape_distance"
 STOP_TIMES = "decreasing_or_equal_stop_time_distance"
@@ -313,11 +314,12 @@ def _repair_trip(
     shape_id = tools.trip_shape.get(trip_id, "")
     top = tools.shapes.top(shape_id)
     limit = top[0] if top else 0.0
-    texts, how = None, ""
-    if code == STOP_TIMES:
-        texts, how = _interpolate(tools, shape_id, stops, limit)
+    over = code == EXCEEDS
+    texts, how = _interpolate(tools, shape_id, stops, limit if over else 0.0)
     if texts is None:
-        texts, how = _recompute(tools, shape_id, stops)
+        texts, how = _recompute(tools, shape_id, stops, limit)
+    if texts is None:
+        texts, how = _small_steps(stops)
     cell = Cell("stop_times.txt", stops[0].row, {"trip_id": trip_id}, FIELD)
     if texts is None:
         reason = "The stops of this trip have no known places, so no distance can be computed."
@@ -336,16 +338,23 @@ def _repair_trip(
 def _interpolate(
     tools: TripRepair, shape_id: str, stops: list[TripStop], limit: float
 ) -> tuple[list[str] | None, str]:
-    """Keep the longest increasing run of values and interpolate the rest along the shape."""
+    """Keep the longest increasing run of values and interpolate the rest along the shape.
+
+    With a limit, values past it are not kept, and a trip far past it is computed in full.
+    """
     valued = [item for item in stops if item.dist is not None]
     numbers = [item.dist for item in valued]
     real = [value for value in numbers if value is not None]
-    keep = increasing_subset(real)
+    if not real or (limit > 0 and max(real) > limit * SAME_UNIT):
+        return None, ""
+    inside = [i for i, value in enumerate(real) if limit <= 0 or value < limit]
+    keep = {inside[i] for i in increasing_subset([real[i] for i in inside])}
     places = tools.places(shape_id, valued, "meters")
     if places is None or len(keep) * 2 < len(valued):
         return None, ""
     filled = fill_between(numbers, places, keep, limit)
-    texts = format_increasing(filled, [v.text for v in valued], keep) if filled else None
+    old = [v.text for v in valued]
+    texts = format_increasing(filled, old, keep, limit) if filled else None
     if texts is None:
         return None, ""
     by_row = {item.row: text for item, text in zip(valued, texts, strict=True)}
@@ -354,15 +363,23 @@ def _interpolate(
 
 
 def _recompute(
-    tools: TripRepair, shape_id: str, stops: list[TripStop]
+    tools: TripRepair, shape_id: str, stops: list[TripStop], limit: float
 ) -> tuple[list[str] | None, str]:
     """Compute every value: the place of each stop along the shape, in the units of the shape."""
     places = tools.places(shape_id, stops, "units")
-    if places is None:
+    if places is None or places[-1] <= places[0]:
         return None, ""
     first, span = places[0], places[-1] - places[0]
     size = max(len(places) - 1, 1)
     even = [first + span * index / size for index in range(len(places))]
     spaced = [0.9999 * a + 0.0001 * b for a, b in zip(places, even, strict=True)]
-    texts = format_increasing(spaced, [item.text for item in stops], set())
+    texts = format_increasing(spaced, [item.text for item in stops], set(), limit)
     return texts, "distance along the shape to the closest place of each stop"
+
+
+def _small_steps(stops: list[TripStop]) -> tuple[list[str] | None, str]:
+    """Stops that share one place: the smallest step of the file keeps the values in order."""
+    start = min((item.dist for item in stops if item.dist is not None), default=0.0)
+    values = [start + 0.001 * index for index in range(len(stops))]
+    texts = format_increasing(values, [item.text for item in stops], set())
+    return texts, "the stops share one place, so each value is one small step after the last"

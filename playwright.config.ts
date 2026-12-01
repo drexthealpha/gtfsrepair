@@ -25,7 +25,7 @@ export default defineConfig({
           command: "python -m gtfsrepair.api.app",
           url: "http://127.0.0.1:8080/health/liveliness",
           timeout: 60_000,
-          env: { GTFSREPAIR_JOBS_PER_DAY: "50", GTFSREPAIR_DATA: "data/e2e" },
+          env: { GTFSREPAIR_JOBS_PER_DAY: "50", GTFSREPAIR_DATA: "data/e2e", GTFSREPAIR_CASSETTES: "eval/demo_cassettes", CLAUDE_DAILY_CAP_USD: "1", CLAUDE_MONTHLY_CAP_USD: "1" },
         },
       }),
 });

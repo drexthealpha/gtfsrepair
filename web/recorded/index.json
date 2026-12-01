@@ -22,5 +22,17 @@
   ],
   "changes": 42173,
   "seconds": 1055.4
+ },
+ {
+  "id": "choice",
+  "name": "Dk Bus Dunkerque, 1 stop at 0, 0",
+  "before": 1,
+  "after": 0,
+  "trips": [
+   6851,
+   6851
+  ],
+  "changes": 2,
+  "seconds": 11.3
  }
 ]

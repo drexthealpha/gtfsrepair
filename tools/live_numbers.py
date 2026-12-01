@@ -44,7 +44,7 @@ def main() -> int:
             else:
                 skipped.append(f"{spec['title']} ({test['projectName']})")
     resume = [row for row in rows if "resumes" in row["name"]]
-    fault = [row for row in rows if "429" in row["name"]]
+    fault = [row for row in rows if "a Claude choice" in row["name"]]
     body = {
         "run": args.run,
         "url": args.url,

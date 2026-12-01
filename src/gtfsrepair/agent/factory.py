@@ -19,15 +19,21 @@ FAULT_CALLS = 3
 
 def make_chooser(db: Database, fault: str = "") -> Chooser:
     """Return the chooser for this host. Only checks that a key exists, never its value."""
+    folder = os.environ.get("GTFSREPAIR_CASSETTES")
     if not os.environ.get("ANTHROPIC_API_KEY"):
+        if folder:
+            return _wrap(CassetteCaller(Path(folder)), db, fault)
         if fault not in CALL_FAULTS:
             return NoKeyChooser()
         caller: Caller = NoKeyCaller()
     else:
         caller = LiveCaller()
-        folder = os.environ.get("GTFSREPAIR_CASSETTES")
         if folder:
             caller = CassetteCaller(Path(folder), caller)
+    return _wrap(caller, db, fault)
+
+
+def _wrap(caller: Caller, db: Database, fault: str) -> ClaudeChooser:
     if fault in CALL_FAULTS:
         caller = FaultCaller(caller, fault, SONNET, FAULT_CALLS)
     return ClaudeChooser(caller, SpendLedger(db, Caps.from_env()))

@@ -1,0 +1,23 @@
+{
+  "job_id": "j_9e8521b4bb20",
+  "status": "done",
+  "verdict": "repaired",
+  "errors_before": {
+    "point_near_origin": 1
+  },
+  "errors_after": {},
+  "trips": [
+    6851,
+    6851
+  ],
+  "changes": 2,
+  "agency_decisions": 0,
+  "error": null,
+  "seconds": 11.3,
+  "explanations": {
+    "c1": "The stop_lat was 0, a point near the origin that is not a real location. It is now 50.952636, taken from stop 1702, which has the same name, because the guidance prefers a same-name stop over a point interpolated between neighbors.",
+    "c2": "The stop_lon was 0, a point near the origin that is not a real location. It is now 2.204897, taken from stop 1702, which has the same name, because the guidance prefers a same-name stop over a point interpolated between neighbors."
+  },
+  "nodes_run": 13,
+  "nodes_skipped": 0
+}

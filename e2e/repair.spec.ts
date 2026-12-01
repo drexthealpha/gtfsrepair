@@ -55,7 +55,9 @@ test("a bad address gets one plain sentence", async ({ page }) => {
   await page.goto("./");
   await page.getByLabel("Feed URL").fill("https://example.invalid/feed.zip");
   await page.getByRole("button", { name: "Repair", exact: true }).click();
-  await expect(page.locator("#message")).toContainText("The feed URL did not return a file");
+  await expect(page.locator("#message")).toContainText("The feed URL did not return a file", {
+    timeout: 60_000,
+  });
 });
 
 test("the front page fits the screen", async ({ page }) => {

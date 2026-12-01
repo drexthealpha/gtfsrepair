@@ -18,7 +18,7 @@ WAITS = {("repair", "before"), ("before", "after"), ("verify", "verified")}
 LIMIT = {"demo": 60.0, "walkthrough": 88.0}
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 STYLE = (
-    "FontName=DejaVu Sans,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,BackColour=&HCC14181F,"
+    "FontName=DejaVu Sans,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,BackColour=&H10000000,"
     "BorderStyle=4,Outline=0,Shadow=0,MarginV=26,Alignment=2"
 )
 Segment = tuple[float, float, int]

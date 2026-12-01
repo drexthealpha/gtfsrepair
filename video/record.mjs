@@ -13,6 +13,8 @@ await mkdir(out, { recursive: true });
 
 const browser = await chromium.launch({
   headless: false,
+  channel: "chrome",
+  ignoreDefaultArgs: ["--enable-automation"],
   args: ["--window-position=0,0", "--window-size=1920,1080", "--force-device-scale-factor=1.25", "--no-first-run"],
 });
 const context = await browser.newContext({ viewport: null, colorScheme: "light" });

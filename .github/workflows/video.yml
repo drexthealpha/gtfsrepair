@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg xvfb xdotool xclip fonts-dejavu fonts-noto-cjk
-      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npm ci
       - env: { NAME: "${{ inputs.name }}" }
         run: |
           mkdir -p out

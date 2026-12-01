@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+out/
+node_modules/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+data/
+*.egg-info/
+dist/
+web/dist/
+test-results/
+playwright-report/

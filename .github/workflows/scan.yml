@@ -1,0 +1,59 @@
+name: scan
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: feeds per shard, 0 for all
+        default: "0"
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - run: curl -fsSL -o feeds_v2.csv https://files.mobilitydatabase.org/feeds_v2.csv
+      - uses: actions/upload-artifact@v4
+        with: { name: catalog, path: feeds_v2.csv }
+      - id: list
+        run: echo "shards=$(python3 -c 'import json;print(json.dumps(list(range(60))))')" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: catalog
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJSON(needs.catalog.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/download-artifact@v4
+        with: { name: catalog }
+      - run: pip install -q .
+      - env:
+          LIMIT: ${{ inputs.limit }}
+        run: python -m scan.run_shard --catalog feeds_v2.csv --shard ${{ matrix.shard }} --shards 60 --out "out/${{ matrix.shard }}.jsonl" --limit "$LIMIT"
+      - uses: actions/upload-artifact@v4
+        with: { name: "shard-${{ matrix.shard }}", path: out }
+  merge:
+    needs: validate
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: catalog }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "shard-*", path: shards }
+      - run: pip install -q .
+      - run: python -m scan.merge --shards shards --catalog feeds_v2.csv --out merged
+      - uses: actions/upload-artifact@v4
+        with: { name: scan-merged, path: merged }

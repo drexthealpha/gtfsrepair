@@ -1,0 +1,30 @@
+name: video
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: demo or walkthrough
+        default: demo
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg xvfb xdotool xclip fonts-dejavu fonts-noto-cjk
+      - run: npm ci && npx playwright install --with-deps chromium
+      - env: { NAME: "${{ inputs.name }}" }
+        run: |
+          mkdir -p out
+          xvfb-run -a -s "-screen 0 1920x1080x24" node video/record.mjs "$NAME" out
+          python video/captions_from_report.py "$NAME" "out/$NAME.steps.json" out
+          python video/edit.py "$NAME" out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "video-${{ inputs.name }}", path: out }

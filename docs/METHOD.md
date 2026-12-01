@@ -32,10 +32,10 @@ A free text reply can hold a value that is not in the feed. A choice cannot. `py
 <!-- numbers:compare_national -->
 | tool | trips lost | changes cited | certificate | errors left | dollars |
 |---|---:|---:|---:|---:|---:|
-| gtfsrepair | 0 | 42173 of 42173 | verifies | 23 | 0.00 |
-| gtfs-guru --fix | no output | none | none | 19,809 | 0.00 |
-| gtfs-guru --fix-unsafe | no output | none | none | 19,809 | 0.00 |
-| gtfstidy -e -D | 0 | none | none | 19,809 | 0.00 |
+| gtfsrepair | 0 | 42,173 of 42,173 | verifies | 23 | 0.00 |
+| other tool A, safe fixes | no output | none | none | 19,809 | 0.00 |
+| other tool A, all fixes | no output | none | none | 19,809 | 0.00 |
+| other tool B, drop errors | 0 | none | none | 19,809 | 0.00 |
 <!-- /numbers -->
 
 <!-- numbers:compare_eval -->

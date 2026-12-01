@@ -5,13 +5,13 @@
    {
     "name": "gtfsrepair",
     "trips_lost": 0,
-    "cited": "42173 of 42173",
+    "cited": "42,173 of 42,173",
     "certificate": "verifies",
     "errors_left": 23,
     "dollars": "0.00"
    },
    {
-    "name": "gtfs-guru --fix",
+    "name": "other tool A, safe fixes",
     "trips_lost": "no output",
     "cited": "none",
     "certificate": "none",
@@ -19,7 +19,7 @@
     "dollars": "0.00"
    },
    {
-    "name": "gtfs-guru --fix-unsafe",
+    "name": "other tool A, all fixes",
     "trips_lost": "no output",
     "cited": "none",
     "certificate": "none",
@@ -27,7 +27,7 @@
     "dollars": "0.00"
    },
    {
-    "name": "gtfstidy -e -D",
+    "name": "other tool B, drop errors",
     "trips_lost": 0,
     "cited": "none",
     "certificate": "none",

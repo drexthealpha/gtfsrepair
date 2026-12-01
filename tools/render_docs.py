@@ -65,6 +65,13 @@ def headline() -> str:
     )
 
 
+SHOWN = {
+    "gtfs-guru --fix": "other tool A, safe fixes",
+    "gtfs-guru --fix-unsafe": "other tool A, all fixes",
+    "gtfstidy -e -D": "other tool B, drop errors",
+}
+
+
 def compare_rows(tools: Data, before: int) -> list[list[Any]]:
     """Return one row per tool: trips lost, cited, certificate, errors left, dollars."""
     rows = []
@@ -72,9 +79,9 @@ def compare_rows(tools: Data, before: int) -> list[list[Any]]:
         none = row.get("errors_left") is None
         rows.append(
             [
-                name,
+                SHOWN.get(name, name),
                 "no output" if none else row["trips_lost"],
-                row.get("cited", "none"),
+                re.sub(r"\d+", lambda n: f"{int(n.group()):,}", row.get("cited", "none")),
                 row.get("certificate", "none"),
                 before if none else row["errors_left"],
                 f"{row.get('dollars', 0):.2f}",
@@ -112,7 +119,14 @@ def totals(prefix: str) -> list[list[Any]]:
             one[4] += int(cited[0]) if len(cited) == 2 else 0
             one[5] += int(cited[1]) if len(cited) == 2 else 0
     return [
-        [name, f"{s[0]} of {feeds}", s[1], f"{s[4]:,} of {s[5]:,}" if s[5] else "none", s[3], s[2]]
+        [
+            SHOWN.get(name, name),
+            f"{s[0]} of {feeds}",
+            s[1],
+            f"{s[4]:,} of {s[5]:,}" if s[5] else "none",
+            s[3],
+            s[2],
+        ]
         for name, s in sums.items()
     ]
 

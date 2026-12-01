@@ -27,13 +27,13 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes c
 <!-- numbers:compare_national -->
 | tool | trips lost | changes cited | certificate | errors left | dollars |
 |---|---:|---:|---:|---:|---:|
-| gtfsrepair | 0 | 42173 of 42173 | verifies | 23 | 0.00 |
-| gtfs-guru --fix | no output | none | none | 19,809 | 0.00 |
-| gtfs-guru --fix-unsafe | no output | none | none | 19,809 | 0.00 |
-| gtfstidy -e -D | 0 | none | none | 19,809 | 0.00 |
+| gtfsrepair | 0 | 42,173 of 42,173 | verifies | 23 | 0.00 |
+| other tool A, safe fixes | no output | none | none | 19,809 | 0.00 |
+| other tool A, all fixes | no output | none | none | 19,809 | 0.00 |
+| other tool B, drop errors | 0 | none | none | 19,809 | 0.00 |
 <!-- /numbers -->
 
-"No output" means the tool wrote no repaired feed, so the errors are the ones in the input. Command lines are in [`eval/compare.py`](eval/compare.py).
+"No output" means the tool wrote no repaired feed, so the errors are the ones in the input. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
 551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01).

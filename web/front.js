@@ -99,7 +99,11 @@ async function showJob(address) {
   const next = new DOMParser().parseFromString(html, "text/html");
   history.pushState({}, "", address);
   document.title = next.title;
-  document.body.replaceChildren(...[...next.body.children].filter((node) => node.tagName !== "SCRIPT"));
+  // Only our own parts: the Java runtime keeps elements of its own in the body.
+  for (const part of ["header", "main", "footer"]) {
+    const fresh = next.querySelector(part);
+    if (fresh) document.querySelector(part)?.replaceWith(document.adoptNode(fresh));
+  }
   await import("./job.js");
 }
 addEventListener("popstate", () => location.reload());

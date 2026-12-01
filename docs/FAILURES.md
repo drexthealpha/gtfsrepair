@@ -32,6 +32,8 @@ One shape everywhere: `{"error": {"code", "message", "status"}}`. The message is
 | Bad request, private address, fault on another feed | `bad_request` | 400 | The request was not understood. Give a feed URL or upload one zip file. |
 | Anything else | `internal_error` | stopped, logged | Something failed inside gtfsrepair. The job was stopped and nothing was changed. |
 
+A request sent twice with the same `Idempotency-Key` header gets the same job.
+
 ## Fault switch
 
 On the demo feeds, add `?fault=` to the front page address: `?fault=429`, `?fault=529`, `?fault=timeout`, `?fault=kill_mid_job`. The job page says in words what happened. `python -m scripts.faults` shows the retry layer alone.

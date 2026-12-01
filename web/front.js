@@ -44,6 +44,7 @@ function say(text) {
   const box = el("progress");
   box.hidden = !text;
   box.textContent = text;
+  box.classList.toggle("busy", Boolean(text));
 }
 
 /**

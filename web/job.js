@@ -112,11 +112,15 @@ function change(item) {
     const labels = item.candidates.map((/** @type {any} */ c) => c.label).join(" / ");
     add(box, "div", `chosen by ${item.model} from: ${labels}`);
   }
-  if (job.kind === "server") {
+  if (job.kind !== "recorded") {
     const wrong = add(box, "button", "Wrong fix");
     wrong.addEventListener("click", async () => {
-      await call(`${api}/feedback/${item.change_id}`, { method: "POST" }).catch(show);
-      wrong.textContent = "Logged";
+      if (job.kind === "server") {
+        await call(`${api}/feedback/${item.change_id}`, { method: "POST" }).catch(show);
+      } else {
+        await (await import("./tabjob.js")).feedback(job.id, item.change_id).catch(show);
+      }
+      wrong.textContent = job.kind === "server" ? "Logged" : "Logged in this browser";
       wrong.setAttribute("disabled", "");
     });
   }
@@ -138,6 +142,7 @@ function say(text) {
   const box = el("progress");
   box.hidden = !text;
   box.textContent = text;
+  box.classList.toggle("busy", Boolean(text));
 }
 
 /** @param {string} name @returns {Promise<Uint8Array>} */

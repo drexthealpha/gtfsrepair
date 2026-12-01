@@ -95,6 +95,17 @@ export async function runJob(id, say, show) {
 }
 
 /**
+ * Logs a change as wrong, in this browser.
+ * @param {string} id
+ * @param {string} change
+ */
+export async function feedback(id, change) {
+  const py = await open(id, () => {});
+  py.runPython(`${handle(id)}.feedback(${JSON.stringify(change)})`);
+  await sync(py, false);
+}
+
+/**
  * The bytes of a delivered file.
  * @param {string} id
  * @param {string} name

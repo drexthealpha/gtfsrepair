@@ -176,9 +176,13 @@ def _add_jobs(app: FastAPI, service: Service) -> None:
         check_fault(job)
         require_public(job.feed_url)
         owner = service.owner(request)
+        key = request.headers.get("idempotency-key", "")
+        job_id = job_id_for(owner, key)
+        if key and service.db.rows("SELECT 1 FROM jobs WHERE job_id = ?", job_id):
+            return {"job_id": job_id, "url": f"/jobs/{job_id}"}
         check_jobs(service.db, owner, service.settings.jobs_per_day)
         size = size_class(feed_size(job.feed_url))
-        return add_job(service, owner, job.model_dump() | {"size": size}, size)
+        return add_job(service, owner, job.model_dump() | {"size": size}, size, job_id)
 
     @app.post("/api/uploads", status_code=202)
     async def upload(
@@ -241,9 +245,18 @@ def _add_jobs(app: FastAPI, service: Service) -> None:
         return FileResponse(path, filename=f"{job_id}-{name}", media_type=kind)
 
 
-def add_job(service: Service, owner: str, request: dict[str, Any], size: str) -> dict[str, str]:
+def job_id_for(owner: str, key: str) -> str:
+    """Return a new job id; the same user and idempotency key give the same id."""
+    if not key:
+        return f"j_{uuid.uuid4().hex[:12]}"
+    return f"j_{hashlib.sha256(f'{owner}|{key}'.encode()).hexdigest()[:12]}"
+
+
+def add_job(
+    service: Service, owner: str, request: dict[str, Any], size: str, job_id: str = ""
+) -> dict[str, str]:
     """Add a job; a feed too large for the box goes to a runner."""
-    job_id = f"j_{uuid.uuid4().hex[:12]}"
+    job_id = job_id or job_id_for(owner, "")
     service.db.add_job(job_id, owner, request)
     service.db.add_event(job_id, "queue", "Waiting for a worker.")
     if size == "runner":

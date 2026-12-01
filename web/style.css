@@ -251,3 +251,29 @@ footer {
     gap: 0;
   }
 }
+
+/* Moves on the compositor, so it goes on while Python or Java holds the main thread. */
+.busy {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+.busy::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 4px;
+  background: var(--act);
+  animation: busy 1.6s linear infinite;
+  will-change: transform;
+}
+@keyframes busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(334%);
+  }
+}

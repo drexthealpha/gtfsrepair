@@ -104,6 +104,10 @@ class BrowserJob:
         self.db.set_job(self.job_id, status=JobStatus.DONE, result=json.dumps(done))
         return self._page("done")
 
+    def feedback(self, change_id: str) -> None:
+        """Log a change the reader marked as wrong, in this browser."""
+        self.db.add_feedback(self.job_id, change_id)
+
     def state(self) -> str:
         """Return where the job stands, without running it."""
         return self._page("")

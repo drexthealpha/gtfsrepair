@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from gtfsrepair.api import app as app_module
 from gtfsrepair.api.app import Service, make_app
 from gtfsrepair.config import Settings
 from gtfsrepair.errors import ValidatorOutOfMemoryError
@@ -222,3 +223,17 @@ def test_small_jobs_overflow_to_runners(tmp_path: Path) -> None:
 
 def test_out_of_memory_has_its_own_sentence() -> None:
     assert "larger worker" in ValidatorOutOfMemoryError().user_message
+
+
+def test_the_same_idempotency_key_gives_the_same_job(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_module, "require_public", lambda _url: None)
+    monkeypatch.setattr(app_module, "feed_size", lambda _url: 10)
+    client = TestClient(make_app(settings(tmp_path)))
+    body = {"feed_url": "https://example.com/feed.zip"}
+    made = [
+        client.post("/api/jobs", json=body, headers={"idempotency-key": "one"}).json()["job_id"]
+        for _ in range(2)
+    ]
+    assert made[0] == made[1]

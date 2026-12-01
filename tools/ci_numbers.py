@@ -26,7 +26,8 @@ def gates(select: list[str]) -> dict[str, int]:
             [sys.executable, "-m", *command], capture_output=True, text=True, check=False, cwd=ROOT
         )
 
-    rules = json.loads(run("ruff", "rule", "--all", "--output-format", "json").stdout)
+    every = json.loads(run("ruff", "rule", "--all", "--output-format", "json").stdout)
+    rules = [r for r in every if r["code"] and "Stable" in r["status"] and not r["preview"]]
     on = [
         rule
         for rule in rules
@@ -37,9 +38,7 @@ def gates(select: list[str]) -> dict[str, int]:
     types = re.search(r"Found (\d+) error", run("mypy").stdout)
     unused = run("deptry", "src")
     return {
-        "ruff_rules": len(
-            [rule for rule in on if "Stable" in rule["status"] and not rule["preview"]]
-        ),
+        "ruff_rules": len(on),
         "ruff_findings": len(found),
         "mypy_errors": int(types.group(1)) if types else 0,
         "unused_dependencies": len(re.findall(r"DEP\d{3}", unused.stdout + unused.stderr)),

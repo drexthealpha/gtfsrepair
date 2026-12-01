@@ -65,8 +65,8 @@ def cleanliness() -> Result:
         return "not measured", None
     found = data["ruff_findings"] + data["mypy_errors"] + data["unused_dependencies"]
     return (
-        f"{data['ruff_rules']} lint rules as errors, {data['ruff_findings']} findings; mypy strict, "
-        f"{data['mypy_errors']} errors; {data['unused_dependencies']} unused dependencies; "
+        f"{data['ruff_rules']} lint rules as errors, {data['ruff_findings']} findings; mypy "
+        f"strict, {data['mypy_errors']} errors; {data['unused_dependencies']} unused dependencies; "
         f"{data['tests_passed']} of {data['tests']} tests; coverage {data['coverage']}% published",
         data["ruff_rules"] > 36 and found == 0 and data["coverage"] >= 85,
     )
@@ -190,8 +190,8 @@ def prompts() -> Result:
     gain = 100 * (ours["right"] - base["right"]) / max(base["right"], 1)
     return (
         f"{ours['value_labels']} real cases: right {ours['right']} against {base['right']} for a "
-        f"single prompt (+{gain:.0f}%) and {facts['right']} for a prompt with the same facts; wrong "
-        f"{ours['silent_wrong']} against {base['silent_wrong']} and {facts['silent_wrong']}",
+        f"single prompt (+{gain:.0f}%) and {facts['right']} for a prompt with the same facts; "
+        f"wrong {ours['silent_wrong']} against {base['silent_wrong']} and {facts['silent_wrong']}",
         gain > 90.2 and ours["right"] > facts["right"],
     )
 

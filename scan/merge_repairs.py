@@ -1,7 +1,7 @@
 """Merges the shards of a repair run into eval/results/repair-<date>.json and repairs.jsonl.
 
-A feed whose run stopped counts in every total, with all its notices left. When a feed ran twice, the
-run that ended counts.
+A feed whose run stopped counts in every total, with all its notices left. When a feed ran
+twice, the run that ended counts.
 
 python -m scan.merge_repairs --shards downloaded/ --date 2026-12-02
 """

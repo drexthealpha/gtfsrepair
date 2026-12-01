@@ -29,7 +29,8 @@ Every number is measured by a committed run or is a limit the code enforces. `te
 | 20 jobs at once, no overflow | 240 s (`small_verdict_p99_s_20`) |
 | Overflow job to verdict, p99 | 180 s (`overflow_verdict_p99_s`) |
 | Netherlands, all rounds | 1200 s (`netherlands_total_s`) |
-| Errors at 20 jobs at once | 0 (`error_rate`) |
+| Small jobs at once | 20 (`small_jobs_at_once`) |
+| Errors at that level | 0 (`error_rate`) |
 | Dollars per small feed | 0.05 (`dollars_per_small_feed`) |
 
 You promise to stay inside the limits; we promise that jobs inside them complete. A job over a limit is refused with the limit named. `python -m bench.load` fails when a goal is missed.

@@ -1,0 +1,45 @@
+name: image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["deploy/**", "src/**", "pyproject.toml", ".github/workflows/image.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [runc, runsc]
+    steps:
+      - uses: actions/checkout@v4
+      - name: gVisor
+        if: matrix.runtime == 'runsc'
+        run: |
+          url=https://storage.googleapis.com/gvisor/releases/release/latest/x86_64
+          curl -fsSL -O $url/runsc -O $url/runsc.sha512 && sha512sum -c runsc.sha512
+          chmod +x runsc && sudo mv runsc /usr/local/bin/ && sudo runsc install && sudo systemctl restart docker
+      - run: docker build -q -f deploy/Dockerfile --build-arg GTFSREPAIR_COMMIT="$GITHUB_SHA" -t gtfsrepair .
+      - name: 4 vCPU, 8 GB, one Big Blue Bus job
+        env: { RUNTIME: "${{ matrix.runtime }}" }
+        run: |
+          docker run -d --name app --runtime="$RUNTIME" --cpus 4 --memory 8g -p 8080:8080 gtfsrepair
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/readiness && break; sleep 1; done
+          docker stats --no-stream --format '{{.MemUsage}}' app | tee app-memory.txt
+          curl -fsSL -o bbb.zip https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip
+          start=$(date +%s.%N)
+          job=$(curl -fs -F feed=@bbb.zip http://127.0.0.1:8080/api/uploads | python3 -c 'import json,sys;print(json.load(sys.stdin)["job_id"])')
+          for i in $(seq 300); do
+            status=$(curl -fs http://127.0.0.1:8080/api/jobs/$job | python3 -c 'import json,sys;print(json.load(sys.stdin)["status"])')
+            [ "$status" = done ] && break; [ "$status" = failed ] && exit 1; sleep 0.2
+          done
+          echo "runtime $RUNTIME: verdict after $(echo "$(date +%s.%N) - $start" | bc) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fs http://127.0.0.1:8080/api/jobs/$job | python3 -m json.tool | head -30
+          curl -fs -X POST http://127.0.0.1:8080/api/jobs/$job/verify
+          docker logs app | tail -5

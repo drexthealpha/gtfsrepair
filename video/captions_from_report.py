@@ -39,6 +39,8 @@ def captions(steps: list[Step]) -> list[tuple[float, str]]:
             out.append((at, "Verify: replay every change, run the official validator again"))
         elif kind == "verified":
             out.append((at, "PASS. " + step["output"].splitlines()[-2]))
+        elif kind == "choice run":
+            out.append((at, step["start"]))
         elif kind == "choice":
             out.append((at, step["caption"]))
         elif kind == "national numbers":
@@ -77,7 +79,7 @@ def main() -> int:
         blocks.append(f"{index + 1}\n{clock(start)} --> {clock(stop)}\n{text}\n")
     (out / f"{name}.srt").write_text("\n".join(blocks), encoding="utf-8")
     numbers, wrong = mismatches(steps, lines)
-    tasks = sum(step["step"] in {"paste", "choice", "national"} for step in steps)
+    tasks = sum(step["step"] in {"paste", "choice run", "national"} for step in steps)
     today = datetime.now(UTC).strftime("%Y-%m-%d")
     body = {
         "site": data["site"],

@@ -116,11 +116,19 @@ if (name === "demo") {
   await sleep(2500);
   const choice = JSON.parse(await readFile("video/choice.json", "utf8").catch(() => "null"));
   if (choice) {
-    await page.goto(`${SITE}job.html?id=${choice.id}`);
-    mark("choice", choice);
-    await sleep(2500);
+    await page.goto(SITE);
+    await sleep(800);
+    await click(page.getByRole("button", { name: choice.name }));
+    mark("choice run", choice);
+    await page.waitForURL(/job\.html\?run=/, { timeout: 120_000 });
+    await wait("before", "1");
+    mark("before", { errors: await text("before") });
+    await wait("after", "0");
+    mark("after", { errors: await text("after"), trips: await text("trips") });
+    await sleep(2000);
     await page.locator("#changes").scrollIntoViewIfNeeded();
-    await sleep(6000);
+    mark("choice", choice);
+    await sleep(6500);
   }
   await page.goto(`${SITE}job.html?id=netherlands`);
   mark("national");

@@ -64,7 +64,14 @@ Three caps: a spend limit on the Anthropic workspace, the monthly and daily caps
 ## 7. Load, measured
 
 <!-- numbers:load -->
+GitHub runner, 4 vCPU 16 GB, 2026-12-01, Big Blue Bus.
 
+| jobs at once | errors | p50 s | p99 s | jobs per hour | checkpoints per s | peak MB | dollars per feed |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 7.0 | 7.0 | 517 | 1.7 | 523 | 0.0000 |
+| 5 | 0 | 19.4 | 25.3 | 711 | 2.4 | 1,033 | 0.0000 |
+| 10 | 0 | 28.4 | 47.4 | 759 | 2.5 | 965 | 0.0000 |
+| 20 | 0 | 50.0 | 98.1 | 734 | 2.4 | 989 | 0.0000 |
 <!-- /numbers -->
 
 These runs call no mock: the official validator, the real repair tools and the real store run for every job. Dollars are what the ledger recorded.

@@ -207,6 +207,8 @@ function drawTab(page) {
 
 async function inTab() {
   const { readJob, runJob } = await import("./tabjob.js");
+  const { loadJava } = await import("./engine.js");
+  void loadJava(() => {}).catch(() => {});
   const start = async () => {
     el("resume").hidden = true;
     await runJob(job.id, say, drawTab).catch((error) => {

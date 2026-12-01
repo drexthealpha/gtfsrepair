@@ -1,0 +1,29 @@
+{
+ "at": "2026-12-01T20:04Z",
+ "host": "GitHub runner, 4 vCPU 16 GB, Chromium",
+ "cpus": 4,
+ "url": "https://drexthealpha.github.io/gtfsrepair/",
+ "rows": [
+  {
+   "label": "Lons, cold",
+   "job_page_s": 2.6,
+   "errors_before_s": 43.1,
+   "errors_after_s": 43.1,
+   "verified_s": 57.7
+  },
+  {
+   "label": "Lons, warm",
+   "job_page_s": 1.9,
+   "errors_before_s": 36.3,
+   "errors_after_s": 36.3,
+   "verified_s": 50.8
+  },
+  {
+   "label": "Big Blue Bus, warm",
+   "job_page_s": 2.1,
+   "errors_before_s": 38.6,
+   "errors_after_s": 71.5,
+   "verified_s": 104.7
+  }
+ ]
+}

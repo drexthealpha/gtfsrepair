@@ -98,7 +98,7 @@ class Graph:
         progress = Progress(files=unpacked["files"])
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
         before = job.run(0, "validate", lambda: self._validate(progress.files, fetched["bytes"]))
-        job.say("validate", f"{_total(before)} errors, {profile['facts']['trips']:,} trips")
+        job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
         report, kept = before, progress
         if planned["families"]:
@@ -107,7 +107,7 @@ class Graph:
             0, "certify", lambda: self._certify(fetched["zip"], kept, (before, report), profile)
         )
         delivered = job.run(0, "deliver", lambda: NodeOutput({"files": sealed["files"]}))
-        text = f"{_total(before)} errors to {_total(report)}, trips {sealed['trips'][1]:,} kept"
+        text = f"{_total(before):,} errors to {_total(report):,}, trips {sealed['trips'][1]:,} kept"
         job.say("deliver", text)
         result = JobResult(
             job_id=self.job.job_id,
@@ -183,7 +183,7 @@ class Graph:
                 break
             again = partial(self._validate, tried.files, size)
             after = self.nodes.run(number, "revalidate", again)
-            self.nodes.say("revalidate", f"round {number}: {_total(after)} errors")
+            self.nodes.say("revalidate", f"round {number}: {_total(after):,} errors")
             if _worse(report, after):
                 kept.decisions = tried.decisions
                 break

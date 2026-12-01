@@ -12,7 +12,7 @@ from gtfsrepair.protocol import AgencyDecision, Candidate, Method
 from gtfsrepair.repairs.base import WHOLE_ROW, Cell, ChangeRow, ChoiceCase, Outcome
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
-from gtfsrepair.validator.stream import FileEdits
+from gtfsrepair.validator.stream import FileEdits, read_rows
 
 MAX_ROUNDS = 5
 
@@ -235,8 +235,11 @@ def apply_family(
     return done
 
 
-def all_changes(progress: Progress, blobs: BlobStore) -> list[ChangeRow]:
-    """Return the changes of every round; later edits of one cell replace earlier ones."""
+def all_changes(progress: Progress, blobs: BlobStore, original: dict[str, str]) -> list[ChangeRow]:
+    """Return the changes of every round; later edits of one cell replace earlier ones.
+
+    A row removed after an earlier round edited it is listed with its text in the input file.
+    """
     merged: dict[tuple[str, int, str, str], ChangeRow] = {}
     for blob in progress.changes:
         _, changes = read_outcome(blobs.path(blob))
@@ -245,10 +248,28 @@ def all_changes(progress: Progress, blobs: BlobStore) -> list[ChangeRow]:
             place = (change.file, change.row, change.field, extra)
             known = merged.get(place)
             merged[place] = change if known is None else change._replace(old=known.old)
-    dropped = {(c.file, c.row) for c in merged.values() if c.field == WHOLE_ROW and not c.new}
-    return [
-        change
-        for change in merged.values()
-        if (change.old != change.new)
-        and (change.field == WHOLE_ROW or (change.file, change.row) not in dropped)
-    ]
+    dropped = {
+        (c.file, c.row) for c in merged.values() if c.field == WHOLE_ROW and c.old and not c.new
+    }
+    edited = {(c.file, c.row) for c in merged.values() if c.field != WHOLE_ROW} & dropped
+    texts = _input_rows(blobs, original, edited)
+    kept: list[ChangeRow] = []
+    for change in merged.values():
+        place_of = (change.file, change.row)
+        if change.field == WHOLE_ROW and place_of in texts:
+            kept.append(change._replace(old=texts[place_of]))
+        elif change.old != change.new and (change.field == WHOLE_ROW or place_of not in dropped):
+            kept.append(change)
+    return kept
+
+
+def _input_rows(
+    blobs: BlobStore, original: dict[str, str], wanted: set[tuple[str, int]]
+) -> dict[tuple[str, int], str]:
+    """Return the raw text of some rows of the input."""
+    found: dict[tuple[str, int], str] = {}
+    for file in {name for name, _ in wanted}:
+        for row in read_rows(blobs.path(original[file])):
+            if (file, row.number) in wanted:
+                found[(file, row.number)] = row.raw.rstrip("\r\n")
+    return found

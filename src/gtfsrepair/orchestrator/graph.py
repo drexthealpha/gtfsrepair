@@ -73,12 +73,14 @@ class Graph:
     blobs: BlobStore
     chooser: Chooser
     delivered: dict[str, str] = field(default_factory=dict)
+    original: dict[str, str] = field(default_factory=dict)
 
     def run(self) -> JobResult:
         """Run every node and return the result."""
         job = self.nodes
         fetched = job.run(0, "fetch", self._fetch)
         unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
+        self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
         before = job.run(0, "validate", lambda: self._validate(progress.files, fetched["bytes"]))
@@ -253,7 +255,7 @@ class Graph:
         reports: tuple[dict[str, Any], dict[str, Any]],
         profile: dict[str, Any],
     ) -> NodeOutput:
-        changes = all_changes(progress, self.blobs)
+        changes = all_changes(progress, self.blobs, self.original)
         before, after = FeedFacts(**profile["facts"]), self._facts(progress.files)
         moved = any(c.field == "service_id" or c.file.startswith("calendar") for c in changes)
         timed = any(c.field in {"arrival_time", "departure_time"} for c in changes)

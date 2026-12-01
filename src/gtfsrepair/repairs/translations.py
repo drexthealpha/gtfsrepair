@@ -5,7 +5,8 @@ from __future__ import annotations
 import csv
 import io
 
-from gtfsrepair.repairs.base import Cell, Outcome, RepairContext
+from gtfsrepair.repairs.base import WHOLE_ROW, Cell, Outcome, RepairContext
+from gtfsrepair.validator.stream import read_rows
 
 FILE = "translations.txt"
 CODE = "missing_required_column"
@@ -50,8 +51,16 @@ def repair(context: RepairContext) -> Outcome:
     for name in NEW:
         outcome.add_column(FILE, name, CODE, "the required column is missing")
     seen: set[tuple[str, str]] = set()
-    for row, (text, language, translation) in rows:
+    copies: set[tuple[str, ...]] = set()
+    raws = {row.number: row.raw.rstrip("\r\n") for row in read_rows(context.feed.path(FILE))}
+    for row, values in rows:
+        text, language, _ = values
         key = {"trans_id": text, "lang": language}
+        if tuple(values) in copies:
+            cell = Cell(FILE, row, key, WHOLE_ROW)
+            outcome.drop_row(cell, raws[row], CODE, "an exact copy of a kept row")
+            continue
+        copies.add(tuple(values))
         places = holders.get(text, [])
         why = "the field of the feed that holds this text"
         if not places:
@@ -63,9 +72,9 @@ def repair(context: RepairContext) -> Outcome:
             continue
         seen.add((text, language))
         for place in places[1:]:
-            values = dict(zip(OLD, (text, language, translation), strict=True))
-            values |= dict(zip(NEW, (*place, language, text), strict=True))
-            outcome.add_row(FILE, _record([values.get(name, "") for name in header]), CODE, why)
+            cells = dict(zip(OLD, values, strict=True))
+            cells |= dict(zip(NEW, (*place, language, text), strict=True))
+            outcome.add_row(FILE, _record([cells.get(name, "") for name in header]), CODE, why)
     return outcome
 
 

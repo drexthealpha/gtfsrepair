@@ -1,0 +1,35 @@
+name: mirror
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: release that keeps a copy of every pinned eval feed
+        required: true
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mkdir feeds
+          python3 - <<'PY' > list.txt
+          import json, pathlib
+          for lock in ("eval/feeds/feeds.lock", "eval/heldout/feeds.lock"):
+              path = pathlib.Path(lock)
+              if path.exists():
+                  for feed in json.loads(path.read_text())["feeds"]:
+                      print(feed["sha256"], feed["url"])
+          for feed in json.loads(pathlib.Path("web/demo_feeds.json").read_text()):
+              print(feed["sha256"], feed["url"])
+          PY
+          while read -r sum url; do
+            name="feeds/$(basename "$url")"
+            curl -fsSL -o "$name" "$url" && echo "$sum  $name" | sha256sum -c
+          done < list.txt
+          gh release view "$TAG" || gh release create "$TAG" --title "$TAG" --notes "Pinned feeds and full job files. sha256 of each file is in its certificate or lock file."
+          gh release upload "$TAG" feeds/* --clobber

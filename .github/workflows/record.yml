@@ -15,8 +15,11 @@ on:
       choice:
         description: yes also records every Claude reply and the fallback of a forced 429
         default: "no"
+      release:
+        description: tag of the release that keeps the full files, or empty
+        default: ""
 permissions:
-  contents: read
+  contents: write
 jobs:
   record:
     runs-on: ubuntu-latest
@@ -52,3 +55,14 @@ jobs:
           mkdir -p "recorded/$ID" && cp job/verify.txt job/certificate.json job/result.json "recorded/$ID/"
       - uses: actions/upload-artifact@v4
         with: { name: "recorded-${{ inputs.id }}", path: recorded }
+      - name: keep the full files in a release
+        if: inputs.release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+          ID: ${{ inputs.id }}
+        run: |
+          gh release view "$TAG" || gh release create "$TAG" --title "$TAG" --notes "Pinned feeds and full job files. sha256 of each file is in its certificate or lock file."
+          mkdir full
+          for f in input.zip output.zip changes.json certificate.json agency_decisions.json; do cp "job/$f" "full/$ID-$f"; done
+          gh release upload "$TAG" full/* --clobber

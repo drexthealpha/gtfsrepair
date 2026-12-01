@@ -66,6 +66,7 @@ def main() -> int:
         shutil.copyfile(graph.blobs.path(digest), args.out / name)
     summary = result.model_dump() | {
         "seconds": round(time.monotonic() - started, 1),
+        "explanations": graph.explain(),
         "nodes_run": len(graph.nodes.ran),
         "nodes_skipped": len(graph.nodes.skipped),
     }

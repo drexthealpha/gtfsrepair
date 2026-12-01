@@ -39,7 +39,9 @@ def main() -> int:
     for line in lines:
         if len(changes) >= SHOWN:
             break
-        changes.append(expand(line, rules).model_dump())
+        text = result.get("explanations", {}).get(line["id"], "")
+        change = expand(line, rules).model_copy(update={"explanation": text})
+        changes.append(change.model_dump())
     decisions = json.loads((args.job / "agency_decisions.json").read_text(encoding="utf-8"))
     body = {
         "job": {

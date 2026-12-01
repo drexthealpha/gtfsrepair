@@ -100,7 +100,7 @@ class BrowserJob:
             self.db.add_event(self.job_id, "error", exc.user_message)
             self.db.set_job(self.job_id, status=JobStatus.FAILED, result=json.dumps(exc.as_dict()))
             return self._page("failed")
-        done = result.model_dump() | {"files": graph.delivered}
+        done = result.model_dump() | {"files": graph.delivered, "explanations": graph.explain()}
         self.db.set_job(self.job_id, status=JobStatus.DONE, result=json.dumps(done))
         return self._page("done")
 
@@ -135,18 +135,21 @@ class BrowserJob:
         }
         files = job["result"].get("files")
         if files:
-            page["changes"] = self._changes(files["changes.json"])
+            texts = job["result"].get("explanations", {})
+            page["changes"] = self._changes(files["changes.json"], texts)
             asked = self.blobs.path(files["agency_decisions.json"])
             page["decisions"] = json.loads(asked.read_text(encoding="utf-8"))
         return json.dumps(page)
 
-    def _changes(self, digest: str) -> list[dict[str, Any]]:
+    def _changes(self, digest: str, texts: dict[str, str]) -> list[dict[str, Any]]:
         rules, lines = read_changes(self.blobs.path(digest))
         found: list[dict[str, Any]] = []
         for line in lines:
             if len(found) >= SHOWN:
                 break
-            found.append(expand(line, rules).model_dump(mode="json"))
+            change = expand(line, rules)
+            change = change.model_copy(update={"explanation": texts.get(line["id"], "")})
+            found.append(change.model_dump(mode="json"))
         return found
 
     def file(self, name: str) -> str:

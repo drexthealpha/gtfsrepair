@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 180_000,
   retries: 0,
+  workers: 1, // one job per user at a time, and every test is the same user
   reporter: [
     ["list"],
     ["html", { open: "never" }],

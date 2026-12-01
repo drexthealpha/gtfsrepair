@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:02,100
+Paste a transit feed URL; get it back passing the official validator, every trip kept, every change cited.
+
+2
+00:00:02,100 --> 00:00:03,300
+1. Paste the address of a real feed
+
+3
+00:00:03,300 --> 00:00:21,400
+2. Repair. Python and the official validator run in this tab
+
+4
+00:00:21,400 --> 00:00:36,700
+Official validator v9.0.0: 1,381 errors
+
+5
+00:00:36,700 --> 00:00:38,400
+0 errors. 80 of 80 trips kept · 1,461 changes
+
+6
+00:00:38,400 --> 00:00:39,500
+3. Download the repaired feed
+
+7
+00:00:39,500 --> 00:00:54,700
+Verify: replay every change, run the official validator again
+
+8
+00:00:54,700 --> 00:00:56,700
+PASS. validator 9.0.0: 0 errors

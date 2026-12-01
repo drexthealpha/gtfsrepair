@@ -2,3 +2,4 @@
 *.zip binary
 *.jar binary
 web/recorded/** -text
+*.mp4 binary

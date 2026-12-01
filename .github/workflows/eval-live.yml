@@ -25,10 +25,13 @@ jobs:
         run: |
           python -m eval.run --record --out out/choices.json
           python -m eval.run --live --runs "$RUNS" --only-product --out out/choices-live.json
-          mkdir -p out/cassettes && cp eval/cassettes/*.json out/cassettes/
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: choices, path: out }
+        with:
+          name: choices
+          path: |
+            out
+            eval/cassettes
   bare:
     runs-on: ubuntu-latest
     timeout-minutes: 120

@@ -201,9 +201,7 @@ def relevance() -> Result:
     rows = data["results"]
     mine = sum(row["product"]["errors_left"] for row in rows)
     chat = sum(
-        row["errors_before"]
-        if row["bare"].get("errors_left") is None
-        else row["bare"]["errors_left"]
+        row["errors_before"] if (left := row["bare"].get("errors_left")) is None else left
         for row in rows
     )
     return (
@@ -243,8 +241,8 @@ def bottleneck() -> Result:
     before, left = data["in_scope_notices_before"], data["in_scope_notices_after"]
     share = (before - left) / before
     return (
-        f"{share:.2%} of {before:,} in-scope notices resolved on {data['feeds_done']} public feeds; "
-        f"{data['repaired_with_bad_certificate']} silent wrong outputs; every failure listed",
+        f"{share:.2%} of {before:,} in-scope notices resolved on "
+        f"{data['feeds_done']} public feeds; {data['repaired_with_bad_certificate']} silent wrong outputs; every failure listed",
         share > 0.982 and data["repaired_with_bad_certificate"] == 0,
     )
 
@@ -265,8 +263,8 @@ def documentation() -> Result:
     if not data:
         return "not measured", None
     return (
-        f"{data['docs_tests_passed']} of {data['docs_tests']} docs tests pass: commands, endpoints, "
-        "settings, limits, errors and numbers",
+        f"{data['docs_tests_passed']} of {data['docs_tests']} docs tests pass: commands, "
+        "endpoints, settings, limits, errors and numbers",
         data["docs_tests_passed"] == data["docs_tests"],
     )
 
@@ -277,8 +275,8 @@ def video(name: str, limit: float) -> Callable[[], Result]:
         if data is None:
             return "not measured", None
         return (
-            f"{data['seconds']} s, {data['tasks']} task(s), live site, {data['numbers']} numbers on "
-            f"screen, {data['mismatches']} mismatches",
+            f"{data['seconds']} s, {data['tasks']} task(s), live site, "
+            f"{data['numbers']} numbers on screen, {data['mismatches']} mismatches",
             data["seconds"] <= limit and data["mismatches"] == 0,
         )
 
@@ -290,8 +288,8 @@ def deployment() -> Result:
     if data is None:
         return "not measured", None
     return (
-        f"{data['url']}: phone and laptop, no sign-up, {data['passed']} of {data['tests']} journeys; "
-        "footer shows commit, CI run, validator and JAR sha256",
+        f"{data['url']}: phone and laptop, no sign-up, {data['passed']} of "
+        f"{data['tests']} journeys; footer shows commit, CI run, validator and JAR sha256",
         data["passed"] == data["tests"],
     )
 
@@ -312,7 +310,7 @@ LINES: tuple[Line, ...] = (
         "System design quality",
         "OpenClaw Gateway architecture",
         "https://docs.openclaw.ai/concepts/architecture",
-        "0 invariants linked to a runnable test; 0 diagrams; 0 links to folders",
+        "invariants stated in words; no diagram, no link from a component to its folder",
         system_design,
         "just test-invariants",
     ),
@@ -320,7 +318,7 @@ LINES: tuple[Line, ...] = (
         "code cleanliness and modularity",
         "OpenAI Codex CLI codex-rs",
         "https://github.com/openai/codex/blob/main/codex-rs/Cargo.toml",
-        "36 lints denied; no coverage number in the workflows read",
+        "36 lints denied, 177 crates; no coverage number in the workflows read",
         cleanliness,
         "just ci",
     ),
@@ -328,7 +326,7 @@ LINES: tuple[Line, ...] = (
         "effective orchestration of AI models/APIs/data layers",
         "LangGraph checkpointers",
         "https://docs.langchain.com/oss/python/langgraph/checkpointers",
-        "resume shown in doc examples; 0 live deployments to try it on",
+        "resume from the last step, shown in doc examples",
         orchestration,
         "npx playwright test -g resumes",
     ),
@@ -336,7 +334,7 @@ LINES: tuple[Line, ...] = (
         "error handling",
         "OpenAI Python SDK",
         "https://github.com/openai/openai-python",
-        "2 retries, 0.5 s to 8 s, 8 error types; no user message",
+        "2 retries, 0.5 s to 8 s, 8 error types; the user message is left to the caller",
         errors,
         "just faults",
     ),
@@ -344,7 +342,7 @@ LINES: tuple[Line, ...] = (
         "production readiness",
         "LiteLLM Proxy production pages",
         "https://docs.litellm.ai/docs/proxy/prod",
-        "load tests use mock model endpoints; no cost per task",
+        "3,000 requests per second, p95 54 ms, on mock model endpoints",
         production,
         "gh workflow run load.yml",
     ),
@@ -352,7 +350,7 @@ LINES: tuple[Line, ...] = (
         "clear handling of failures, rate limits, and edge cases",
         "OpenRouter errors and provider selection",
         "https://openrouter.ai/docs/api/reference/errors-and-debugging",
-        "documented for an API; 0 shown in a user interface",
+        "1 error shape over 80 providers, documented for an API",
         edge_cases,
         "just edge-cases URL=http://127.0.0.1:8080",
     ),
@@ -360,7 +358,7 @@ LINES: tuple[Line, ...] = (
         "structured outputs, retrieval or tool calling where warranted",
         "OpenAI Agents SDK",
         "https://github.com/openai/openai-agents-python",
-        "100% on a schema eval; no citation-correct rate published",
+        "100% on a schema-following eval (6 Aug 2024)",
         structured,
         "just eval-citations",
     ),
@@ -376,7 +374,7 @@ LINES: tuple[Line, ...] = (
         "differentiation from generic wrappers",
         "Cursor Composer 2 report",
         "https://cursor.com/blog/composer-2-technical-report",
-        "own benchmark; 37% over its own last model, no bare model score on it",
+        "61.3 on its own benchmark, 37% over its last model",
         wrapper,
         "python -m eval.bare_model --lock eval/feeds/feeds.lock --out out/bare.json",
     ),
@@ -384,7 +382,7 @@ LINES: tuple[Line, ...] = (
         "creative problem-solving",
         "Tiny Recursive Model",
         "https://github.com/SamsungSAILMontreal/TinyRecursiveModels",
-        "45% on its held-out set ARC-AGI-1",
+        "45% on ARC-AGI-1, 8% on ARC-AGI-2",
         creative,
         "just compare LOCK=eval/heldout/feeds.lock",
     ),
@@ -392,7 +390,7 @@ LINES: tuple[Line, ...] = (
         "Effective prompt/agent design",
         "Anthropic multi-agent research system",
         "https://www.anthropic.com/engineering/multi-agent-research-system",
-        "prompts and the 90.2% gain are published apart; the eval cannot be rerun",
+        "90.2% over a single agent on an internal eval; prompts and numbers are published apart",
         prompts,
         "just eval",
     ),
@@ -400,7 +398,7 @@ LINES: tuple[Line, ...] = (
         "Practical relevance to real users or workflows",
         "ChatGPT",
         "https://chatgpt.com",
-        "the same job in a chat: 6 steps, see our column for the errors left",
+        "one answer in one step, for any task",
         relevance,
         "just chat-vs-product",
     ),
@@ -408,7 +406,7 @@ LINES: tuple[Line, ...] = (
         "performance behavior under realistic inputs",
         "vLLM benchmarks",
         "https://docs.vllm.ai/en/latest/benchmarking/cli/",
-        "10 prompts in the documented run; no memory or failure count in it",
+        "10 successful requests, P99 TTFT 79.49 ms in the documented run",
         performance,
         "gh workflow run bench.yml",
     ),
@@ -416,12 +414,13 @@ LINES: tuple[Line, ...] = (
         "scalability potential",
         "Kubernetes limits and SLOs",
         "https://kubernetes.io/docs/setup/best-practices/cluster-large/",
-        "limits and 2 SLOs stated; no cost goal and no run of the goals on the page",
+        "5,000 nodes, 110 pods per node, p99 1 s and 5 s stated",
         scalability,
         "gh workflow run load.yml",
     ),
     Line(
-        "Solutions that solve a concrete workflow bottleneck or real user problem clearly and reliably",
+        "Solutions that solve a concrete workflow bottleneck or real user problem clearly and "
+        "reliably",
         "Claude Code; reliability reference Intercom Fin",
         "https://code.claude.com/docs/en/how-claude-code-works",
         "98.2% resolution (Fin, Software and Technology)",
@@ -432,7 +431,7 @@ LINES: tuple[Line, ...] = (
         "Working end-to-end prototype functionality",
         "n8n",
         "https://docs.n8n.io/hosting/installation/npm/",
-        "1 command to install, then build a workflow",
+        "1 command, 34 end to end test groups",
         end_to_end,
         "npx playwright test",
     ),
@@ -440,7 +439,7 @@ LINES: tuple[Line, ...] = (
         "accurate documentation",
         "FastAPI docs",
         "https://fastapi.tiangolo.com",
-        "examples tested; numbers, limits and settings tables are not",
+        "79 example folders, 78 test folders",
         documentation,
         "pytest tests/docs",
     ),
@@ -456,7 +455,7 @@ LINES: tuple[Line, ...] = (
         "A live deployment paired with clean, well-structured source code",
         "Excalidraw",
         "https://excalidraw.com",
-        "no commit hash or CI run in the live app",
+        "live app, no sign-up, lint with 0 warnings allowed",
         deployment,
         "npx playwright test",
     ),
@@ -464,7 +463,7 @@ LINES: tuple[Line, ...] = (
         "A concise architecture explanation",
         "Kubernetes Components page",
         K8S,
-        "1 diagram, 300 to 350 words, 0 folder paths",
+        "1 diagram, about 300 to 350 words, no folder paths",
         architecture,
         "pytest tests/docs/test_architecture_paths.py",
     ),
@@ -472,7 +471,7 @@ LINES: tuple[Line, ...] = (
         "a focused video demo that shows the system actually running",
         "xAI Voice Cloning video",
         "https://x.com/SpaceXSI/status/2050355373052223585",
-        "31.9 s; the system is shown only as audio, no address bar, no input",
+        "31.9 s; the system is shown only as its audio output, no API call",
         video("demo", 60),
         "watch video/demo.mp4",
     ),

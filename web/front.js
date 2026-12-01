@@ -144,6 +144,7 @@ for (const demo of demos) {
   });
 }
 el("upload-row").hidden = false;
+/** @type {HTMLButtonElement} */ (el("go")).disabled = false;
 
 /** @param {any} data */
 function headline(data) {

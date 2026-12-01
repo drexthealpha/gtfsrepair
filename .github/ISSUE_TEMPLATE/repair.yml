@@ -1,0 +1,11 @@
+name: Repair a feed
+description: Paste a feed URL. A runner repairs it and answers here.
+title: "repair"
+labels: [repair]
+body:
+  - type: input
+    id: feed_url
+    attributes:
+      label: Feed URL
+    validations:
+      required: true

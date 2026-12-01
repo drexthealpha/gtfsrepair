@@ -1,0 +1,33 @@
+name: repair
+run-name: repair ${{ inputs.job_id }}
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: job id on the live app
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: repair-${{ inputs.job_id }}
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - run: pip install -q .
+      - env:
+          JOB_ID: ${{ inputs.job_id }}
+          WORKER_SECRET: ${{ secrets.WORKER_SECRET }}
+          AGENT37_PUBLIC_URL: ${{ vars.AGENT37_PUBLIC_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
+          CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
+          CLAUDE_CAP_SHARES: "20"
+          GTFSREPAIR_HEAP: 8g
+        run: python -m gtfsrepair.orchestrator.worker "$JOB_ID" --remote

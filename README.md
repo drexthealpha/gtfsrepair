@@ -6,6 +6,18 @@ Live app, no sign-up: https://drexthealpha.github.io/gtfsrepair/ . Demo, 57 s, o
 
 **The bottleneck:** a transit agency's GTFS feed fails the official validator, and someone has to find and fix thousands of rows by hand without losing a trip. Paste the feed: the errors whose answer is in the feed are repaired, every trip is kept, every change is cited to the GTFS rule, the rest is listed for the agency, and a certificate lets anyone re-check it.
 
+| Folder | What is in it |
+|---|---|
+| [`web/`](web) | pages: form, job, trace; runs the whole job in the visitor's tab |
+| [`src/gtfsrepair/api/`](src/gtfsrepair/api) | public API, health, limits, fault switch |
+| [`src/gtfsrepair/orchestrator/`](src/gtfsrepair/orchestrator) | state machine, checkpoints, rounds, queue, runners, certificate |
+| [`src/gtfsrepair/validator/`](src/gtfsrepair/validator) | official validator JAR v9.0.0, streaming row reader, no-loss checks |
+| [`src/gtfsrepair/repairs/`](src/gtfsrepair/repairs) | one deterministic tool per notice family, rule lookup |
+| [`src/gtfsrepair/agent/`](src/gtfsrepair/agent), [`prompts/`](prompts) | Claude choices and explanations, spend ledger |
+| [`src/gtfsrepair/store/`](src/gtfsrepair/store) | SQLite, checkpoints, files by sha256 |
+| [`tools/verify_certificate.py`](tools/verify_certificate.py) | re-checks a certificate without our code |
+| [`eval/`](eval), [`scan/`](scan), [`bench/`](bench) | owned data: catalog scan, eval and held-out feeds, real choice cases, load tests, every result |
+
 For transit agencies that publish GTFS Schedule feeds, and for the riders who read those feeds in trip planning apps. Google tells agencies: "Validation errors are critical blocking issues that you must fix before Google can correctly process your feed" ([source](https://support.google.com/transitpartners/answer/1095482)). Google runs its own checks; this project uses the MobilityData validator.
 
 <!-- numbers:headline -->
@@ -112,20 +124,6 @@ Drawn by rule with a seed, not picked ([`eval/draw.py`](eval/draw.py)).
 | other tool A, all fixes | 0 of 20 | 15 | none | 0 | 58,191 |
 | other tool B, drop errors | 7 of 20 | 21 | none | 0 | 16,768 |
 <!-- /numbers -->
-
-## Folders
-
-| Folder | What is in it |
-|---|---|
-| [`web/`](web) | pages: form, job, trace; runs the whole job in the visitor's tab |
-| [`src/gtfsrepair/api/`](src/gtfsrepair/api) | public API, health, limits, fault switch |
-| [`src/gtfsrepair/orchestrator/`](src/gtfsrepair/orchestrator) | state machine, checkpoints, rounds, queue, runners, certificate |
-| [`src/gtfsrepair/validator/`](src/gtfsrepair/validator) | official validator JAR v9.0.0, streaming row reader, no-loss checks |
-| [`src/gtfsrepair/repairs/`](src/gtfsrepair/repairs) | one deterministic tool per notice family, rule lookup |
-| [`src/gtfsrepair/agent/`](src/gtfsrepair/agent), [`prompts/`](prompts) | Claude choices and explanations, spend ledger |
-| [`src/gtfsrepair/store/`](src/gtfsrepair/store) | SQLite, checkpoints, files by sha256 |
-| [`tools/verify_certificate.py`](tools/verify_certificate.py) | re-checks a certificate without our code |
-| [`eval/`](eval), [`scan/`](scan), [`bench/`](bench) | owned data: catalog scan, eval and held-out feeds, real choice cases, load tests, every result |
 
 ## Check it yourself
 

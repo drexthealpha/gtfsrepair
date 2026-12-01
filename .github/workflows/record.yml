@@ -12,6 +12,9 @@ on:
         required: true
       sha256:
         required: true
+      choice:
+        description: yes also records every Claude reply and the fallback of a forced 429
+        default: "no"
 permissions:
   contents: read
 jobs:
@@ -32,12 +35,17 @@ jobs:
           NAME: ${{ inputs.name }}
           URL: ${{ inputs.url }}
           SHA: ${{ inputs.sha256 }}
+          CHOICE: ${{ inputs.choice }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
           CLAUDE_CAP_SHARES: "20"
         run: |
           if [ "$(curl -sI "$URL" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')" -gt 320000000 ]; then export GTFSREPAIR_HEAP=10g; fi
+          if [ "$CHOICE" = yes ]; then
+            export GTFSREPAIR_CASSETTES="$PWD/recorded/cassettes"; mkdir -p "$GTFSREPAIR_CASSETTES"
+            gtfsrepair repair "$URL" --sha256 "$SHA" --out job-fault --data data-fault --fault 429
+          fi
           gtfsrepair repair "$URL" --sha256 "$SHA" --out job --data data
           python tools/verify_certificate.py job/input.zip job/output.zip job/changes.json job/certificate.json --heap 8g | tee job/verify.txt
           python -m tools.export_job --job job --data data --id "$ID" --name "$NAME" --url "$URL" --out recorded

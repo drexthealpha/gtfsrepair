@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
-from gtfsrepair.agent.caller import Caller, FaultCaller, NoKeyCaller
+from gtfsrepair.agent.caller import Caller, CassetteCaller, FaultCaller, NoKeyCaller
 from gtfsrepair.agent.claude import SONNET, ClaudeChooser
 from gtfsrepair.agent.live import LiveCaller
 from gtfsrepair.agent.nokey import NoKeyChooser
@@ -24,6 +25,9 @@ def make_chooser(db: Database, fault: str = "") -> Chooser:
         caller: Caller = NoKeyCaller()
     else:
         caller = LiveCaller()
+        folder = os.environ.get("GTFSREPAIR_CASSETTES")
+        if folder:
+            caller = CassetteCaller(Path(folder), caller)
     if fault in CALL_FAULTS:
         caller = FaultCaller(caller, fault, SONNET, FAULT_CALLS)
     return ClaudeChooser(caller, SpendLedger(db, Caps.from_env()))

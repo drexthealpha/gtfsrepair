@@ -35,6 +35,12 @@ def main() -> int:
         for folder in ("rules", "prompts"):
             for path in sorted((ROOT / folder).iterdir()):
                 archive.write(path, f"gtfsrepair/{folder}/{path.name}")
+    cassettes = {
+        path.name: json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted((ROOT / "eval" / "demo_cassettes").glob("*.json"))
+    }
+    body = json.dumps(cassettes, ensure_ascii=False)
+    (args.out / "cassettes.json").write_text(body, encoding="utf-8")
     shutil.copyfile(jar_path(), args.out / f"gtfs-validator-{VERSION}-cli.jar")
     site = {
         "api": args.api,

@@ -19,7 +19,9 @@ from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
 
 
-def repair(source: str, data: Path, sha256: str = "", job_id: str = "") -> tuple[Graph, JobResult]:
+def repair(
+    source: str, data: Path, sha256: str = "", job_id: str = "", fault: str = ""
+) -> tuple[Graph, JobResult]:
     """Run one job in a data folder; run again with the same id to resume it."""
     blobs = BlobStore(data / "blobs")
     db = Database(data / "gtfsrepair.db")
@@ -36,7 +38,7 @@ def repair(source: str, data: Path, sha256: str = "", job_id: str = "") -> tuple
     db.drop_lease(name)
     db.take_lease(name, owner, 6 * 3600)
     nodes.owns_job = lambda: db.lease_owner(name) == owner
-    graph = Graph(job, nodes, blobs, make_chooser(db))
+    graph = Graph(job, nodes, blobs, make_chooser(db, fault))
     result = graph.run()
     return graph, result
 
@@ -51,10 +53,11 @@ def main() -> int:
     run.add_argument("--out", type=Path, default=Path("out"))
     run.add_argument("--data", type=Path, default=Path("data"))
     run.add_argument("--job", default="", help="job id, to resume a stopped job")
+    run.add_argument("--fault", default="", choices=["", "429", "529", "timeout"])
     args = parser.parse_args()
     started = time.monotonic()
     try:
-        graph, result = repair(args.source, args.data, args.sha256, args.job)
+        graph, result = repair(args.source, args.data, args.sha256, args.job, args.fault)
     except GtfsRepairError as exc:
         sys.stdout.write(json.dumps(exc.as_dict()) + "\n")
         return 1

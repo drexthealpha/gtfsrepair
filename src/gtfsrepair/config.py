@@ -20,6 +20,7 @@ ENV: dict[str, str] = {
     "GTFSREPAIR_HEAP": "validator heap of a large worker, such as 10g on a runner",
     "GTFSREPAIR_OVERFLOW": "waiting small jobs above which new ones go to runners; default 4",
     "GTFSREPAIR_JOBS_PER_DAY": "jobs per day and user; default 5",
+    "GTFSREPAIR_CASSETTES": "folder that records each Claude reply; a recorded one is replayed",
     "GTFSREPAIR_ALLOW_PRIVATE": "1 allows feed addresses on private networks, for tests",
     "GTFSREPAIR_COMMIT": "commit shown in the footer",
     "GTFSREPAIR_IMAGE": "template revision and image digest shown in the footer",

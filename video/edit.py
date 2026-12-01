@@ -14,7 +14,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-WAITS = {("choice run", "before"), ("repair", "before"), ("before", "after"), ("verify", "verified")}
+WAITS = {
+    ("choice run", "before"),
+    ("repair", "before"),
+    ("before", "after"),
+    ("verify", "verified"),
+}
 LIMIT = {"demo": 60.0, "walkthrough": 88.0}
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 STYLE = (

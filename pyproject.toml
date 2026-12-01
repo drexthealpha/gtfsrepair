@@ -55,7 +55,7 @@ python_version = "3.12"
 platform = "linux"
 mypy_path = "src"
 explicit_package_bases = true
-files = ["src", "scan", "tools", "tests"]
+files = ["src", "scan", "tools", "tests", "eval"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

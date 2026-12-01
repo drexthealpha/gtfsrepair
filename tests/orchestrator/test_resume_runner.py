@@ -17,7 +17,7 @@ from gtfsrepair.protocol import Checkpoint, JobStatus
 from gtfsrepair.store.blobs import BlobStore
 from tests.feeds import BROKEN, make_feed
 
-SECRET = "test-secret"
+SECRET = "test-secret"  # noqa: S105 - a test value
 JOB = "j_runner"
 
 

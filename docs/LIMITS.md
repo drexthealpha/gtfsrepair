@@ -42,7 +42,26 @@ You promise to stay inside the limits; we promise that jobs inside them complete
 <!-- /numbers -->
 
 <!-- numbers:bench -->
+GitHub runner, 4 vCPU 16 GB, 2026-12-01.
 
+| measure | result |
+|---|---:|
+| inputs | 24 |
+| successes | 24 |
+| failures | 0 |
+| first output mean s | 4.2 |
+| first output p99 s | 8.3 |
+| total mean s | 8.1 |
+| total p99 s | 20.9 |
+| peak memory mb | 11,292 |
+| dollars | 0.0 |
+
+| large feed | zip MB | total s | errors |
+|---|---:|---:|---:|
+| mdb-1077 | 295.9 | 788.9 | 19,809 to 23 |
+| mdb-1090 | 335.2 | 361.3 | 0 to 0 |
+| mdb-3215 | 620.8 | 1213.2 | 18,471 to 18,471 |
+| mdb-2014 | 1344.6 | 705.7 | 0 to 0 |
 <!-- /numbers -->
 
 ## What breaks first

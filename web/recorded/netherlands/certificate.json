@@ -1,0 +1,71 @@
+{
+  "schema": "gtfsrepair.certificate/1",
+  "job_id": "j_1ae94b73df59",
+  "created_at": "2026-12-01T19:20:00Z",
+  "input_zip_sha256": "c13427b717855751890be57dd4ebc9a109c98dd03dce73937eae97b5d34e3eb8",
+  "output_zip_sha256": "ecdfc240d382053c9dbe0bfb45b6cb88f4a4715463dfd64446becf76d19c8aa3",
+  "change_list_sha256": "de97e973242e2e72bbb163c56d2cc9eda239361341a8f8187739bd5bbc429ea7",
+  "validator": {
+    "version": "9.0.0",
+    "jar_sha256": "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
+  },
+  "errors_before": {
+    "decreasing_or_equal_stop_time_distance": 19576,
+    "point_near_origin": 233
+  },
+  "errors_after": {
+    "point_near_origin": 23
+  },
+  "invariants": {
+    "I1_no_loss": {
+      "pass": true,
+      "trips": [
+        1161859,
+        1161859
+      ],
+      "stops": [
+        69949,
+        69949
+      ],
+      "routes": [
+        2893,
+        2893
+      ],
+      "stop_times": [
+        22182646,
+        22182646
+      ]
+    },
+    "I2_service_seconds": {
+      "pass": true,
+      "service_seconds": [
+        2534616459,
+        2534616459
+      ],
+      "services": 4779
+    },
+    "I7_single_owner": {
+      "pass": true
+    },
+    "I8_checkpoint_replay": {
+      "pass": true
+    },
+    "I3_citations": {
+      "pass": true,
+      "changes": 42173,
+      "cited": 42173
+    },
+    "I4_verdict": {
+      "pass": true
+    },
+    "I5_input_untouched": {
+      "pass": true
+    },
+    "I6_no_key_leak": {
+      "pass": true
+    }
+  },
+  "verdict": "improved",
+  "changes": 42173,
+  "agency_decisions": 23
+}

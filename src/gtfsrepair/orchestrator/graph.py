@@ -42,6 +42,7 @@ from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, val
 
 MAX_FEED_BYTES = 1_400_000_000
 MAX_CASES = 60
+FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 
 
 class Chooser(Protocol):
@@ -86,6 +87,7 @@ class Graph:
     check: Check = run_validator
     delivered: dict[str, str] = field(default_factory=dict)
     original: dict[str, str] = field(default_factory=dict)
+    known_facts: dict[tuple[str, ...], FeedFacts] = field(default_factory=dict)
 
     def run(self) -> JobResult:
         """Run every node and return the result."""
@@ -146,8 +148,13 @@ class Graph:
         return NodeOutput({"facts": asdict(self._facts(files))})
 
     def _facts(self, files: dict[str, str]) -> FeedFacts:
-        feed = FeedState(self.blobs, files)
-        return feed_facts(lambda name: feed.path(name) if feed.has(name) else None)
+        """Count a feed version once; the same four files give the same facts."""
+        key = tuple(files.get(name, "") for name in FACT_FILES)
+        if key not in self.known_facts:
+            feed = FeedState(self.blobs, files)
+            found = feed_facts(lambda name: feed.path(name) if feed.has(name) else None)
+            self.known_facts[key] = found
+        return self.known_facts[key]
 
     def _validate(self, files: dict[str, str], size: int) -> NodeOutput:
         limits = self.job.limits or limits_for(size)

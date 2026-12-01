@@ -1,0 +1,370 @@
+[
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 36591,
+  "key": {
+   "stop_id": "4250801"
+  },
+  "field": "stop_lat",
+  "value": "4250801",
+  "reason": "Stop 4250801 (Chiasso) is at 0, 0 and the feed gives no place.",
+  "options": [],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 36613,
+  "key": {
+   "stop_id": "4250823"
+  },
+  "field": "stop_lat",
+  "value": "4250823",
+  "reason": "Stop 4250823 (Milano Porta Garibaldi) is at 0, 0 and the feed gives no place.",
+  "options": [],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 66573,
+  "key": {
+   "stop_id": "stoparea:650345"
+  },
+  "field": "stop_lat",
+  "value": "stoparea:650345",
+  "reason": "Stop stoparea:650345 (Chiasso) is at 0, 0 and the feed gives no place.",
+  "options": [],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 66575,
+  "key": {
+   "stop_id": "stoparea:650347"
+  },
+  "field": "stop_lat",
+  "value": "stoparea:650347",
+  "reason": "Stop stoparea:650347 (Milano Porta Garibaldi) is at 0, 0 and the feed gives no place.",
+  "options": [],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 26226,
+  "key": {
+   "stop_id": "3981454"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.517853, 7.459310",
+   "51.518100, 7.458959",
+   "51.518460, 7.458800"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 30417,
+  "key": {
+   "stop_id": "4195842"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.475468, 13.365581",
+   "52.475820, 13.364830",
+   "52.477558, 13.366835"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 30418,
+  "key": {
+   "stop_id": "4195843"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.475468, 13.365581",
+   "52.475820, 13.364830",
+   "52.477558, 13.366835"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 31652,
+  "key": {
+   "stop_id": "4220755"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.029209, 8.532265",
+   "52.029300, 8.532700"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 31689,
+  "key": {
+   "stop_id": "4220794"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.738326, 6.507774",
+   "51.739010, 6.518085",
+   "51.737786, 6.513919"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 31690,
+  "key": {
+   "stop_id": "4220795"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.738326, 6.507774",
+   "51.739010, 6.518085",
+   "51.732692, 6.522446"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 31707,
+  "key": {
+   "stop_id": "4220817"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.678039, 7.807820",
+   "51.678832, 7.808145",
+   "51.678578, 7.807134"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 31708,
+  "key": {
+   "stop_id": "4220818"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.678039, 7.807820",
+   "51.678832, 7.808145",
+   "51.678578, 7.807134"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 31709,
+  "key": {
+   "stop_id": "4220819"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.678039, 7.807820",
+   "51.678832, 7.808145",
+   "51.678578, 7.807134"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 36588,
+  "key": {
+   "stop_id": "4250798"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.475468, 13.365581",
+   "52.475820, 13.364830",
+   "52.477558, 13.366835"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 36596,
+  "key": {
+   "stop_id": "4250806"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.517853, 7.459310",
+   "51.518100, 7.458959",
+   "51.518460, 7.458800"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 36628,
+  "key": {
+   "stop_id": "4250839"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.956874, 7.635840",
+   "51.956772, 7.635175"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 36629,
+  "key": {
+   "stop_id": "4250840"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.272667, 8.061610",
+   "52.272682, 8.061088",
+   "52.273117, 8.060792",
+   "52.273983, 8.058911"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 65387,
+  "key": {
+   "stop_id": "stoparea:638951"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.738326, 6.507774",
+   "51.739010, 6.518085"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 65389,
+  "key": {
+   "stop_id": "stoparea:638953"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.130517, 11.626719",
+   "52.130556, 11.627778"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 65391,
+  "key": {
+   "stop_id": "stoparea:638955"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "54.783302, 9.433326",
+   "54.774160, 9.436790"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 65397,
+  "key": {
+   "stop_id": "stoparea:638961"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "54.070330, 9.988445",
+   "54.076150, 9.980050"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 65408,
+  "key": {
+   "stop_id": "stoparea:638972"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "52.252762, 10.539810",
+   "52.252222, 10.539722"
+  ],
+  "count": 1
+ },
+ {
+  "notice_code": "point_near_origin",
+  "file": "stops.txt",
+  "csv_row_number": 66031,
+  "key": {
+   "stop_id": "stoparea:645539"
+  },
+  "field": "stop_lat",
+  "value": "0",
+  "reason": "No Claude key is set on this host, so choices are listed for the agency.",
+  "options": [
+   "51.739010, 6.518085",
+   "51.738326, 6.507774"
+  ],
+  "count": 1
+ }
+]

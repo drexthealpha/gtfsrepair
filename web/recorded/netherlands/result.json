@@ -1,0 +1,22 @@
+{
+  "job_id": "j_1ae94b73df59",
+  "status": "done",
+  "verdict": "improved",
+  "errors_before": {
+    "decreasing_or_equal_stop_time_distance": 19576,
+    "point_near_origin": 233
+  },
+  "errors_after": {
+    "point_near_origin": 23
+  },
+  "trips": [
+    1161859,
+    1161859
+  ],
+  "changes": 42173,
+  "agency_decisions": 23,
+  "error": null,
+  "seconds": 1055.4,
+  "nodes_run": 50,
+  "nodes_skipped": 0
+}

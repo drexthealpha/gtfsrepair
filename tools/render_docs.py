@@ -278,6 +278,7 @@ def load() -> str:
             row["jobs_per_hour"],
             row["checkpoints_per_second"],
             row["peak_memory_mb"],
+            row.get("claude_calls", 0),
             f"{row['dollars_per_feed']:.4f}",
         ]
         for row in data["levels"]
@@ -290,9 +291,10 @@ def load() -> str:
         "#jobs per hour",
         "#checkpoints per s",
         "#peak MB",
+        "#Claude calls",
         "#dollars per feed",
     ]
-    return f"{data['host']}, {data['at'][:10]}, Big Blue Bus.\n\n" + table(heads, rows)
+    return f"{data['host']}, {data['at'][:10]}, feeds: {data['feed']}.\n\n" + table(heads, rows)
 
 
 def bench() -> str:

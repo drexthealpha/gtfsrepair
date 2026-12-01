@@ -43,5 +43,9 @@
   }
  ],
  "finished_steps_run_again": null,
- "skipped": []
+ "skipped": [],
+ "missing": [
+  "not recorded"
+ ],
+ "phone_repair": false
 }

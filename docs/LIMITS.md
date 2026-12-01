@@ -38,14 +38,14 @@ You promise to stay inside the limits; we promise that jobs inside them complete
 ## Measured
 
 <!-- numbers:load -->
-GitHub runner, 4 vCPU 16 GB, 2026-12-01, Big Blue Bus.
+GitHub runner, 4 vCPU 16 GB, 2026-12-01, feeds: big-blue-bus.zip.
 
-| jobs at once | errors | p50 s | p99 s | jobs per hour | checkpoints per s | peak MB | dollars per feed |
-|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 0 | 7.0 | 7.0 | 517 | 1.7 | 523 | 0.0000 |
-| 5 | 0 | 19.4 | 25.3 | 711 | 2.4 | 1,033 | 0.0000 |
-| 10 | 0 | 28.4 | 47.4 | 759 | 2.5 | 965 | 0.0000 |
-| 20 | 0 | 50.0 | 98.1 | 734 | 2.4 | 989 | 0.0000 |
+| jobs at once | errors | p50 s | p99 s | jobs per hour | checkpoints per s | peak MB | Claude calls | dollars per feed |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 7.0 | 7.0 | 517 | 1.7 | 523 | 0 | 0.0000 |
+| 5 | 0 | 19.4 | 25.3 | 711 | 2.4 | 1,033 | 0 | 0.0000 |
+| 10 | 0 | 28.4 | 47.4 | 759 | 2.5 | 965 | 0 | 0.0000 |
+| 20 | 0 | 50.0 | 98.1 | 734 | 2.4 | 989 | 0 | 0.0000 |
 <!-- /numbers -->
 
 <!-- numbers:bench -->

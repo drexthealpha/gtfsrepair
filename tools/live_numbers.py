@@ -53,6 +53,15 @@ def main() -> int:
         "resume_passed": bool(resume) and all(row["passed"] for row in resume),
         "finished_steps_run_again": max(again) if again else None,
         "skipped": skipped,
+        "missing": [
+            part
+            for part in ("Big Blue Bus", "resumes", "a Claude choice on ./ ", "fault=429")
+            if not any(part in row["name"] for row in rows)
+        ],
+        "phone_repair": any(
+            "Big Blue Bus" in row["name"] and "(phone)" in row["name"] and row["passed"]
+            for row in rows
+        ),
         "fault_passed": bool(fault) and all(row["passed"] for row in fault),
         "journeys": rows,
     }

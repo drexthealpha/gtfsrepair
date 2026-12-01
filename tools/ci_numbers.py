@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -15,6 +16,34 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COVERED = re.compile(r'<coverage[^>]* line-rate="([\d.]+)"')
 CASE = re.compile(r'<testcase classname="([^"]+)"[^>]*?(?:/>|>(.*?)</testcase>)', re.S)
+
+
+def gates(select: list[str]) -> dict[str, int]:
+    """Run each gate and count what it found."""
+
+    def run(*command: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(  # noqa: S603 - fixed tools of this repository
+            [sys.executable, "-m", *command], capture_output=True, text=True, check=False, cwd=ROOT
+        )
+
+    rules = json.loads(run("ruff", "rule", "--all", "--output-format", "json").stdout)
+    on = [
+        rule
+        for rule in rules
+        if any(re.match(rf"{group}(\d|$)", rule["code"]) for group in select if group != "PL")
+        or ("PL" in select and rule["code"].startswith("PL"))
+    ]
+    found = json.loads(run("ruff", "check", "--output-format", "json", "--exit-zero", ".").stdout)
+    types = re.search(r"Found (\d+) error", run("mypy").stdout)
+    unused = run("deptry", "src")
+    return {
+        "ruff_rules": len(
+            [rule for rule in on if "Stable" in rule["status"] and not rule["preview"]]
+        ),
+        "ruff_findings": len(found),
+        "mypy_errors": int(types.group(1)) if types else 0,
+        "unused_dependencies": len(re.findall(r"DEP\d{3}", unused.stdout + unused.stderr)),
+    }
 
 
 def main() -> int:
@@ -44,7 +73,7 @@ def main() -> int:
         "invariant_tests_passed": invariants[1],
         "docs_tests": docs[0],
         "docs_tests_passed": docs[1],
-        "ruff_rule_groups": len(lint["tool"]["ruff"]["lint"]["select"]),
+        **gates(lint["tool"]["ruff"]["lint"]["select"]),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")

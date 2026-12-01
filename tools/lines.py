@@ -61,10 +61,14 @@ def cleanliness() -> Result:
     data = ci()
     if not data:
         return "not measured", None
+    if "ruff_rules" not in data:
+        return "not measured", None
+    found = data["ruff_findings"] + data["mypy_errors"] + data["unused_dependencies"]
     return (
-        f"{data['ruff_rule_groups']} rule groups as errors, 0 findings; mypy strict, 0 errors; "
-        f"0 unused dependencies; coverage {data['coverage']}% published",
-        data["coverage"] >= 85,
+        f"{data['ruff_rules']} lint rules as errors, {data['ruff_findings']} findings; mypy strict, "
+        f"{data['mypy_errors']} errors; {data['unused_dependencies']} unused dependencies; "
+        f"{data['tests_passed']} of {data['tests']} tests; coverage {data['coverage']}% published",
+        data["ruff_rules"] > 36 and found == 0 and data["coverage"] >= 85,
     )
 
 
@@ -98,9 +102,9 @@ def production() -> Result:
     top = data["levels"][-1]
     return (
         f"load with the real validator and tools, no mock: {top['jobs_at_once']} at once, "
-        f"{top['errors']} errors, p99 {top['p99_s']} s, ${top['dollars_per_feed']:.4f} per feed; "
-        "3 health endpoints, rollback by revision",
-        top["errors"] == 0 and not data["missed"],
+        f"{top['errors']} errors, p99 {top['p99_s']} s, {top.get('claude_calls', 0)} real Claude "
+        f"calls, ${top['dollars_per_feed']:.4f} per feed; 3 health endpoints, rollback by revision",
+        top["errors"] == 0 and not data["missed"] and top.get("claude_calls", 0) > 0,
     )
 
 
@@ -124,7 +128,7 @@ def structured() -> Result:
     if choices is None:
         return f"{text}; schema-valid rate not measured yet", None
     rates = [t["product"]["schema_valid_rate"] for t in choices["tables"][0].values()]
-    good = data["changes_cited"] == data["changes"] and min(rates) >= 0.99
+    good = data["changes_cited"] == data["changes"] and min(rates) >= 1.0
     return f"{text}; schema-valid replies {min(rates):.1%}", good
 
 
@@ -156,7 +160,7 @@ def wrapper() -> Result:
     return (
         f"feeds at 0 errors: {mine} of {len(data['results'])}, bare model {bare}; owned sets: "
         "catalog scan, eval and held-out feeds, real choice cases",
-        mine > bare,
+        mine > 1.37 * bare,
     )
 
 
@@ -178,17 +182,17 @@ def creative() -> Result:
 
 def prompts() -> Result:
     data = newest("eval/results", "choices")
-    if data is None:
+    if data is None or "facts_prompt" not in data["tables"][0]["real"]:
         return "not measured", None
     real = data["tables"][0]["real"]
-    ours = real["product"]["accuracy"]
-    base = real["single_prompt"]["accuracy"]
-    gain = 100 * (ours - base) / base if base else 0.0
+    ours, base = real["product"], real["single_prompt"]
+    facts = real["facts_prompt"]
+    gain = 100 * (ours["right"] - base["right"]) / max(base["right"], 1)
     return (
-        f"{real['product']['value_labels']} real cases: accuracy {ours:.1%} against {base:.1%} for "
-        f"a single prompt (+{gain:.0f}%), wrong answers {real['product']['silent_wrong']} against "
-        f"{real['single_prompt']['silent_wrong']}",
-        ours > base,
+        f"{ours['value_labels']} real cases: right {ours['right']} against {base['right']} for a "
+        f"single prompt (+{gain:.0f}%) and {facts['right']} for a prompt with the same facts; wrong "
+        f"{ours['silent_wrong']} against {base['silent_wrong']} and {facts['silent_wrong']}",
+        gain > 90.2 and ours["right"] > facts["right"],
     )
 
 
@@ -202,9 +206,14 @@ def relevance() -> Result:
     for row in rows:
         left = row["bare"].get("errors_left")
         chat += row["errors_before"] if left is None else left
+    zero = sum(row["product"]["errors_left"] == 0 for row in rows)
+    chat_zero = sum(row["bare"].get("errors_left") == 0 for row in rows)
+    mine_s = sum(row["product"]["seconds"] for row in rows)
+    chat_s = sum(row["bare"].get("seconds", 0) for row in rows)
     return (
-        f"same {len(rows)} feeds: 1 step against 6; errors left {mine:,} against {chat:,}",
-        mine < chat,
+        f"same {len(rows)} feeds: 1 step against 6; feeds at 0 errors {zero} against {chat_zero}; "
+        f"errors left {mine:,} against {chat:,}; {mine_s:,.0f} s against {chat_s:,.0f} s",
+        mine < chat and zero > chat_zero and mine_s < chat_s,
     )
 
 
@@ -219,7 +228,7 @@ def performance() -> Result:
         f"{c['errors_before']:,} to {c['errors_after']:,}"
         for c in s["classes"]
     ]
-    return "; ".join(parts), s["failures"] == 0 and s["inputs"] > 10
+    return "; ".join(parts), s["failures"] == 0 and s["inputs"] >= 20
 
 
 def scalability() -> Result:
@@ -254,8 +263,9 @@ def end_to_end() -> Result:
         return "not measured", None
     return (
         f"live site, no sign-up and no install: {data['passed']} of {data['tests']} Playwright "
-        "journeys pass, with the AI step in the offline eval",
-        data["passed"] == data["tests"],
+        f"runs pass, {len(data['skipped'])} skipped; repair, verify, kill and resume, a Claude "
+        f"choice and a forced 429: {'all run' if not data['missing'] else data['missing']}",
+        data["passed"] == data["tests"] and data["tests"] >= 10 and not data["missing"],
     )
 
 
@@ -289,9 +299,10 @@ def deployment() -> Result:
     if data is None:
         return "not measured", None
     return (
-        f"{data['url']}: phone and laptop, no sign-up, {data['passed']} of "
-        f"{data['tests']} journeys; footer shows commit, CI run, validator and JAR sha256",
-        data["passed"] == data["tests"],
+        f"{data['url']}: no sign-up; a full repair on laptop and phone: "
+        f"{'both pass' if data['phone_repair'] else 'not on the phone'}; {data['passed']} of "
+        f"{data['tests']} runs; footer shows commit, CI run, validator and JAR sha256",
+        data["passed"] == data["tests"] and data["phone_repair"],
     )
 
 
@@ -479,15 +490,43 @@ LINES: tuple[Line, ...] = (
 )
 
 
+RULES = (
+    "every invariant has a test that passes",
+    "more than 36 lint rules, 0 findings, coverage of 85% or more",
+    "0 finished steps run again on the live site",
+    "every forced fault ends as designed",
+    "0 errors at 20 at once, every goal met, with real Claude calls",
+    "0 crashes and the 429 is said in words on the live site",
+    "every change cited and every reply schema-valid",
+    "more than 5 times fewer errors, 0 trips lost, certificate verifies",
+    "more than 1.37 times the feeds of the bare model",
+    "more feeds than the best other tool",
+    "more than 90.2% over a single prompt, and more than a prompt with the same facts",
+    "more feeds at 0, fewer errors, less time",
+    "20 or more real inputs, 0 failures",
+    "no goal missed",
+    "more than 98.2% resolved, 0 silent wrong outputs",
+    "every journey passes on the live site, none is missing",
+    "every docs test passes",
+    "90 s or less, 3 tasks, 0 mismatches",
+    "every live run passes, with a full repair on the phone",
+    "under 350 words, at most 8 boxes",
+    "60 s or less, 0 mismatches, uncut",
+)
+
+
 def page() -> str:
     """Return the body of docs/LINES.md."""
     out = []
-    for number, line in enumerate(LINES, 1):
+    for number, (line, rule) in enumerate(zip(LINES, RULES, strict=True), 1):
         text, beats = line.ours()
         verdict = "beats" if beats else ("not measured yet" if beats is None else "does not beat")
         out.append(
             f"| {number} | {line.words} | [{line.best}]({line.url}) | {line.best_number} "
-            f"| {text} | `{line.command}` | {verdict} |"
+            f"| {text} | {rule} | `{line.command}` | {verdict} |"
         )
-    head = "| | Line | World-best artifact | Its number | Ours, measured | Command | Verdict |"
-    return "\n".join([head, "|---:|---|---|---|---|---|---|", *out])
+    head = (
+        "| | Line | World-best artifact | Its number | Ours, measured | Beats when | Command "
+        "| Verdict |"
+    )
+    return "\n".join([head, "|---:|---|---|---|---|---|---|---|", *out])

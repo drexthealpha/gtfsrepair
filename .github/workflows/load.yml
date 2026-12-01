@@ -24,18 +24,24 @@ jobs:
         run: |
           curl -fsSL -o big-blue-bus.zip https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip
           echo "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf  big-blue-bus.zip" | sha256sum -c
+          curl -fsSL -o dk-bus-dunkerque.zip https://files.mobilitydatabase.org/tdg-82683/tdg-82683-202602180023/tdg-82683-202602180023.zip
+          echo "c09f147810845db6103c1df991c2b3cc3757b6c75071a275944f8051c6aeaa6a  dk-bus-dunkerque.zip" | sha256sum -c
       - name: load
         env:
           URL: ${{ inputs.url }}
           BENCH_HOST: GitHub runner, 4 vCPU 16 GB
           GTFSREPAIR_JOBS_PER_DAY: "1000"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
+          CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
+          CLAUDE_CAP_SHARES: "8"
         run: |
           if [ -z "$URL" ]; then
             URL=http://127.0.0.1:8080
             python -m gtfsrepair.api.app > app.log &
             for i in $(seq 60); do curl -fs $URL/health/readiness && break; sleep 1; done
           fi
-          mkdir -p out && python -m bench.load --url "$URL" --feed big-blue-bus.zip --out out/load.json
+          mkdir -p out && python -m bench.load --url "$URL" --feed big-blue-bus.zip dk-bus-dunkerque.zip --out out/load.json
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: load, path: out }

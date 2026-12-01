@@ -26,6 +26,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 LEVELS = (1, 5, 10, 20)
 WAIT_S = 600.0
+EXPLAIN_S = 60.0
 Row = dict[str, Any]
 
 
@@ -88,25 +89,32 @@ def one_job(url: str, feed: Path, owner: int) -> Row:
         while time.monotonic() - started < WAIT_S:
             found = client.get(f"/api/jobs/{job}").json()
             if found["status"] in {"done", "failed", "killed"}:
+                seconds = time.monotonic() - started
+                until = time.monotonic() + EXPLAIN_S
+                while time.monotonic() < until and "explanations" not in found["result"]:
+                    time.sleep(0.5)
+                    found = client.get(f"/api/jobs/{job}").json()
                 trace = client.get(f"/api/jobs/{job}/trace").json()
                 return {
                     "ok": found["status"] == "done" and not found["result"]["errors_after"],
-                    "seconds": time.monotonic() - started,
+                    "seconds": seconds,
                     "dollars": sum(node["dollars"] for node in trace["nodes"]),
+                    "claude_calls": sum(bool(node["request_id"]) for node in trace["nodes"]),
                     "checkpoints": len(trace["nodes"]),
                 }
             time.sleep(0.2)
     return {"ok": False, "seconds": WAIT_S, "why": "no verdict"}
 
 
-def level(url: str, feed: Path, count: int, offset: int) -> Row:
+def level(url: str, feeds: list[Path], count: int, offset: int) -> Row:
     """Run `count` jobs at once."""
     memory = Memory()
     memory.start()
-    started = time.monotonic()
     with ThreadPoolExecutor(count) as pool:
-        rows = list(pool.map(lambda at: one_job(url, feed, offset + at), range(count)))
-    wall = time.monotonic() - started
+        rows = list(
+            pool.map(lambda at: one_job(url, feeds[at % len(feeds)], offset + at), range(count))
+        )
+    wall = max(row["seconds"] for row in rows)
     memory.done.set()
     times = [row["seconds"] for row in rows]
     errors = sum(not row["ok"] for row in rows)
@@ -118,6 +126,7 @@ def level(url: str, feed: Path, count: int, offset: int) -> Row:
         "jobs_per_hour": round(count * 3600 / wall),
         "checkpoints_per_second": round(sum(r.get("checkpoints", 0) for r in rows) / wall, 1),
         "peak_memory_mb": memory.peak,
+        "claude_calls": sum(r.get("claude_calls", 0) for r in rows),
         "dollars_per_feed": round(sum(r.get("dollars", 0.0) for r in rows) / count, 5),
         "why": sorted({row["why"] for row in rows if "why" in row}),
     }
@@ -141,7 +150,7 @@ def main() -> int:
     """Run every level and print the table."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True)
-    parser.add_argument("--feed", type=Path, required=True)
+    parser.add_argument("--feed", type=Path, required=True, nargs="+")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--overflow", default="off")
     args = parser.parse_args()
@@ -156,7 +165,7 @@ def main() -> int:
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"),
         "machine": f"{os.cpu_count()} CPU, {platform.system()} {platform.machine()}",
         "host": os.environ.get("BENCH_HOST") or "local",
-        "feed": args.feed.name,
+        "feed": ", ".join(path.stem for path in args.feed),
         "overflow": args.overflow,
         "levels": rows,
         "missed": failed,

@@ -30,6 +30,12 @@
 1 large slot (validator heap 3 GB) and 2 small slots (768 MB) on 4 vCPU and 8 GB. Measured numbers are in [LIMITS.md](LIMITS.md). The image of `deploy/Dockerfile`, also under gVisor:
 
 <!-- numbers:image -->
+GitHub runner, container limited to 4 CPU and 8 GB, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46731715581).
+
+| runtime | idle app MB | Big Blue Bus to verdict s | verify s |
+|---|---:|---:|---:|
+| runc | 41.16 | 6.2 | 2.9 |
+| gVisor (runsc 20261123.2) | 77.96 | 11.2 | 4.6 |
 <!-- /numbers -->
 
 ## 3. State

@@ -321,9 +321,7 @@ def image() -> str:
         for row in data["rows"]
     ]
     heads = ["runtime", "#idle app MB", "#Big Blue Bus to verdict s", "#verify s"]
-    return f"{data['machine']}, [run]({data['run']}).
-
-" + table(heads, rows)
+    return f"{data['machine']}, [run]({data['run']}).\n\n" + table(heads, rows)
 
 
 def tab() -> str:
@@ -342,9 +340,7 @@ def tab() -> str:
         "#errors after",
         "#verified",
     ]
-    return f"{data['host']}, {data['at'][:10]}.
-
-" + table(heads, rows)
+    return f"{data['host']}, {data['at'][:10]}.\n\n" + table(heads, rows)
 
 
 BLOCKS = {

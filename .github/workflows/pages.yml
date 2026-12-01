@@ -36,9 +36,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
       - run: npm ci && npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - run: npx playwright test
         env:
           E2E_URL: https://drexthealpha.github.io/gtfsrepair/
+      - if: always()
+        run: python -m tools.live_numbers --report e2e-report.json --url https://drexthealpha.github.io/gtfsrepair/ --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --out live/live.json
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: live-report, path: playwright-report }
+        with:
+          name: live-report
+          path: |
+            playwright-report
+            live

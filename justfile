@@ -18,7 +18,7 @@ fmt:
 
 # all Python tests with coverage
 test:
-    pytest --cov --cov-report=term --cov-report=xml --cov-fail-under=85
+    pytest --cov --cov-report=term --cov-report=xml --junitxml=junit.xml --cov-fail-under=85
 
 # the invariant tests, one PASS line per test
 test-invariants:

@@ -35,7 +35,7 @@ jobs:
             PORT=8090 python -m gtfsrepair.api.app > edge.log &
             for i in $(seq 60); do curl -fs $URL/health/readiness && break; sleep 1; done
           fi
-          python -m eval.edge_cases.run --url "$URL" | tee edge-cases.txt
+          python -m eval.edge_cases.run --url "$URL" --out edge-cases.json | tee edge-cases.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,3 +43,4 @@ jobs:
           path: |
             playwright-report
             edge-cases.txt
+            edge-cases.json

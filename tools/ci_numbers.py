@@ -1,0 +1,56 @@
+"""Turns a CI run into one result file: coverage, invariant tests, docs tests, rule groups.
+
+python -m tools.ci_numbers --coverage coverage.xml --junit junit.xml --out ci.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+COVERED = re.compile(r'<coverage[^>]* line-rate="([\d.]+)"')
+CASE = re.compile(r'<testcase classname="([^"]+)"[^>]*?(?:/>|>(.*?)</testcase>)', re.S)
+
+
+def main() -> int:
+    """Write the file."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--coverage", type=Path, required=True)
+    parser.add_argument("--junit", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--run", default="")
+    args = parser.parse_args()
+    found = COVERED.search(args.coverage.read_text(encoding="utf-8"))
+    cases = CASE.findall(args.junit.read_text(encoding="utf-8"))
+    bad = re.compile(r"<(failure|error)")
+
+    def counts(part: str) -> tuple[int, int]:
+        mine = [body for name, body in cases if f"tests.{part}." in f"{name}."]
+        return len(mine), sum(not bad.search(body or "") for body in mine)
+
+    lint = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    invariants, docs, everything = counts("invariants"), counts("docs"), len(cases)
+    body = {
+        "run": args.run,
+        "coverage": round(100 * float(found.group(1)), 1) if found else 0.0,
+        "tests": everything,
+        "tests_passed": sum(not bad.search(body or "") for _, body in cases),
+        "invariant_tests": invariants[0],
+        "invariant_tests_passed": invariants[1],
+        "docs_tests": docs[0],
+        "docs_tests_passed": docs[1],
+        "ruff_rule_groups": len(lint["tool"]["ruff"]["lint"]["select"]),
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
+    sys.stdout.write(json.dumps(body) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

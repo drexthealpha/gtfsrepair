@@ -7,7 +7,11 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 180_000,
   retries: 0,
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    ["json", { outputFile: "e2e-report.json" }],
+  ],
   use: { baseURL: url ?? "http://127.0.0.1:8080", trace: "retain-on-failure" },
   projects: [
     { name: "laptop", use: { ...devices["Desktop Chrome"] } },

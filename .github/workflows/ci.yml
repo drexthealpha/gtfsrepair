@@ -19,6 +19,13 @@ jobs:
       - run: just ci
       - name: clean worktree
         run: git diff --exit-code
+      - name: numbers
+        run: |
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          python -m tools.ci_numbers --coverage coverage.xml --junit junit.xml --run "$run" --out out/ci.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m scripts.faults --out out/faults.json
+      - uses: actions/upload-artifact@v4
+        with: { name: ci-numbers, path: out }
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 10

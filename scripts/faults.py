@@ -9,12 +9,14 @@ With no FAULT, all four run.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import threading
 import time
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import httpx
 
@@ -84,8 +86,8 @@ FAULTS: dict[str, tuple[Callable[[RetryLog], str], int, bool]] = {
 }
 
 
-def show(name: str) -> bool:
-    """Run one fault and print one line; return True when it went as designed."""
+def show(name: str) -> dict[str, object]:
+    """Run one fault and print one line; return what happened."""
     run, retries, answers = FAULTS[name]
     record = RetryLog()
     try:
@@ -97,14 +99,25 @@ def show(name: str) -> bool:
     good = good and len(set(record.waits)) == len(record.waits)
     mark = "PASS" if good else "FAIL"
     sys.stdout.write(f"{mark} FAULT={name}: {len(record.waits)} retries, waits {waits} s, {end}\n")
-    return good
+    rounded = [round(wait, 2) for wait in record.waits]
+    return {"fault": name, "passed": good, "retries": len(rounded), "waits": rounded, "end": end}
+
+
+def kinds(base: type[GtfsRepairError]) -> int:
+    """Count the typed errors."""
+    return 1 + sum(kinds(child) for child in base.__subclasses__())
 
 
 def main() -> int:
-    """Run the named fault, or all of them."""
+    """Run the named fault, or all of them; `--out` also writes the results."""
     chosen = os.environ.get("FAULT")
     results = [show(name) for name in ([chosen] if chosen else list(FAULTS))]
-    return 0 if all(results) else 1
+    if "--out" in sys.argv:
+        body = {"faults": results, "error_codes": kinds(GtfsRepairError)}
+        path = Path(sys.argv[sys.argv.index("--out") + 1])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return 0 if all(row["passed"] for row in results) else 1
 
 
 if __name__ == "__main__":

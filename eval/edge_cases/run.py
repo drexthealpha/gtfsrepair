@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import sys
 import time
 import zipfile
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -122,6 +124,7 @@ def main() -> int:
     """Run all 12."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", required=True)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     crashes = 0
     with httpx.Client(base_url=args.url, timeout=120) as client:
@@ -134,6 +137,14 @@ def main() -> int:
         crashes += not good
         sys.stdout.write(f"{'PASS' if good else 'CRASH'} | {name} | {text}\n")
     sys.stdout.write(f"{len(rows)} inputs, {crashes} crashes\n")
+    if args.out:
+        body = {
+            "inputs": len(rows),
+            "crashes": crashes,
+            "rows": [{"input": n, "crash": not g, "user_sees": t} for n, g, t in rows],
+        }
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
     return 1 if crashes else 0
 
 

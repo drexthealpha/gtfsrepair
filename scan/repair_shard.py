@@ -17,6 +17,7 @@ from typing import Any
 
 from gtfsrepair.cli import repair
 from gtfsrepair.errors import GtfsRepairError
+from gtfsrepair.repairs.changes import read_changes
 from gtfsrepair.repairs.scope import IN_SCOPE
 from gtfsrepair.validator.runner import jar_path
 
@@ -66,6 +67,8 @@ def repair_one(row: dict[str, Any], keep: Path) -> dict[str, Any]:
         for name, digest in graph.delivered.items():
             shutil.copyfile(graph.blobs.path(digest), folder / name)
         passed, line = verify(folder)
+        rules, _ = read_changes(folder / "changes.json")
+        certificate = json.loads((folder / "certificate.json").read_text(encoding="utf-8"))
         target = keep / row["feed_id"]
         target.mkdir(parents=True, exist_ok=True)
         for name in ("certificate.json", "agency_decisions.json"):
@@ -78,6 +81,8 @@ def repair_one(row: dict[str, Any], keep: Path) -> dict[str, Any]:
         "trips": result.trips,
         "changes": result.changes,
         "agency_decisions": result.agency_decisions,
+        "changes_cited": certificate["invariants"]["I3_citations"]["cited"],
+        "rules": rules,
         "certificate_verifies": passed,
         "verify_line": line,
         "seconds": seconds,

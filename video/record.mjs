@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 
 const SITE = "https://drexthealpha.github.io/gtfsrepair/";
 const [name, out] = process.argv.slice(2);
-const x = (...args) => execFileSync("xdotool", args.map(String));
+const x = (...args) => execFileSync("xdotool", args.map(String), { timeout: 10_000 });
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 await mkdir(out, { recursive: true });
 
@@ -36,7 +36,7 @@ async function click(locator) {
   }));
   const px = Math.round((at.left + box.x + box.width / 2) * at.scale);
   const py = Math.round((at.top + box.y + box.height / 2) * at.scale);
-  x("mousemove", "--sync", px, py);
+  x("mousemove", px, py);
   await sleep(350);
   x("click", 1);
 }
@@ -65,7 +65,9 @@ const guard = setTimeout(async () => {
 }, 240_000);
 
 async function repair(feed, before) {
-  execFileSync("bash", ["-c", `printf %s '${feed}' | xclip -selection clipboard`]);
+  execFileSync("bash", ["-c", `printf %s '${feed}' | xclip -selection clipboard >/dev/null 2>&1`], {
+    stdio: "ignore",
+  });
   await click(page.locator("#url"));
   x("key", "ctrl+v");
   mark("paste", { feed });

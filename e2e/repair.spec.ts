@@ -69,3 +69,17 @@ test("the front page fits the screen", async ({ page }) => {
   expect(wide).toBeLessThanOrEqual(0);
   await expect(page.locator("#footer")).toContainText("gtfs-validator 9.0.0");
 });
+
+test("the host is ready", async ({ page, request }, info) => {
+  test.skip(info.project.name !== "laptop", "one check is enough");
+  test.setTimeout(300_000);
+  const site = (await (await request.get("./site.json")).json()) as { api: string };
+  if (site.api === "none") {
+    await page.goto("./health.html");
+    await expect(page.locator("#summary")).toHaveText("Ready", { timeout: 240_000 });
+  } else {
+    expect((await request.get("/health/readiness")).status()).toBe(200);
+    expect((await request.get("/health/liveliness")).status()).toBe(200);
+    expect((await request.get("/health/models")).status()).toBe(200);
+  }
+});

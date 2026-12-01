@@ -42,7 +42,7 @@ SQLite in WAL mode with full sync, and files by sha256, under `GTFSREPAIR_DATA`.
 | `GET /health/models` | each Claude model healthy or unhealthy from its last real call, and the state of the caps; always 200 |
 | `GET /api/version` | commit, image, validator version and JAR sha256 |
 
-On GitHub Pages there is no server to fail: [pages.yml](../.github/workflows/pages.yml) runs the browser journeys against the published address after every deploy. For the server, an outside monitor calls `/health/readiness`, since a stopped app cannot report itself.
+On GitHub Pages the host is the visitor's tab: [health.html](https://drexthealpha.github.io/gtfsrepair/health.html) runs the same checks there (site, JAR sha256, Python, Java, storage, feed host) and names the failed one. There is no server to fail: [pages.yml](../.github/workflows/pages.yml) runs the browser journeys against the published address after every deploy. For the server, an outside monitor calls `/health/readiness`, since a stopped app cannot report itself.
 
 ## 5. Release and rollback
 

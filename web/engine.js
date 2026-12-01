@@ -4,7 +4,7 @@
 
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.3/full/";
 const CHEERPJ = "https://cjrtnc.leaningtech.com/4.2/loader.js";
-const JAR = "gtfs-validator-9.0.0-cli.jar";
+export const JAR = "gtfs-validator-9.0.0-cli.jar";
 export const JOBS = "/jobs";
 
 /** @type {Promise<any> | null} */
@@ -43,7 +43,7 @@ export function loadPython(say) {
 }
 
 /** @param {(text: string) => void} say */
-function loadJava(say) {
+export function loadJava(say) {
   java ??= (async () => {
     say("Loading Java into this tab");
     await new Promise((done, fail) => {

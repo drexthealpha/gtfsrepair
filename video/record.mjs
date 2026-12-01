@@ -34,8 +34,8 @@ async function click(locator) {
     top: window.screenY + window.outerHeight - window.innerHeight,
     scale: window.devicePixelRatio,
   }));
-  const px = Math.round(at.left + (box.x + box.width / 2) * at.scale);
-  const py = Math.round(at.top * 1 + (box.y + box.height / 2) * at.scale);
+  const px = Math.round((at.left + box.x + box.width / 2) * at.scale);
+  const py = Math.round((at.top + box.y + box.height / 2) * at.scale);
   x("mousemove", "--sync", px, py);
   await sleep(350);
   x("click", 1);
@@ -56,6 +56,13 @@ const grab = spawn("ffmpeg", [
 ], { stdio: ["pipe", "inherit", "inherit"] });
 await sleep(1500);
 started = Date.now();
+
+const guard = setTimeout(async () => {
+  await page.screenshot({ path: `${out}/stuck.png` }).catch(() => {});
+  execFileSync("bash", ["-c", `ffmpeg -y -loglevel error -f x11grab -video_size 1920x1080 -i ${process.env.DISPLAY} -frames:v 1 ${out}/screen.png`]);
+  console.log("stuck", JSON.stringify(steps));
+  process.exit(1);
+}, 240_000);
 
 async function repair(feed, before) {
   execFileSync("bash", ["-c", `printf %s '${feed}' | xclip -selection clipboard`]);
@@ -122,6 +129,7 @@ if (name === "demo") {
   await sleep(4000);
 }
 mark("end");
+clearTimeout(guard);
 grab.stdin.write("q");
 await new Promise((done) => grab.on("close", done));
 await writeFile(`${out}/${name}.steps.json`, JSON.stringify({ site: SITE, steps }, null, 1) + "\n");

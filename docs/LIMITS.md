@@ -64,6 +64,9 @@ GitHub runner, 4 vCPU 16 GB, 2026-12-01.
 | mdb-2014 | 1344.6 | 705.7 | 0 to 0 |
 <!-- /numbers -->
 
+<!-- numbers:tab -->
+<!-- /numbers -->
+
 ## What breaks first
 
 1. CPU of the small slots: jobs per hour stay flat from 5 to 20 jobs at once, so the queue grows, not the error count.

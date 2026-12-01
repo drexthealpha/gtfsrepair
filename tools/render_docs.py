@@ -311,7 +311,45 @@ def bench() -> str:
     )
 
 
+def image() -> str:
+    """The server image on the planned shape."""
+    data = newest("bench/results", "image")
+    if data is None:
+        return ""
+    rows = [
+        [row["runtime"], row["app_memory_mb"], row["verdict_s"], row["verify_s"]]
+        for row in data["rows"]
+    ]
+    heads = ["runtime", "#idle app MB", "#Big Blue Bus to verdict s", "#verify s"]
+    return f"{data['machine']}, [run]({data['run']}).
+
+" + table(heads, rows)
+
+
+def tab() -> str:
+    """One job in a browser tab on the published site."""
+    data = newest("bench/results", "tab")
+    if data is None:
+        return ""
+    rows = [
+        [r["label"], r["job_page_s"], r["errors_before_s"], r["errors_after_s"], r["verified_s"]]
+        for r in data["rows"]
+    ]
+    heads = [
+        "in a browser tab, seconds after the click",
+        "#job page",
+        "#errors before",
+        "#errors after",
+        "#verified",
+    ]
+    return f"{data['host']}, {data['at'][:10]}.
+
+" + table(heads, rows)
+
+
 BLOCKS = {
+    "image": image,
+    "tab": tab,
     "headline": headline,
     "compare_national": compare_national,
     "compare_eval": compare_eval,

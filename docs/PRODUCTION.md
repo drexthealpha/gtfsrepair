@@ -27,7 +27,10 @@
 
 ## 2. Sizing
 
-1 large slot (validator heap 3 GB) and 2 small slots (768 MB) on 4 vCPU and 8 GB. Measured numbers are in [LIMITS.md](LIMITS.md).
+1 large slot (validator heap 3 GB) and 2 small slots (768 MB) on 4 vCPU and 8 GB. Measured numbers are in [LIMITS.md](LIMITS.md). The image of `deploy/Dockerfile`, also under gVisor:
+
+<!-- numbers:image -->
+<!-- /numbers -->
 
 ## 3. State
 

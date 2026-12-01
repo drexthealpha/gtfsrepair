@@ -1,0 +1,9 @@
+{
+ "at": "2026-12-01T19:58Z",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46731715581",
+ "machine": "GitHub runner, container limited to 4 CPU and 8 GB",
+ "rows": [
+  {"runtime": "runc", "app_memory_mb": 41.16, "verdict_s": 6.2, "verify_s": 2.9},
+  {"runtime": "gVisor (runsc 20261123.2)", "app_memory_mb": 77.96, "verdict_s": 11.2, "verify_s": 4.6}
+ ]
+}

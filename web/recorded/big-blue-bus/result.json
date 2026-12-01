@@ -1,0 +1,19 @@
+{
+  "job_id": "j_68b27c2e54db",
+  "status": "done",
+  "verdict": "repaired",
+  "errors_before": {
+    "duplicate_key": 17
+  },
+  "errors_after": {},
+  "trips": [
+    3277,
+    3277
+  ],
+  "changes": 17,
+  "agency_decisions": 0,
+  "error": null,
+  "seconds": 7.1,
+  "nodes_run": 11,
+  "nodes_skipped": 0
+}

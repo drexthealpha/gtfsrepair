@@ -1,0 +1,68 @@
+{
+  "schema": "gtfsrepair.certificate/1",
+  "job_id": "j_68b27c2e54db",
+  "created_at": "2026-12-01T19:02:04Z",
+  "input_zip_sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+  "output_zip_sha256": "30d35b1bd5a27c1dda4b87d987bd164290498d19850bc8423d9f27bc81b239bc",
+  "change_list_sha256": "b6fde2e7777382fd53c823b653bf01cb844356529b03be85905670290a35a96d",
+  "validator": {
+    "version": "9.0.0",
+    "jar_sha256": "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
+  },
+  "errors_before": {
+    "duplicate_key": 17
+  },
+  "errors_after": {},
+  "invariants": {
+    "I1_no_loss": {
+      "pass": true,
+      "trips": [
+        3277,
+        3277
+      ],
+      "stops": [
+        901,
+        901
+      ],
+      "routes": [
+        17,
+        17
+      ],
+      "stop_times": [
+        123699,
+        123699
+      ]
+    },
+    "I2_service_seconds": {
+      "pass": true,
+      "service_seconds": [
+        9646517,
+        9646517
+      ],
+      "services": 9
+    },
+    "I7_single_owner": {
+      "pass": true
+    },
+    "I8_checkpoint_replay": {
+      "pass": true
+    },
+    "I3_citations": {
+      "pass": true,
+      "changes": 17,
+      "cited": 17
+    },
+    "I4_verdict": {
+      "pass": true
+    },
+    "I5_input_untouched": {
+      "pass": true
+    },
+    "I6_no_key_leak": {
+      "pass": true
+    }
+  },
+  "verdict": "repaired",
+  "changes": 17,
+  "agency_decisions": 0
+}

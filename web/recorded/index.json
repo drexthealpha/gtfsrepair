@@ -1,0 +1,14 @@
+[
+ {
+  "id": "big-blue-bus",
+  "name": "Big Blue Bus",
+  "before": 17,
+  "after": 0,
+  "trips": [
+   3277,
+   3277
+  ],
+  "changes": 17,
+  "seconds": 7.1
+ }
+]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -11,6 +12,8 @@ from gtfsrepair.repairs.geometry import Point, meters, project, segment_nearest
 from gtfsrepair.repairs.shape_dist import Shapes, point_of
 
 NEAR_M = 120.0
+SHAPES = "shapes.txt"
+SHAPE_COLUMNS = ("shape_id", "shape_pt_lat", "shape_pt_lon", "shape_pt_sequence")
 Pattern = tuple[str, str, tuple[str, ...]]
 
 
@@ -35,6 +38,7 @@ class ShapeFinder:
     shapes: Shapes = field(default_factory=Shapes)
     points: dict[str, Point | None] = field(default_factory=dict)
     cache: dict[tuple[str, ...], list[tuple[float, str]]] = field(default_factory=dict)
+    drawn: set[str] = field(default_factory=set)
 
     @classmethod
     def build(cls, context: RepairContext) -> ShapeFinder:
@@ -72,6 +76,12 @@ class ShapeFinder:
             for gap, shape in self.by_geometry(stops)[:MAX_CANDIDATES]
         ]
 
+    def line_through(self, row: int) -> list[Point]:
+        """Return the places of a trip's stops in order, or nothing when one is unknown."""
+        places = [self.points.get(stop) for stop in self.stops.get(self.trips[row][0], ())]
+        known = [place for place in places if place is not None]
+        return known if len(known) == len(places) and len(known) >= 2 else []
+
     def by_geometry(self, stops: tuple[str, ...]) -> list[tuple[float, str]]:
         """Return shapes that run from the first stop to the last past every stop, in order."""
         if stops in self.cache:
@@ -92,6 +102,28 @@ class ShapeFinder:
                     found.append((gap, shape_id))
         self.cache[stops] = sorted(found)
         return self.cache[stops]
+
+
+def draw_shape(outcome: Outcome, finder: ShapeFinder, cell: Cell, code: str) -> bool:
+    """Give a trip that needs a shape the straight lines between its stops.
+
+    This is what apps draw for a trip with no shape. Trips with the same stops share one line.
+    """
+    line = finder.line_through(cell.row)
+    header = finder.context.feed.header(SHAPES)
+    if not line or not set(SHAPE_COLUMNS) <= set(header):
+        return False
+    pattern = "|".join(finder.stops[finder.trips[cell.row][0]])
+    shape_id = f"stops-{hashlib.sha256(pattern.encode('utf-8', 'surrogatepass')).hexdigest()[:10]}"
+    why = "the straight lines between the stops of the trip"
+    if shape_id not in finder.drawn:
+        finder.drawn.add(shape_id)
+        for number, (lat, lon) in enumerate(line, 1):
+            values = (shape_id, f"{lat:.6f}", f"{lon:.6f}", str(number))
+            cells = dict(zip(SHAPE_COLUMNS, values, strict=True))
+            outcome.add_row(SHAPES, ",".join(cells.get(name, "") for name in header), code, why)
+    outcome.set_cell(cell, ("", shape_id), code, why)
+    return True
 
 
 def settle_shape(outcome: Outcome, finder: ShapeFinder, cell: Cell, value: str, code: str) -> bool:

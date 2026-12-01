@@ -1,0 +1,353 @@
+{
+ "scan": "scan/results/2026-12-01",
+ "seed": 20261201,
+ "frame": 337,
+ "feeds": [
+  {
+   "rank": 1,
+   "feed_id": "tdg-82340",
+   "provider": "Nouvelle-Aquitaine Mobilités",
+   "dataset_id": "tdg-82340-202609150055",
+   "url": "https://files.mobilitydatabase.org/tdg-82340/tdg-82340-202609150055/tdg-82340-202609150055.zip",
+   "sha256": "eb3c1bb0d641bc5326a8166461501eda9772f78aa7650cfe31ae83b800fae370",
+   "zip_bytes": 1776033,
+   "trips": 308,
+   "errors": {
+    "decreasing_or_equal_stop_time_distance": 4
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 2,
+   "feed_id": "mdb-3377",
+   "provider": "Aktsiaselts MK Autobuss, Atko Bussiliinid AS, GoBus AS, SEBE Aktsiaselts",
+   "dataset_id": "mdb-3377-202612010118",
+   "url": "https://files.mobilitydatabase.org/mdb-3377/mdb-3377-202612010118/mdb-3377-202612010118.zip",
+   "sha256": "e43cea1f6f8286bcb72d3b40e59de27c44f6447a5ca2fe00a8ee2a7630e3cad0",
+   "zip_bytes": 3899924,
+   "trips": 4815,
+   "errors": {
+    "trip_distance_exceeds_shape_distance": 12
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 3,
+   "feed_id": "tdg-82663",
+   "provider": "Transdev Chamonix",
+   "dataset_id": "tdg-82663-202608110042",
+   "url": "https://files.mobilitydatabase.org/tdg-82663/tdg-82663-202608110042/tdg-82663-202608110042.zip",
+   "sha256": "1b66c2c5b2a6bc7dacbe9195c36f8c1703aa4e52a1bc02d3c8b839963d980f2f",
+   "zip_bytes": 1244495,
+   "trips": 3760,
+   "errors": {
+    "equal_shape_distance_diff_coordinates": 4,
+    "trip_distance_exceeds_shape_distance": 14
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 4,
+   "feed_id": "mdb-509",
+   "provider": "New Jersey Transit (NJ Transit)",
+   "dataset_id": "mdb-509-202611280001",
+   "url": "https://files.mobilitydatabase.org/mdb-509/mdb-509-202611280001/mdb-509-202611280001.zip",
+   "sha256": "11ba8a68e333eafa033663924cac1df1fa6a33b4750e01dfe684f0ff1a5a9869",
+   "zip_bytes": 3295223,
+   "trips": 3301,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 25,
+    "decreasing_or_equal_stop_time_distance": 202
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 5,
+   "feed_id": "jbda-minamishinshu-Minamishinshu-Nanbu-1",
+   "provider": "南信州地域交通問題協議会（南信州広域連合）",
+   "dataset_id": "jbda-minamishinshu-Minamishinshu-Nanbu-1-202604270108",
+   "url": "https://files.mobilitydatabase.org/jbda-minamishinshu-Minamishinshu-Nanbu-1/jbda-minamishinshu-Minamishinshu-Nanbu-1-202604270108/jbda-minamishinshu-Minamishinshu-Nanbu-1-202604270108.zip",
+   "sha256": "def89d5dac2fa0d6cb71f07256277fdaaed04780e4bc8f2b7135e91c41539fd1",
+   "zip_bytes": 290858,
+   "trips": 32,
+   "errors": {
+    "duplicate_key": 121
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 6,
+   "feed_id": "jbda-nagahamacity-nishiazaiodekakewagon",
+   "provider": "長浜市",
+   "dataset_id": "jbda-nagahamacity-nishiazaiodekakewagon-202605280118",
+   "url": "https://files.mobilitydatabase.org/jbda-nagahamacity-nishiazaiodekakewagon/jbda-nagahamacity-nishiazaiodekakewagon-202605280118/jbda-nagahamacity-nishiazaiodekakewagon-202605280118.zip",
+   "sha256": "28c88fa54e38bda2c8c2c3a8de957a22088bb6e021ad037b23a2cc527f9c06f3",
+   "zip_bytes": 8891,
+   "trips": 15,
+   "errors": {
+    "foreign_key_violation": 15
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 7,
+   "feed_id": "ntd-50386",
+   "provider": "City of Houghton",
+   "dataset_id": "ntd-50386-202412090020",
+   "url": "https://files.mobilitydatabase.org/ntd-50386/ntd-50386-202412090020/ntd-50386-202412090020.zip",
+   "sha256": "9b9c620b6b55896bac89c5f599c7575b770b30f3ce0e83e1bb876e654ab1a5fa",
+   "zip_bytes": 4920,
+   "trips": 23,
+   "errors": {
+    "missing_required_field": 23
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 8,
+   "feed_id": "mdb-1316",
+   "provider": "La Burundesa S.A.",
+   "dataset_id": "mdb-1316-202402080108",
+   "url": "https://files.mobilitydatabase.org/mdb-1316/mdb-1316-202402080108/mdb-1316-202402080108.zip",
+   "sha256": "3eadfb217491ab98c55f10a56edf5c3a293ba44be4b3dcc9d8f65e82356c4340",
+   "zip_bytes": 14557,
+   "trips": 131,
+   "errors": {
+    "point_near_origin": 149
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 9,
+   "feed_id": "jbda-sankobus-sankobus",
+   "provider": "産交バス",
+   "dataset_id": "jbda-sankobus-sankobus-202612010003",
+   "url": "https://files.mobilitydatabase.org/jbda-sankobus-sankobus/jbda-sankobus-sankobus-202612010003/jbda-sankobus-sankobus-202612010003.zip",
+   "sha256": "7d48766f4a109d6a1173267a76dfa36d89d7f6d3fa7918094ae50ba0eed452e6",
+   "zip_bytes": 6326648,
+   "trips": 15973,
+   "errors": {
+    "missing_required_column": 3
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 10,
+   "feed_id": "tdg-80245",
+   "provider": "Tempo Bus",
+   "dataset_id": "tdg-80245-202611110114",
+   "url": "https://files.mobilitydatabase.org/tdg-80245/tdg-80245-202611110114/tdg-80245-202611110114.zip",
+   "sha256": "efbb8679212486ec41067ba2416a83d835d0ae38db3517d8a2e3cb7552e8c1db",
+   "zip_bytes": 1447337,
+   "trips": 1981,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 26,
+    "decreasing_shape_distance": 2152,
+    "trip_distance_exceeds_shape_distance": 1675
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 11,
+   "feed_id": "mdb-895",
+   "provider": "ARST SpA - Trasporti Regionali Della Sardegna",
+   "dataset_id": "mdb-895-202611160224",
+   "url": "https://files.mobilitydatabase.org/mdb-895/mdb-895-202611160224/mdb-895-202611160224.zip",
+   "sha256": "e1bc6af9ebdc8a442d952e33d44d6eaad228f718067b0331054e6fb0f7e4b4a4",
+   "zip_bytes": 15286022,
+   "trips": 5565,
+   "errors": {
+    "invalid_line_ending": 3
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 12,
+   "feed_id": "tdg-81394",
+   "provider": "Région des Pays de la Loire",
+   "dataset_id": "tdg-81394-202612010122",
+   "url": "https://files.mobilitydatabase.org/tdg-81394/tdg-81394-202612010122/tdg-81394-202612010122.zip",
+   "sha256": "7397b0c2f8547af788f951ae3f8a0cef7c2baaf2951a1ef1662016947f6d60b3",
+   "zip_bytes": 2573572,
+   "trips": 48849,
+   "errors": {
+    "stop_time_timepoint_without_times": 38508
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 13,
+   "feed_id": "mdb-3131",
+   "provider": "Ahmedabad Janmarg Ltd, Ahmedabad Municipal Transit Services",
+   "dataset_id": "mdb-3131-202610010020",
+   "url": "https://files.mobilitydatabase.org/mdb-3131/mdb-3131-202610010020/mdb-3131-202610010020.zip",
+   "sha256": "b878a204b052a1b04604ef7677240b30a2180283abb3e5d0d246a07779bde72a",
+   "zip_bytes": 6745958,
+   "trips": 14323,
+   "errors": {
+    "invalid_currency_amount": 22
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 14,
+   "feed_id": "mdb-2149",
+   "provider": "BurbankBus",
+   "dataset_id": "mdb-2149-202612010211",
+   "url": "https://files.mobilitydatabase.org/mdb-2149/mdb-2149-202612010211/mdb-2149-202612010211.zip",
+   "sha256": "102126c6b9332e88f63efedcd1e9a1627de844055cb395d71c5b34b0febafe35",
+   "zip_bytes": 25565,
+   "trips": 99,
+   "errors": {
+    "decreasing_or_equal_stop_time_distance": 48
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 15,
+   "feed_id": "mdb-521",
+   "provider": "Nassau Inter-County Express (NICE Bus)",
+   "dataset_id": "mdb-521-202611170206",
+   "url": "https://files.mobilitydatabase.org/mdb-521/mdb-521-202611170206/mdb-521-202611170206.zip",
+   "sha256": "80c30037bc23871839eabed38edf2d8e19d0b3db43b3d94211a35c2e100fc506",
+   "zip_bytes": 4139993,
+   "trips": 7473,
+   "errors": {
+    "trip_distance_exceeds_shape_distance": 218
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 16,
+   "feed_id": "tdg-83915",
+   "provider": "PROVENCE-ALPES-AGGLOMERATION",
+   "dataset_id": "tdg-83915-202604022203",
+   "url": "https://files.mobilitydatabase.org/tdg-83915/tdg-83915-202604022203/tdg-83915-202604022203.zip",
+   "sha256": "72aea50a6887ffee9a4c25236fdd6cfb99bb39fe03156de729bdbe11d2adae62",
+   "zip_bytes": 41452,
+   "trips": 118,
+   "errors": {
+    "equal_shape_distance_diff_coordinates": 1477
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 17,
+   "feed_id": "mdb-1331",
+   "provider": "Washington State Ferries",
+   "dataset_id": "mdb-1331-202611110115",
+   "url": "https://files.mobilitydatabase.org/mdb-1331/mdb-1331-202611110115/mdb-1331-202611110115.zip",
+   "sha256": "a83f94a0ea9c3cb43853d53f6feb905af601123bfd52057c0df7f494d25f8e4e",
+   "zip_bytes": 290842,
+   "trips": 28235,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 12716
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 18,
+   "feed_id": "jbda-nagano-kawakamivillage-kawakamibus",
+   "provider": "川上村",
+   "dataset_id": "jbda-nagano-kawakamivillage-kawakamibus-202603250034",
+   "url": "https://files.mobilitydatabase.org/jbda-nagano-kawakamivillage-kawakamibus/jbda-nagano-kawakamivillage-kawakamibus-202603250034/jbda-nagano-kawakamivillage-kawakamibus-202603250034.zip",
+   "sha256": "f8348d1e4c0ade3615e51bd9368939735e530f2371b62ddbf9f3deea760ea8a7",
+   "zip_bytes": 23747,
+   "trips": 40,
+   "errors": {
+    "duplicate_key": 51
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 19,
+   "feed_id": "mdb-3470",
+   "provider": "Marne Bois Bateau Bus",
+   "dataset_id": "mdb-3470-202608172132",
+   "url": "https://files.mobilitydatabase.org/mdb-3470/mdb-3470-202608172132/mdb-3470-202608172132.zip",
+   "sha256": "051159d647c07367698601bd5ef22605439a422ce6a55825a4fc1ec1bb0b5373",
+   "zip_bytes": 14363,
+   "trips": 125,
+   "errors": {
+    "duplicate_key": 394,
+    "foreign_key_violation": 34,
+    "missing_required_field": 11
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 20,
+   "feed_id": "ntd-50209",
+   "provider": "Central Indiana Regional Transportation Authority, Access Johnson County",
+   "dataset_id": "ntd-50209-202604070114",
+   "url": "https://files.mobilitydatabase.org/ntd-50209/ntd-50209-202604070114/ntd-50209-202604070114.zip",
+   "sha256": "6729c2c59e78fb7466dae603155a3c2296a225e39c2f3f892be113a325d93b55",
+   "zip_bytes": 163148,
+   "trips": 98,
+   "errors": {
+    "missing_required_field": 50
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  }
+ ]
+}

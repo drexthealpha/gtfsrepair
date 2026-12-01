@@ -15,7 +15,7 @@ from gtfsrepair.repairs.base import (
     RepairContext,
 )
 from gtfsrepair.repairs.rules import fields_of, primary_key
-from gtfsrepair.repairs.shape_match import ShapeFinder, settle_shape
+from gtfsrepair.repairs.shape_match import ShapeFinder, draw_shape, settle_shape
 from gtfsrepair.validator.stream import read_rows
 
 FIELD_CODE = "missing_required_field"
@@ -187,10 +187,8 @@ def _fill_cells(context: RepairContext, outcome: Outcome, file: str, field: str)
             continue
         cell = Cell(file, number, _key(file, row), field)
         if finder is not None:
-            if _needs_shape(context, finder, number) and not settle_shape(
-                outcome, finder, cell, "", FIELD_CODE
-            ):
-                _ask(outcome, cell, field)
+            if _needs_shape(context, finder, number):
+                _give_shape(outcome, finder, cell)
             continue
         options = _options(context, file, field, row)
         if len(options) == 1:
@@ -201,6 +199,14 @@ def _fill_cells(context: RepairContext, outcome: Outcome, file: str, field: str)
             _ask(outcome, cell, field)
     for options_of, cells in groups.items():
         outcome.cases.append(_case(context, list(options_of), cells))
+
+
+def _give_shape(outcome: Outcome, finder: ShapeFinder, cell: Cell) -> None:
+    """A shape that fits, else the lines between the stops, else the agency."""
+    if settle_shape(outcome, finder, cell, "", FIELD_CODE):
+        return
+    if not draw_shape(outcome, finder, cell, FIELD_CODE):
+        _ask(outcome, cell, cell.field)
 
 
 def _needs_shape(context: RepairContext, finder: ShapeFinder, row: int) -> bool:

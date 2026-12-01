@@ -18,6 +18,7 @@ IN_SCOPE = SHAPE_DIST_CODES | frozenset(
         "block_trips_with_overlapping_stop_times",
         "missing_required_field",
         "fare_transfer_rule_missing_transfer_count",
+        "fare_transfer_rule_without_transfer_count",
         "missing_required_column",
         "point_near_origin",
         "invalid_line_ending",

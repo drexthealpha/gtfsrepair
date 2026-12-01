@@ -1,0 +1,805 @@
+{
+ "url": "https://gtfs-validator.mobilitydata.org/rules.html",
+ "notices": {
+  "attribution_without_role": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#attribution_without_role-rule",
+   "summary": "Attribution with no role."
+  },
+  "bidirectional_exit_gate": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#bidirectional_exit_gate-rule",
+   "summary": "Pathway is bidirectional and has mode 7 (exit gate)."
+  },
+  "big_gap_in_service": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#big_gap_in_service-rule",
+   "summary": "A service has a gap of more than 13 days between active service dates."
+  },
+  "block_trips_with_overlapping_stop_times": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#block_trips_with_overlapping_stop_times-rule",
+   "summary": "Trips with the same block id have overlapping stop times."
+  },
+  "child_stop_far_from_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#child_stop_far_from_parent_station-rule",
+   "summary": "A child stop is more than 1km away from the location of its parent station."
+  },
+  "child_stop_too_far_from_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#child_stop_too_far_from_parent_station-rule",
+   "summary": "A child stop is more than 10km away from the location of its parent station."
+  },
+  "csv_parsing_failed": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#csv_parsing_failed-rule",
+   "summary": "Parsing of a CSV file failed."
+  },
+  "decreasing_or_equal_stop_time_distance": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#decreasing_or_equal_stop_time_distance-rule",
+   "summary": "Decreasing or equal shape_dist_traveled in stop_times.txt."
+  },
+  "decreasing_shape_distance": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#decreasing_shape_distance-rule",
+   "summary": "Decreasing shape_dist_traveled in shapes.txt."
+  },
+  "deprecated_license_spdx_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#deprecated_license_spdx_id-rule",
+   "summary": "license_spdx_id is a deprecated SPDX identifier."
+  },
+  "duplicate_fare_media": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_fare_media-rule",
+   "summary": "Two distinct fare media have the same fare media name and type."
+  },
+  "duplicate_geo_json_key": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_geo_json_key-rule",
+   "summary": "A key in locations.geojson is duplicated."
+  },
+  "duplicate_geography_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_geography_id-rule",
+   "summary": "Geography id is duplicated across multiple files."
+  },
+  "duplicate_key": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule",
+   "summary": "Duplicated entity."
+  },
+  "duplicate_route_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_route_name-rule",
+   "summary": "Two distinct routes have either the same route_short_name, the same route_long_name, or the same combination of route_short_name and route_long_name."
+  },
+  "duplicate_trips": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicate_trips-rule",
+   "summary": "Two trips have the same service_id, the same stops in the same order and the same arrival and departure times."
+  },
+  "duplicated_column": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#duplicated_column-rule",
+   "summary": "Duplicated column in CSV."
+  },
+  "empty_column_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#empty_column_name-rule",
+   "summary": "A column name is empty."
+  },
+  "empty_file": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#empty_file-rule",
+   "summary": "A CSV file is empty."
+  },
+  "empty_required_file": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#empty_required_file-rule",
+   "summary": "A required file contains headers but no data rows."
+  },
+  "empty_row": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#empty_row-rule",
+   "summary": "A row in the input file has only spaces."
+  },
+  "equal_shape_distance_diff_coordinates": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#equal_shape_distance_diff_coordinates-rule",
+   "summary": "Two consecutive points have equal shape_dist_traveled and different lat/lon coordinates in shapes.txt and the distance between the two points is greater than the 1.11m."
+  },
+  "equal_shape_distance_diff_coordinates_distance_below_threshold": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#equal_shape_distance_diff_coordinates_distance_below_threshold-rule",
+   "summary": "Two consecutive points have equal shape_dist_traveled and different lat/lon coordinates in shapes.txt and the distance between the two points is greater than 0 but less than 1.11m."
+  },
+  "equal_shape_distance_same_coordinates": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#equal_shape_distance_same_coordinates-rule",
+   "summary": "Two consecutive points have equal shape_dist_traveled and the same lat/lon coordinates in shapes.txt."
+  },
+  "expired_calendar": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#expired_calendar-rule",
+   "summary": "Dataset should not contain date ranges for services that have already expired."
+  },
+  "fare_product_with_multiple_default_rider_categories": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_product_with_multiple_default_rider_categories-rule",
+   "summary": "This notice is generated when a fare product is associated with multiple rider categories that are marked as default."
+  },
+  "fare_transfer_rule_duration_limit_type_without_duration_limit": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_transfer_rule_duration_limit_type_without_duration_limit-rule",
+   "summary": "A row from GTFS file fare_transfer_rules.txt has a defined duration_limit_type field but no duration_limit specified."
+  },
+  "fare_transfer_rule_duration_limit_without_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_transfer_rule_duration_limit_without_type-rule",
+   "summary": "A row from GTFS file fare_transfer_rules.txt has a defined duration_limit field but no duration_limit_type specified."
+  },
+  "fare_transfer_rule_invalid_transfer_count": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_transfer_rule_invalid_transfer_count-rule",
+   "summary": "A row from GTFS file fare_transfer_rules.txt has a defined transfer_count with an invalid value."
+  },
+  "fare_transfer_rule_missing_transfer_count": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_transfer_rule_missing_transfer_count-rule",
+   "summary": "A row from fare_transfer_rules.txt has from_leg_group_id equal to to_leg_group_id, but has no transfer_count specified."
+  },
+  "fare_transfer_rule_with_forbidden_transfer_count": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_transfer_rule_with_forbidden_transfer_count-rule",
+   "summary": "A row from fare_transfer_rules.txt has from_leg_group_id not equal to to_leg_group_id, but has transfer_count specified."
+  },
+  "fare_transfer_rule_without_transfer_count": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fare_transfer_rule_without_transfer_count-rule",
+   "summary": "A row from fare_transfer_rules.txt has from_leg_group_id equal to to_leg_group_id, but has no transfer_count specified."
+  },
+  "fast_travel_between_consecutive_stops": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fast_travel_between_consecutive_stops-rule",
+   "summary": "A transit vehicle moves too fast between two consecutive stops."
+  },
+  "fast_travel_between_far_stops": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#fast_travel_between_far_stops-rule",
+   "summary": "A transit vehicle moves too fast between two far stops."
+  },
+  "feed_expiration_date30_days": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#feed_expiration_date30_days-rule",
+   "summary": "Dataset should cover at least the next 30 days of service."
+  },
+  "feed_expiration_date7_days": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#feed_expiration_date7_days-rule",
+   "summary": "Dataset should be valid for at least the next 7 days."
+  },
+  "feed_info_lang_and_agency_lang_mismatch": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#feed_info_lang_and_agency_lang_mismatch-rule",
+   "summary": "Mismatching feed and agency language fields."
+  },
+  "feed_valid_beyond_total_service_window": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#feed_valid_beyond_total_service_window-rule",
+   "summary": "The feed is valid 14 days beyond its total service window."
+  },
+  "forbidden_arrival_or_departure_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_arrival_or_departure_time-rule",
+   "summary": "The arrival or departure times are provided alongside pickup or drop-off windows in stop_times.txt."
+  },
+  "forbidden_continuous_pickup_drop_off": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_continuous_pickup_drop_off-rule",
+   "summary": "Continuous pickup or drop-off are forbidden when routes.continuous_pickup or routes.continuous_drop_off are 0, 2 or 3 and stop_times.start_pickup_drop_off_window or stop_times.end_pickup_drop_off_window are defined for any trip of this route."
+  },
+  "forbidden_drop_off_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_drop_off_type-rule",
+   "summary": "pickup_drop_off_window fields are forbidden when the drop_off_type is regularly scheduled (0)."
+  },
+  "forbidden_geography_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_geography_id-rule",
+   "summary": "A stop_time entry has more than one geographical id defined."
+  },
+  "forbidden_license_spdx_id_or_custom_license_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_license_spdx_id_or_custom_license_url-rule",
+   "summary": "A licenses.txt record contains both license_spdx_id and custom_license_url."
+  },
+  "forbidden_pickup_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_pickup_type-rule",
+   "summary": "pickup_drop_off_window fields are forbidden when the pickup_type is regularly scheduled (0) or must be coordinated with the driver (3)."
+  },
+  "forbidden_prior_day_booking_field_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_prior_day_booking_field_value-rule",
+   "summary": "A forbidden field value is present for a prior-day booking rule in booking_rules.txt"
+  },
+  "forbidden_prior_notice_start_day": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_prior_notice_start_day-rule",
+   "summary": "prior_notice_start_day value is forbidden when prior_notice_duration_max is set."
+  },
+  "forbidden_prior_notice_start_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_prior_notice_start_time-rule",
+   "summary": "prior_notice_start_time value is forbidden when prior_notice_start_day value is not set in booking_rules.txt."
+  },
+  "forbidden_real_time_booking_field_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_real_time_booking_field_value-rule",
+   "summary": "A forbidden field value is present for a real-time booking rule in booking_rules.txt."
+  },
+  "forbidden_same_day_booking_field_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_same_day_booking_field_value-rule",
+   "summary": "A forbidden field value is present for a same-day booking rule in booking_rules.txt."
+  },
+  "forbidden_shape_dist_traveled": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#forbidden_shape_dist_traveled-rule",
+   "summary": "A stop_time entry has a shape_dist_traveled without a stop_id value."
+  },
+  "foreign_key_violation": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule",
+   "summary": "Wrong foreign key."
+  },
+  "future_calendar": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#future_calendar-rule",
+   "summary": "All services in the feed start in the future; no service covers today's date."
+  },
+  "future_feed": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#future_feed-rule",
+   "summary": "The feed covers the future only."
+  },
+  "geo_json_duplicated_element": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#geo_json_duplicated_element-rule",
+   "summary": "Duplicated elements in locations.geojson file."
+  },
+  "geo_json_unknown_element": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#geo_json_unknown_element-rule",
+   "summary": "Unknown elements in locations.geojson file."
+  },
+  "i_o_error": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#i_o_error-rule",
+   "summary": "Error in IO operation."
+  },
+  "inconsistent_agency_lang": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#inconsistent_agency_lang-rule",
+   "summary": "Inconsistent language among agencies."
+  },
+  "inconsistent_agency_timezone": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#inconsistent_agency_timezone-rule",
+   "summary": "Inconsistent Timezone among agencies."
+  },
+  "inconsistent_route_type_for_block_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#inconsistent_route_type_for_block_id-rule",
+   "summary": "A block should have the same route mode."
+  },
+  "inconsistent_route_type_for_in_seat_transfer": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#inconsistent_route_type_for_in_seat_transfer-rule",
+   "summary": "An in-seat transfer should occur in the same route mode."
+  },
+  "invalid_character": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_character-rule",
+   "summary": "This field contains invalid characters, such as the replacement character (\"�\")."
+  },
+  "invalid_color": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_color-rule",
+   "summary": "A field contains an invalid color value."
+  },
+  "invalid_currency": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_currency-rule",
+   "summary": "A field contains a wrong currency code."
+  },
+  "invalid_currency_amount": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_currency_amount-rule",
+   "summary": "A currency amount field has a value that does not match the format of its corresponding currency code field."
+  },
+  "invalid_date": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_date-rule",
+   "summary": "A field cannot be parsed as date."
+  },
+  "invalid_email": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_email-rule",
+   "summary": "A field contains a malformed email address."
+  },
+  "invalid_float": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_float-rule",
+   "summary": "A field cannot be parsed as a floating point number."
+  },
+  "invalid_geometry": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_geometry-rule",
+   "summary": "A polygon in locations.geojson is unparsable or invalid."
+  },
+  "invalid_input_files_in_subfolder": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_input_files_in_subfolder-rule",
+   "summary": "At least 1 GTFS file is in a subfolder."
+  },
+  "invalid_integer": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_integer-rule",
+   "summary": "A field cannot be parsed as an integer."
+  },
+  "invalid_language_code": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_language_code-rule",
+   "summary": "A field contains a wrong language code."
+  },
+  "invalid_license_spdx_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_license_spdx_id-rule",
+   "summary": "license_spdx_id is not a recognized SPDX identifier."
+  },
+  "invalid_line_ending": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_line_ending-rule",
+   "summary": "A GTFS text file contains a line ending other than LF (\\n) or CRLF (\\r\\n)."
+  },
+  "invalid_phone_number": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_phone_number-rule",
+   "summary": "A field contains a malformed phone number."
+  },
+  "invalid_pickup_drop_off_window": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_pickup_drop_off_window-rule",
+   "summary": "The pickup/drop-off window in stop_times.txt is invalid."
+  },
+  "invalid_prior_notice_duration_min": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_prior_notice_duration_min-rule",
+   "summary": "An invalid prior_notice_duration_min value is present in a booking rule."
+  },
+  "invalid_row_length": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_row_length-rule",
+   "summary": "Invalid csv row length."
+  },
+  "invalid_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_time-rule",
+   "summary": "A field cannot be parsed as time."
+  },
+  "invalid_timezone": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_timezone-rule",
+   "summary": "A field cannot be parsed as a timezone."
+  },
+  "invalid_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#invalid_url-rule",
+   "summary": "A field contains a malformed URL."
+  },
+  "irrelevant_max_slope_set_for_pathway_mode": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#irrelevant_max_slope_set_for_pathway_mode-rule",
+   "summary": "A pathway that is not a walkway or a moving sidewalk defines max_slope."
+  },
+  "leading_or_trailing_whitespaces": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#leading_or_trailing_whitespaces-rule",
+   "summary": "The value in CSV file has leading or trailing whitespaces."
+  },
+  "licenses_unknown_table_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#licenses_unknown_table_name-rule",
+   "summary": "A licenses.txt table name does not match any known GTFS file."
+  },
+  "location_with_unexpected_stop_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#location_with_unexpected_stop_time-rule",
+   "summary": "A location in stops.txt that is not a stop is referenced by some stop_times.stop_id."
+  },
+  "location_without_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#location_without_parent_station-rule",
+   "summary": "A location that must have parent_station field does not have it."
+  },
+  "malformed_json": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#malformed_json-rule",
+   "summary": "A JSON file is malformed."
+  },
+  "missing_bike_allowance": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_bike_allowance-rule",
+   "summary": "Ferry trips should include bike allowance information."
+  },
+  "missing_calendar_and_calendar_date_files": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_calendar_and_calendar_date_files-rule",
+   "summary": "Missing GTFS files calendar.txt and calendar_dates.txt."
+  },
+  "missing_feed_contact_email_and_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_feed_contact_email_and_url-rule",
+   "summary": "Best Practices for feed_info.txt suggest providing at least one of feed_contact_email and feed_contact_url."
+  },
+  "missing_feed_info_date": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_feed_info_date-rule",
+   "summary": "One of feed_start_date or feed_end_date is specified, but not both."
+  },
+  "missing_level_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_level_id-rule",
+   "summary": "stops.level_id is conditionally required."
+  },
+  "missing_license_spdx_id_or_custom_license_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_license_spdx_id_or_custom_license_url-rule",
+   "summary": "licenses.txt requires exactly one of license_spdx_id or custom_license_url and both are empty."
+  },
+  "missing_pickup_drop_off_booking_rule_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_pickup_drop_off_booking_rule_id-rule",
+   "summary": "pickup_booking_rule_id is recommended when pickup_type=2 and drop_off_booking_rule_id is recommended when drop_off_type=2."
+  },
+  "missing_pickup_or_drop_off_window": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_pickup_or_drop_off_window-rule",
+   "summary": "Either the start or end pickup/drop-off window is missing in stop_times.txt."
+  },
+  "missing_prior_day_booking_field_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_prior_day_booking_field_value-rule",
+   "summary": "The prior_notice_last_day and the prior_notice_last_time values are required for prior day booking_type in booking_rules.txt."
+  },
+  "missing_prior_notice_duration_min": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_prior_notice_duration_min-rule",
+   "summary": "prior_notice_duration_min value is required for same day booking_type in booking_rules.txt."
+  },
+  "missing_prior_notice_last_day": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_prior_notice_last_day-rule",
+   "summary": "The prior_notice_last_day is required when booking_type=2 (prior day booking) is specified in booking_rules.txt."
+  },
+  "missing_prior_notice_last_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_prior_notice_last_time-rule",
+   "summary": "The prior_notice_last_time is required when booking_type=2 (prior day booking) is specified in booking_rules.txt."
+  },
+  "missing_prior_notice_start_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_prior_notice_start_time-rule",
+   "summary": "prior_notice_start_time value is required when prior_notice_start_day value is set in booking_rules.txt."
+  },
+  "missing_recommended_column": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_recommended_column-rule",
+   "summary": "A recommended column is missing in the input file."
+  },
+  "missing_recommended_field": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_recommended_field-rule",
+   "summary": "A recommended field is missing."
+  },
+  "missing_recommended_file": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_recommended_file-rule",
+   "summary": "A recommended file is missing."
+  },
+  "missing_required_agency_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_required_agency_id-rule",
+   "summary": "Agency id is required when there are multiple agencies."
+  },
+  "missing_required_column": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_required_column-rule",
+   "summary": "A required column is missing in the input file."
+  },
+  "missing_required_element": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_required_element-rule",
+   "summary": "A required element is missing in locations.geojson."
+  },
+  "missing_required_field": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_required_field-rule",
+   "summary": "A required field is missing."
+  },
+  "missing_required_file": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_required_file-rule",
+   "summary": "A required file is missing."
+  },
+  "missing_stop_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_stop_name-rule",
+   "summary": "stops.stop_name is required for location_type equal to 0, 1, or 2."
+  },
+  "missing_stop_times_record": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_stop_times_record-rule",
+   "summary": "Only one stop_times record is found where two are required."
+  },
+  "missing_timepoint_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_timepoint_value-rule",
+   "summary": "stop_times.timepoint value is missing for a record."
+  },
+  "missing_trip_edge": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#missing_trip_edge-rule",
+   "summary": "Missing trip edge arrival_time or departure_time."
+  },
+  "mixed_case_recommended_field": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#mixed_case_recommended_field-rule",
+   "summary": "This field has customer-facing text and should use Mixed Case (should contain upper and lower case letters)."
+  },
+  "more_than_one_entity": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#more_than_one_entity-rule",
+   "summary": "More than one row in CSV."
+  },
+  "new_line_in_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#new_line_in_value-rule",
+   "summary": "New line or carriage return in a value in CSV file."
+  },
+  "non_ascii_or_non_printable_char": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#non_ascii_or_non_printable_char-rule",
+   "summary": "Non ascii or non printable char in ID field."
+  },
+  "number_out_of_range": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#number_out_of_range-rule",
+   "summary": "Out of range value."
+  },
+  "overlapping_frequency": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#overlapping_frequency-rule",
+   "summary": "Trip frequencies overlap."
+  },
+  "overlapping_zone_and_pickup_drop_off_window": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#overlapping_zone_and_pickup_drop_off_window-rule",
+   "summary": "Two entities have overlapping pickup/drop-off windows and zones."
+  },
+  "parent_station_missing_timezone": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#parent_station_missing_timezone-rule",
+   "summary": "A location has a timezone but its parent station does not."
+  },
+  "pathway_dangling_generic_node": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#pathway_dangling_generic_node-rule",
+   "summary": "A generic node has only one incident location in a pathway graph."
+  },
+  "pathway_loop": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#pathway_loop-rule",
+   "summary": "A pathway starts and ends at the same location."
+  },
+  "pathway_to_platform_with_boarding_areas": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#pathway_to_platform_with_boarding_areas-rule",
+   "summary": "A pathway has an endpoint that is a platform which has boarding areas."
+  },
+  "pathway_to_stop_with_access_outside_of_station_pathways": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#pathway_to_stop_with_access_outside_of_station_pathways-rule",
+   "summary": "A pathway has an endpoint that is a stop with stop_access=1, which should be accessible outside of the station’s pathways."
+  },
+  "pathway_to_wrong_location_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#pathway_to_wrong_location_type-rule",
+   "summary": "A pathway has an endpoint that is a station."
+  },
+  "pathway_unreachable_location": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#pathway_unreachable_location-rule",
+   "summary": "A location is not reachable at least in one direction: from the entrances or to the exits."
+  },
+  "platform_without_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#platform_without_parent_station-rule",
+   "summary": "A platform has no parent_station field set."
+  },
+  "point_near_origin": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule",
+   "summary": "A point is too close to origin (0, 0)."
+  },
+  "point_near_pole": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#point_near_pole-rule",
+   "summary": "A point is too close to the North or South Pole."
+  },
+  "prior_notice_last_day_after_start_day": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#prior_notice_last_day_after_start_day-rule",
+   "summary": "Prior notice last day should not be greater than the prior notice start day in booking_rules.txt."
+  },
+  "route_both_short_and_long_name_missing": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#route_both_short_and_long_name_missing-rule",
+   "summary": "Both route_short_name and route_long_name are missing for a route."
+  },
+  "route_color_contrast": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#route_color_contrast-rule",
+   "summary": "Insufficient route color contrast."
+  },
+  "route_long_name_contains_short_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#route_long_name_contains_short_name-rule",
+   "summary": "Long name should not contain short name for a single route."
+  },
+  "route_networks_specified_in_more_than_one_file": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#route_networks_specified_in_more_than_one_file-rule",
+   "summary": "Indicates that route network identifiers are specified across multiple files."
+  },
+  "route_short_name_too_long": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#route_short_name_too_long-rule",
+   "summary": "Short name of a route is too long (more than 12 characters)."
+  },
+  "runtime_exception_in_loader_error": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#runtime_exception_in_loader_error-rule",
+   "summary": "RuntimeException while loading GTFS dataset in memory."
+  },
+  "runtime_exception_in_validator_error": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#runtime_exception_in_validator_error-rule",
+   "summary": "RuntimeException while validating GTFS archive."
+  },
+  "same_name_and_description_for_route": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#same_name_and_description_for_route-rule",
+   "summary": "Same name and description for route."
+  },
+  "same_name_and_description_for_stop": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#same_name_and_description_for_stop-rule",
+   "summary": "Same name and description for stop."
+  },
+  "same_route_and_agency_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#same_route_and_agency_url-rule",
+   "summary": "Same routes.route_url and agency.agency_url."
+  },
+  "same_stop_and_agency_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#same_stop_and_agency_url-rule",
+   "summary": "Same stops.stop_url and agency.agency_url."
+  },
+  "same_stop_and_route_url": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#same_stop_and_route_url-rule",
+   "summary": "Same stops.stop_url and routes.route_url."
+  },
+  "service_extends_far_in_the_future": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#service_extends_far_in_the_future-rule",
+   "summary": "A service end date is more than 2 years in the future."
+  },
+  "service_has_no_active_day_of_the_week": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#service_has_no_active_day_of_the_week-rule",
+   "summary": "A service is not valid for any day of the week."
+  },
+  "service_window_outside_feed_period": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#service_window_outside_feed_period-rule",
+   "summary": "A service window is not covered by the feed's validity period."
+  },
+  "single_shape_point": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#single_shape_point-rule",
+   "summary": "The shape within shapes.txt contains a single shape point."
+  },
+  "start_and_end_range_equal": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#start_and_end_range_equal-rule",
+   "summary": "Two date or time fields are equal."
+  },
+  "start_and_end_range_out_of_order": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#start_and_end_range_out_of_order-rule",
+   "summary": "Two date or time fields are out of order."
+  },
+  "station_with_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#station_with_parent_station-rule",
+   "summary": "A station has parent_station field set."
+  },
+  "stations_too_close": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stations_too_close-rule",
+   "summary": "Stations are too close to each other."
+  },
+  "stop_access_specified_for_incorrect_location": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_access_specified_for_incorrect_location-rule",
+   "summary": "A location that is not a stop has stop_access specified."
+  },
+  "stop_access_specified_for_stop_with_no_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_access_specified_for_stop_with_no_parent_station-rule",
+   "summary": "A stop without a value for parent station has stop_access specified."
+  },
+  "stop_has_too_many_matches_for_shape": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_has_too_many_matches_for_shape-rule",
+   "summary": "Stop entry that has many potential matches to the trip's path of travel, as defined by the shape entry in shapes.txt."
+  },
+  "stop_time_timepoint_without_times": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_time_timepoint_without_times-rule",
+   "summary": "arrival_time or departure_time not specified for timepoint."
+  },
+  "stop_time_with_arrival_before_previous_departure_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_time_with_arrival_before_previous_departure_time-rule",
+   "summary": "Backwards time travel between stops in stop_times.txt"
+  },
+  "stop_time_with_only_arrival_or_departure_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_time_with_only_arrival_or_departure_time-rule",
+   "summary": "Missing stop_times.arrival_time or stop_times.departure_time."
+  },
+  "stop_too_close_to_non_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_too_close_to_non_parent_station-rule",
+   "summary": "A stop is too close to a station that is not its parent station."
+  },
+  "stop_too_far_from_shape": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_too_far_from_shape-rule",
+   "summary": "Stop too far from trip shape."
+  },
+  "stop_too_far_from_shape_using_user_distance": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_too_far_from_shape_using_user_distance-rule",
+   "summary": "Stop time too far from shape."
+  },
+  "stop_without_location": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_without_location-rule",
+   "summary": "stop_lat and/or stop_lon is missing for stop with location_type equal to0, 1, or 2"
+  },
+  "stop_without_stop_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_without_stop_time-rule",
+   "summary": "A stop in stops.txt is not referenced by any stop_times.stop_id."
+  },
+  "stop_without_zone_id": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stop_without_zone_id-rule",
+   "summary": "Stop without value for stops.zone_id contained in a route with a zone-dependent fare rule."
+  },
+  "stops_match_shape_out_of_order": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stops_match_shape_out_of_order-rule",
+   "summary": "Two stop entries are different than their arrival-departure order defined by shapes.txt."
+  },
+  "stops_too_close": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#stops_too_close-rule",
+   "summary": "Stops are too close to each other."
+  },
+  "thread_execution_error": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#thread_execution_error-rule",
+   "summary": "ExecutionException during multithreaded validation"
+  },
+  "timeframe_only_start_or_end_time_specified": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#timeframe_only_start_or_end_time_specified-rule",
+   "summary": "A row from timeframes.txt was found with only one of start_time and end_time specified."
+  },
+  "timeframe_overlap": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#timeframe_overlap-rule",
+   "summary": "Two entries in timeframes.txt with the same timeframe_group_id and service_id have overlapping time intervals."
+  },
+  "timeframe_start_or_end_time_greater_than_twenty_four_hours": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#timeframe_start_or_end_time_greater_than_twenty_four_hours-rule",
+   "summary": "A time in timeframes.txt is greater than 24:00:00."
+  },
+  "too_many_consecutive_stop_times_with_same_time": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#too_many_consecutive_stop_times_with_same_time-rule",
+   "summary": "More than five consecutive stop-time records have the same fully specified time."
+  },
+  "too_many_rows": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#too_many_rows-rule",
+   "summary": "A CSV file has too many rows."
+  },
+  "transfer_distance_above_2_km": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_distance_above_2_km-rule",
+   "summary": "The transfer distance from stop to stop in transfers.txt is larger than 2 km."
+  },
+  "transfer_distance_too_large": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_distance_too_large-rule",
+   "summary": "The transfer distance from stop to stop in transfers.txt is larger than 10 km."
+  },
+  "transfer_walking_speed_too_fast": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_walking_speed_too_fast-rule",
+   "summary": "A transfer requires walking faster than 2 m/s."
+  },
+  "transfer_with_invalid_stop_location_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_with_invalid_stop_location_type-rule",
+   "summary": "A stop id field from GTFS file transfers.txt references a stop that has a location_type other than 0 or 1 (aka Stop/Platform or Station)."
+  },
+  "transfer_with_invalid_trip_and_route": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_with_invalid_trip_and_route-rule",
+   "summary": "A trip id field from GTFS file transfers.txt references a route that does not match its trips.txt route_id."
+  },
+  "transfer_with_invalid_trip_and_stop": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_with_invalid_trip_and_stop-rule",
+   "summary": "A trip id field from GTFS file transfers.txt references a stop that is not included in the referenced trip's stop-times."
+  },
+  "transfer_with_suspicious_mid_trip_in_seat": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#transfer_with_suspicious_mid_trip_in_seat-rule",
+   "summary": "A trip id field from GTFS file transfers.txt with an in-seat transfer type references a stop that is not in the expected position in the trip's stop-times."
+  },
+  "translation_foreign_key_violation": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#translation_foreign_key_violation-rule",
+   "summary": "An entity with the given record_id and record_sub_id cannot be found in the referenced table."
+  },
+  "translation_unexpected_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#translation_unexpected_value-rule",
+   "summary": "A field in a translations row has value but must be empty."
+  },
+  "translation_unknown_field_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#translation_unknown_field_name-rule",
+   "summary": "A translation references a field that is not defined for the referenced table."
+  },
+  "translation_unknown_field_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#translation_unknown_field_value-rule",
+   "summary": "A translation references an unknown or missing GTFS field value."
+  },
+  "translation_unknown_table_name": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#translation_unknown_table_name-rule",
+   "summary": "A translation references an unknown or missing GTFS table."
+  },
+  "trip_coverage_not_active_for_next7_days": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#trip_coverage_not_active_for_next7_days-rule",
+   "summary": "Trips data should be valid for at least the next seven days."
+  },
+  "trip_distance_exceeds_shape_distance": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#trip_distance_exceeds_shape_distance-rule",
+   "summary": "stop_times.shape_dist_traveled for a trip exceeds the maximum shapes.shape_dist_traveled for the referenced shape, with 11.1m or more between the last shape point and last stop."
+  },
+  "trip_distance_exceeds_shape_distance_below_threshold": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#trip_distance_exceeds_shape_distance_below_threshold-rule",
+   "summary": "stop_times.shape_dist_traveled for a trip exceeds the maximum shapes.shape_dist_traveled for the referenced shape, with less than 11.1m between the last shape point and last stop."
+  },
+  "trip_headsign_matches_intermediate_stop": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#trip_headsign_matches_intermediate_stop-rule",
+   "summary": "Trip headsign matches the name of an intermediate stop, not the last stop."
+  },
+  "trip_with_shape_dist_traveled_but_no_shape_distances": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#trip_with_shape_dist_traveled_but_no_shape_distances-rule",
+   "summary": "A trip has shape_dist_traveled values in stop_times.txt but the shape referenced by the trip's shape_id does not have shape_dist_traveled values on all of its points in shapes.txt."
+  },
+  "u_r_i_syntax_error": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#u_r_i_syntax_error-rule",
+   "summary": "A string could not be parsed as a URI reference."
+  },
+  "unexpected_enum_value": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unexpected_enum_value-rule",
+   "summary": "An enum has an unexpected value."
+  },
+  "unknown_column": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unknown_column-rule",
+   "summary": "A column name is unknown."
+  },
+  "unknown_file": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unknown_file-rule",
+   "summary": "A file is unknown."
+  },
+  "unsorted_stop_times": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unsorted_stop_times-rule",
+   "summary": "Stop times are not sorted by trip_id and stop_sequence."
+  },
+  "unsupported_feature_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unsupported_feature_type-rule",
+   "summary": "An unsupported feature type is used in the locations.geojson file."
+  },
+  "unsupported_geo_json_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unsupported_geo_json_type-rule",
+   "summary": "An unsupported GeoJSON type is used in the locations.geojson file."
+  },
+  "unsupported_geometry_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unsupported_geometry_type-rule",
+   "summary": "A GeoJSON feature has an unsupported geometry type in locations.geojson."
+  },
+  "unusable_trip": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unusable_trip-rule",
+   "summary": "Trips must have more than one stop to be usable."
+  },
+  "unused_parent_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unused_parent_station-rule",
+   "summary": "Unused parent station."
+  },
+  "unused_shape": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unused_shape-rule",
+   "summary": "Shape is not used in GTFS file trips.txt."
+  },
+  "unused_station": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unused_station-rule",
+   "summary": "Unused station."
+  },
+  "unused_trip": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#unused_trip-rule",
+   "summary": "Trip is not be used in stop_times.txt"
+  },
+  "wrong_parent_location_type": {
+   "url": "https://gtfs-validator.mobilitydata.org/rules.html#wrong_parent_location_type-rule",
+   "summary": "Incorrect type of the parent location."
+  }
+ }
+}

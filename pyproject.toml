@@ -65,6 +65,8 @@ addopts = "-q"
 [tool.coverage.run]
 source = ["src/gtfsrepair"]
 branch = true
+parallel = true
+patch = ["subprocess"]
 
 [tool.deptry]
 pep621_dev_dependency_groups = ["dev"]

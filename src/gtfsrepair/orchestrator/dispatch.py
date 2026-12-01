@@ -47,8 +47,10 @@ class Dispatcher:
     def start(self, job_id: str, record: RetryLog | None = None) -> None:
         """Dispatch a job. After a failed try, look for the run before trying again."""
 
+        record = record if record is not None else RetryLog()
+
         def attempt() -> None:
-            if record is not None and record.attempts > 1 and self.find_run(job_id):
+            if record.attempts > 1 and self.find_run(job_id):
                 return
             reply = self.client.post(
                 f"{self.base}/workflows/{WORKFLOW}/dispatches",

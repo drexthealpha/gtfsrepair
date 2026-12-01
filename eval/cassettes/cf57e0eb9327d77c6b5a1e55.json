@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'TOUL - THEATRE DU MOULIN' is at 0, 0. Which place is its own?\n0: 27.140959, -3.404569\n1: 48.671417, 5.892026"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The stop name \"TOUL - THEATRE DU MOULIN\" points to Toul, a town in Meurthe-et-Moselle, France, at about 48.67°N, 5.89°E. Option 1 (48.671417, 5.892026) matches those coordinates. Option 0 (27.14, -3.40) is in the Sahara, in Algeria or Mauritania, so it is not a match.\n\nThe stop's coordinates are listed as 0, 0, which is a placeholder and not a real location, so the correct position has to come from the name.\n\n**1**",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   103,
+   180
+  ],
+  "request_id": "req_011ChboFCksBR1YxMFjdJNqM"
+ }
+}

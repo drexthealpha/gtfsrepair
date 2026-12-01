@@ -36,7 +36,7 @@ A request sent twice with the same `Idempotency-Key` header gets the same job.
 
 ## Fault switch
 
-Add `?fault=` to the front page address and press **Dk Bus, 1 choice** (the faults below are Claude faults, so the feed needs a choice): `?fault=429`, `?fault=529`, `?fault=timeout`, `?fault=kill_mid_job`. The job page says in words what happened. `python -m scripts.faults` shows the retry layer alone.
+Add `?fault=` to the front page address and press **Dk Bus, 1 choice**, a feed that needs a Claude call: `?fault=429`, `?fault=529`, `?fault=timeout`. On a server, `?fault=kill_mid_job` stops the worker; in a tab, press **Kill worker**. The job page says in words what happened. `python -m scripts.faults` shows the retry layer alone.
 
 ## Odd inputs
 

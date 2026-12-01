@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of trips.txt share one primary key but differ. Which row is right?\n0: keep row 2251\n1: keep row 2252"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is right, because the rows themselves aren't visible to me. Only the two option labels came through (\"keep row 2251\" and \"keep row 2252\"), not the contents of the duplicate trip_id rows, so any pick I made would be a guess.\n\nChoosing between them needs a few checks:\n\n- **Compare the differing fields.** Look at route_id, service_id, trip_headsign, direction_id, block_id and shape_id in each row, and see which row matches the rest of the feed.\n- **Check referential integrity.** Confirm that the route_id, service_id and shape_id in each row exist in routes.txt, calendar.txt/calendar_dates.txt and shapes.txt.\n- **Check stop_times.txt.** Every trip_id in stop_times should correspond to a trip. See which version's stop sequence, times and direction make sense with the headsign and shape.\n- **Check the source or version.** If one row is a stale edit, the newer or authoritative source should win.\n- **Fall back to position only if nothing else separates them.** A later row usually reflects a later edit, but that is a weak basis.\n\nIf you paste the two rows, along with the matching stop_times and the relevant route and service entries, I can give you a definite answer. Without them, I can't responsibly choose 0 or 1.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   79,
+   421
+  ],
+  "request_id": "req_011Chbo7KfNphQswDnFKnCJS"
+ }
+}

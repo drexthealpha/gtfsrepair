@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of stops.txt share one primary key but differ. Which row is right?\n0: keep row 890\n1: keep row 2155"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is right from what you've given me. The question names two row numbers (890 and 2155) but not their contents, so any answer I picked would be a guess. I'd rather say that than pick a number at random.\n\nIf you can share both rows, these checks usually settle it:\n\n1. **Coordinates**: Does stop_lat/stop_lon put the stop in the service area, and near the stops it connects to in stop_times and shapes? A swapped lat/lon pair or a (0,0) location is a clear error.\n2. **Completeness**: Is one row missing stop_name, location_type, or parent_station while the other has them?\n3. **Consistency with other files**: Do stop_times.txt, transfers.txt, and pathways.txt reference this stop_id in ways that match one row's attributes (for example, a parent_station that actually exists)?\n4. **Recency**: If the feed was merged from several sources, the later or more authoritative source is usually the correct one.\n5. **Real-world check**: Compare against the agency's website, a map, or the previous feed version.\n\nOn position alone, the later row (2155) is often the newer edit or a merge from another source, but that isn't reliable. Duplicates can just as easily come from an appended bad record.\n\nIf you must answer without the data, I'd lean to **1** (keep row 2155), but that is only a guess based on position. Send me the row contents and I'll give you a real answer.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   78,
+   452
+  ],
+  "request_id": "req_011Chbo5uZ24pvviJH5ffwa6"
+ }
+}

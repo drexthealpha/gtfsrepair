@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'ECROUVES - 516EME RT' is at 0, 0. Which place is its own?\n0: 27.140959, -3.404569\n1: 48.670050, 5.867643\n2: 48.670179, 5.868121"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The stop 'ECROUVES - 516EME RT' is a bus stop in the Toul area of Lorraine, France, around 48.67, 5.87. The listed coordinates 0,0 are a placeholder error, so the correct location is one of options 1 or 2, since option 0 (27.14, -3.40) is in Algeria.\n\nChoosing between 1 and 2 is hard, since they are only about 30 meters apart:\n- Option 1: 48.670050, 5.867643\n- Option 2: 48.670179, 5.868121\n\nNeither can be verified from the name alone. \"516ème RT\" (Régiment du Train) is a military barracks in Toul, the Quartier Dupleix or Caserne Ecrouves. Both points are near the same stop, probably opposite platforms of the same stop, so I can't tell which is right from memory.\n\nI'll pick option 1.\n\n**1**",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   113,
+   291
+  ],
+  "request_id": "req_011ChboET92imi1dpSaLBcxy"
+ }
+}

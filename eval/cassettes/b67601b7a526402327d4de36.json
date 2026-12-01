@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of translations.txt share one primary key but differ. Which row is right?\n0: keep row 71\n1: keep row 815"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is right from what you've given me. The problem statement doesn't include the content of rows 71 or 815, so any pick would be a guess.\n\nWhat I can say is how to decide once you have the data. In GTFS translations.txt, the primary key is the combination of table_name, field_name, language, and then either record_id (plus record_sub_id) or field_value. Duplicate keys are a validation error, and the fix is to keep one row per key. Things to check:\n\n1. **Which translation matches the source data.** Compare each row's translation to the actual value in the referenced file (stops.txt, routes.txt, and so on). If field_value is used as the key, it must match the original text exactly.\n2. **Which uses the correct language code.** The language should be a valid IETF BCP 47 code, and the text should really be in that language.\n3. **Which is complete and correctly spelled.** Prefer the one without truncation, encoding errors, or stray whitespace.\n4. **Whether the rows are exact duplicates or conflicting.** If they're identical, keep either one. If they conflict, use the check above or the agency's authoritative source.\n5. **Which comes from the more authoritative or recent source,** if you have that metadata.\n\nIf you paste the two rows (71 and 815) and the matching source record, I can say which to keep. As it stands, the problem doesn't give me enough to choose, so I won't pick 0 or 1 arbitrarily.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   77,
+   461
+  ],
+  "request_id": "req_011ChboC88yopbRsJEEZkqCG"
+ }
+}

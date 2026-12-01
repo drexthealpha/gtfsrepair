@@ -33,7 +33,11 @@ def repair(context: RepairContext) -> Outcome:
                 question="How many transfers in a row may this fare rule cover?",
                 candidates=[Candidate(value=v, label=text) for v, text in options.items()],
                 cells=[Cell(FILE, row, key, FIELD)],
-                context={"duration_limit_seconds": limit, "fare_product_id": product},
+                context={
+                    "duration_limit_seconds": limit or "none",
+                    "fare_product_id": product or "none",
+                    "rows_of_the_file_with_a_count": str(sum(bool(v[2]) for _, v in rows)),
+                },
                 new_column=None if has_column else (FILE, FIELD),
             )
         )

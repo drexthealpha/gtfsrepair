@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of calendar_dates.txt share one primary key but differ. Which row is right?\n0: keep row 870\n1: keep row 4189"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is right from what you've given me, so I'm not going to pick 0 or 1 as if I could. Only the row numbers (870 and 4189) were provided, not the contents of the rows.\n\nHere is how to decide once you can compare them.\n\n**What the key is:** in calendar_dates.txt the primary key is (service_id, date). Each pair should appear only once, so two rows with the same pair but different exception_type values conflict. One says service is added (1) and the other says it is removed (2).\n\n**How to choose the right row:**\n1. **Check against calendar.txt.** If the date falls on a weekday the service normally runs, a removal (2) makes sense as an exception, and an addition (1) is redundant. If the service doesn't normally run that day, an addition (1) is the meaningful one and a removal (2) is redundant.\n2. **Check trips and stop_times.** Look at whether the service_id is actually used by trips that day.\n3. **Check the source of truth.** Compare against the agency's published holiday or service-change notices, or the previous feed version, to see which row is the later or intended edit.\n4. **Look for the date's context.** Holidays, strikes, special events, and detours usually explain why an exception exists.\n5. **Default if you can't tell:** keep the row that matches the agency's published info, and delete the other so the key is unique.\n\nIf you paste the two rows (service_id, date, exception_type) and the relevant calendar.txt entry, I'll tell you which to keep. As it stands, the data is insufficient to answer with 0 or 1.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   82,
+   504
+  ],
+  "request_id": "req_011ChboHCFf9Y5bjP2WoSdRH"
+ }
+}

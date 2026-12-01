@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of translations.txt share one primary key but differ. Which row is right?\n0: keep row 531\n1: keep row 535\n2: keep row 539\n3: keep row 541\n4: keep row 543\n5: keep row 545\n6: keep row 550\n7: keep row 552\n8: keep row 558\n9: keep row 566"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't determine which row is right from what you've given me. The problem lists ten candidate rows (531 through 566) but doesn't include the contents of any of them, so there's nothing to compare. I'd just be guessing, and a guess could keep the wrong translation in your feed.\n\nTo pick the correct row, I'd need:\n\n- The actual contents of the conflicting rows (table_name, field_name, language, translation, record_id, record_sub_id, or field_value).\n- The primary key they share. In GTFS, translations.txt is keyed by table_name, field_name, language, and record_id/record_sub_id (or field_value).\n- Some basis for deciding which is correct, such as the source-of-truth value in the referenced table (stops.txt, routes.txt, etc.), the expected language/script, or which row is most recent or complete.\n\nCommon rules for resolving these duplicates:\n\n1. Check that the translation is in the language named by the language code, and not just a copy of the original text.\n2. Check that the referenced record actually exists in the target table.\n3. Prefer the row without typos, stray whitespace, or encoding errors.\n4. If the rows are otherwise equivalent, keep one and delete the rest, since a duplicate primary key is itself a validation error.\n\nIf you paste the conflicting rows, I'll tell you which option number to choose.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   141,
+   427
+  ],
+  "request_id": "req_011ChbnvMDLjZf5CG923AQKC"
+ }
+}

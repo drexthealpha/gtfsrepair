@@ -2,7 +2,8 @@
 
   product       closed candidate list, facts, rules, confidence (src/gtfsrepair/agent)
   tools_only    no model: every choice goes to the agency
-  single_prompt one short prompt and the option labels, no facts and no rules
+  single_prompt one short prompt, the question and the option labels, the same strict tool
+  facts_prompt  one short prompt, everything the product gives except its decision rules
   free_write    the product's prompt and facts, but Claude writes the value itself
 
 A `value` label is right when the answer equals what the agency's next dataset holds. A `removed`
@@ -19,14 +20,16 @@ from pathlib import Path
 from typing import Any
 
 from gtfsrepair.agent.caller import Caller, classify_claude
-from gtfsrepair.agent.claude import MAX_TOKENS, SONNET, choose_request, read_choice
+from gtfsrepair.agent.claude import SONNET, choose_request, read_choice
 from gtfsrepair.agent.spend import SpendLedger, price
 from gtfsrepair.errors import GtfsRepairError
 from gtfsrepair.http.client import call_with_retries
+from gtfsrepair.repairs.geometry import meters
 
 ROOT = Path(__file__).resolve().parent
 AGENCY = -1
 FREE = -2
+NEAR_M = 150.0
 Case = dict[str, Any]
 
 
@@ -88,20 +91,28 @@ def tools_only(case: Case, ask: Asker) -> Given:
 def single_prompt(case: Case, ask: Asker) -> Given:
     """One short prompt, the question and the labels."""
     labels = "\n".join(f"{at}: {item['label']}" for at, item in enumerate(case["candidates"]))
-    request = {
-        "model": SONNET,
-        "max_tokens": MAX_TOKENS,
-        "system": (ROOT / "prompts" / "single.md").read_text(encoding="utf-8"),
-        "output_config": {"effort": "low"},
-        "messages": [{"role": "user", "content": f"{case['question']}\n{labels}"}],
-    }
+    return _plain_prompt(case, ask, f"{case['question']}\n{labels}")
+
+
+def facts_prompt(case: Case, ask: Asker) -> Given:
+    """One short prompt and everything the product's request holds."""
+    request = choose_request(case, SONNET)
+    return _plain_prompt(case, ask, request["messages"][0]["content"])
+
+
+def _plain_prompt(case: Case, ask: Asker, content: str) -> Given:
+    """The product's tool and model under one short prompt."""
+    request = choose_request(case, SONNET)
+    request["system"] = (ROOT / "prompts" / "single.md").read_text(encoding="utf-8")
+    request["messages"] = [{"role": "user", "content": content}]
     reply = ask.send(request)
     cost = price(SONNET, *reply["usage"])
-    text = " ".join(b.get("text", "") for b in reply["content"] if b["type"] == "text")
-    found = re.search(r"\d+", text)
-    index = int(found.group()) if found else AGENCY
-    valid = 0 <= index < len(case["candidates"])
-    return Given(index if valid else AGENCY, dollars=cost, calls=1, schema_valid=valid)
+    try:
+        choice = read_choice(reply, len(case["candidates"]))
+    except GtfsRepairError:
+        return Given(AGENCY, dollars=cost, calls=1, schema_valid=False)
+    index = AGENCY if choice.confidence == "low" else choice.choice
+    return Given(index, dollars=cost, calls=1)
 
 
 def free_write(case: Case, ask: Asker) -> Given:
@@ -145,13 +156,32 @@ def match(case: Case, value: str) -> int:
         for text in (item["value"], item["label"]):
             if re.sub(r"[\s,]+", " ", text).strip().casefold() == wanted:
                 return index
+    named = [at for at, item in enumerate(case["candidates"]) if f"={wanted} (in " in _flat(item)]
+    if len(named) == 1:
+        return named[0]
+    place = re.fullmatch(r"(-?\d+\.\d+) (-?\d+\.\d+)", wanted)
+    if place and case["notice_code"] == "point_near_origin":
+        here = float(place[1]), float(place[2])
+        gaps = [_gap(here, item["value"]) for item in case["candidates"]]
+        best = min(range(len(gaps)), key=gaps.__getitem__)
+        return best if gaps[best] <= NEAR_M else FREE
     return FREE
+
+
+def _flat(item: dict[str, str]) -> str:
+    return re.sub(r"[\s,]+", " ", item["evidence"]).casefold()
+
+
+def _gap(here: tuple[float, float], value: str) -> float:
+    lat, lon = value.split(" ")
+    return meters(here, (float(lat), float(lon)))
 
 
 VARIANTS: dict[str, Callable[[Case, Asker], Given]] = {
     "product": product,
     "tools_only": tools_only,
     "single_prompt": single_prompt,
+    "facts_prompt": facts_prompt,
     "free_write": free_write,
 }
 

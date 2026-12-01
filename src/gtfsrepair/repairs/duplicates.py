@@ -142,6 +142,9 @@ class Facts:
     table: Table
     counts: dict[str, Counter[str]]
     kin: dict[str, list[Row]]
+    near: dict[int, list[str]]
+    equal: Counter[str]
+    total: int
 
     @classmethod
     def read(
@@ -155,17 +158,41 @@ class Facts:
         held = {cell for _, rows in conflicts for row in rows for cell in row.cells}
         counts: dict[str, Counter[str]] = {name: Counter() for name in table.header}
         kin: dict[str, list[Row]] = {}
+        places = {row.number for _, rows in conflicts[:ONE_BY_ONE] for row in rows}
+        near: dict[int, list[str]] = {number: [] for number in places}
+        equal: Counter[str] = Counter()
+        total = 0
         rows = read_rows(context.feed.path(table.file))
         next(rows, None)
         for row in rows:
+            total += 1
+            for number in (row.number - 1, row.number + 1):
+                if number in near:
+                    near[number].append(f"row {row.number}: {_plain(row)}")
+            own = set(table.key(row)) - {""}
             for name, value in zip(table.header, row.cells, strict=False):
+                equal[name] += value in own
                 if value in held:
                     counts[name][value] += 1
             for value in keys.intersection(table.key(row)):
-                near = kin.setdefault(value, [])
-                if len(near) < MAX_KIN:
-                    near.append(row)
-        return cls(table, counts, kin)
+                close = kin.setdefault(value, [])
+                if len(close) < MAX_KIN:
+                    close.append(row)
+        return cls(table, counts, kin, near, equal, total)
+
+    def evidence(self, row: Row, differ: list[str]) -> str:
+        """Say how common each differing value is, and when it repeats the row's own key."""
+        key = set(self.table.key(row)) - {""}
+        parts = []
+        for name in differ:
+            value = _cell(row, self.table, name)
+            text = f"{name}={value} (in {self.counts[name][value]} rows of the file"
+            if value in key:
+                text += (
+                    f"; equals the key of its row, as in {self.equal[name]} of {self.total} rows"
+                )
+            parts.append(text + ")")
+        return ", ".join(parts)[:500]
 
     def rarest(self, key: tuple[str, ...]) -> list[Row]:
         """Return the rows that share the rarest value of a key."""
@@ -190,11 +217,7 @@ def _conflict(outcome: Outcome, facts: Facts, key: tuple[str, ...], rows: list[R
         Candidate(
             value=str(row.number),
             label=f"keep row {row.number}",
-            evidence=", ".join(
-                f"{name}={value} (in {facts.counts[name][value]} rows of the file)"
-                for name in differ
-                for value in [_cell(row, table, name)]
-            )[:500],
+            evidence=facts.evidence(row, differ),
         )
         for row in rows
     ]
@@ -222,6 +245,9 @@ def _conflict(outcome: Outcome, facts: Facts, key: tuple[str, ...], rows: list[R
                 "columns_that_differ": ", ".join(differ),
                 "header": ",".join(table.header)[:300],
                 "rows": " | ".join(f"row {row.number}: {_plain(row)}" for row in rows[:4]),
+                "rows_next_to_them": " | ".join(
+                    text for row in rows[:4] for text in facts.near.get(row.number, [])
+                )[:900],
                 "related_rows": " | ".join(
                     f"row {row.number}: {_plain(row)}"
                     for row in facts.rarest(key)

@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of calendar_dates.txt share one primary key but differ. Which row is right?\n0: keep row 784\n1: keep row 4125"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't determine which row is correct from what you've given me. I only have the row numbers (784 and 4125), not their contents, so any pick would be a guess. The number I'd answer with has to rest on evidence, and there isn't any yet.\n\nHere is how I'd decide once you can show me the rows.\n\n**Background:** In calendar_dates.txt the primary key is the pair (service_id, date). Each pair should appear only once. When duplicates conflict, the usual conflict is in exception_type: 1 means service added, 2 means service removed.\n\n**Checks to decide which row to keep:**\n1. **Cross-reference calendar.txt.** If the date falls inside the service_id's regular range and weekday pattern, a removal (2) makes sense, such as a holiday. An addition (1) on a day the service already runs is redundant. If the date falls outside the regular pattern or the range, an addition (1) is the meaningful one.\n2. **Check the date against real events.** Holidays, special events, or a published service alert often show which exception is intended.\n3. **Check trips.txt and stop_times.txt.** If the service_id has trips defined, an addition makes sense. If it has no trips, the row is probably spurious.\n4. **Check the feed's origin.** If the agency's source system or an earlier feed version has the date, use it. A later row doesn't win automatically. Row position isn't evidence of correctness.\n5. **Check for other conflicting duplicates.** If the same pattern appears across many keys, there is probably a systematic export bug, and the fix should be in the generating process, not row by row.\n\n**What I need from you:** the full text of rows 784 and 4125, plus the matching calendar.txt entry for that service_id. With those I can give you a definite answer, either 0 or 1.\n\nIf you'd rather have a bare answer now, with no evidence behind it, I'd say 1, since the later row may reflect a more recent edit. That is a weak default, though, and I wouldn't apply it to your feed without checking.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   82,
+   646
+  ],
+  "request_id": "req_011ChboFuY3txMZ8xDVVZC4d"
+ }
+}

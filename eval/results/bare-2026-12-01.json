@@ -1,0 +1,426 @@
+{
+ "at": "2026-12-01T22:59Z",
+ "model": "claude-sonnet-5-5",
+ "results": [
+  {
+   "feed_id": "tdg-82340",
+   "errors_before": 4,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 4,
+    "stop_reason": "end_turn",
+    "reply_start": "The notices only show that stop 7 has the same `shape_dist_traveled` as stop 6 on each of these four trips. I don't have the later rows, so I couldn't check the next stop's distance. I raised stop 7's value by 1 m on each trip so the distances strictly increase. This assumes the next stop on each trip is more than 1 m further along, which seems likely but is unchecked.\n\n```json\n[\n  {\n    \"file\": \"stop_times.txt\",\n    \"row\": 4496,\n    \"text\": \"\\\"HAUTE_VIENNE:VehicleJourney:205047\\\",19:10:00,19:10:00,\\\"MOBIITI:Quay:104064\\\",7,,0,0,31182.277\"\n  },\n  {\n    \"file\": \"stop_times.txt\",\n    \"row\": 4506",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 10.7,
+    "dollars": 0.0124
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 7.1
+   }
+  },
+  {
+   "feed_id": "mdb-3377",
+   "errors_before": 12,
+   "bare": {
+    "errors_left": 12,
+    "trips_lost": 0,
+    "rows_used": 0,
+    "stop_reason": "end_turn",
+    "reply_start": "I can't produce a correct fix from the rows shown, so I'm returning no edits rather than guessing.\n\n```json\n[]\n```\n\n**What the error says:** all 12 notices point to the same shape, `dd0b5bf84c933d78912a048edc37db47-A-OB`. The last stop_times row of each affected trip has `shape_dist_traveled` = 60395.81, but the shape's last point has 60395.79. That is a 0.02 m rounding mismatch, so the stop distance is slightly past the end of the shape.\n\n**Why the rows shown don't help:** the notice row numbers (958, 1339, and so on) are `trips.txt` rows. The excerpt instead shows `shapes.txt` and `stop_time",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 13.9,
+    "dollars": 0.0191
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 13.2
+   }
+  },
+  {
+   "feed_id": "tdg-82663",
+   "errors_before": 18,
+   "bare": {
+    "errors_left": 14,
+    "trips_lost": 0,
+    "rows_used": 4,
+    "stop_reason": "end_turn",
+    "reply_start": "I could only fix the four `equal_shape_distance_diff_coordinates` errors. The 14 `trip_distance_exceeds_shape_distance` errors need rows I wasn't shown.\n\n**Fixed:** in each of the four shapes, the flagged point has the same `shape_dist_traveled` as the previous point but sits about 2 m (0.002 km) away. Removing the flagged point leaves the previous point (which has the same distance value) and avoids guessing a new distance that might clash with the next point, which I can't see.\n\n**Not fixed:** all 14 errors are on shape `050139`, where the trips' last `shape_dist_traveled` is 4.605 but the s",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 13.4,
+    "dollars": 0.0213
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 8.8
+   }
+  },
+  {
+   "feed_id": "mdb-509",
+   "errors_before": 227,
+   "bare": {
+    "errors_left": 30,
+    "trips_lost": 0,
+    "rows_used": 197,
+    "stop_reason": "end_turn",
+    "reply_start": "I could only fix the `decreasing_or_equal_stop_time_distance` errors that are visible in your sample. The 25 `block_trips_with_overlapping_stop_times` errors are not fixed.\n\n- **Distance fix:** where two consecutive stops had the same `shape_dist_traveled`, I raised the second stop's value by 0.0001 (4.9345 \u2192 4.9346 and 1.2583 \u2192 1.2584). I did not have the following stops' distances, so this assumes they are more than 0.0001 further along. Re-run the validator to confirm.\n- **Not fixed:** the overlap errors need the `trips.txt` rows and stop times for the affected trips, which you did not incl",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 77.3,
+    "dollars": 0.1966
+   },
+   "product": {
+    "dollars": 0.0077,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 13.8
+   }
+  },
+  {
+   "feed_id": "jbda-minamishinshu-Minamishinshu-Nanbu-1",
+   "errors_before": 121,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 121,
+    "stop_reason": "end_turn",
+    "reply_start": "The 121 duplicate_key errors are all in `fare_rules.txt`. Rows 4640\u20135130 repeat fare_id/origin_id/destination_id combinations that already appear earlier in the file, in rows 2111\u20132511. The listed rows fall into 11 blocks of 11, one block per origin zone from 3045 down to 3034, which accounts for all 121.\n\nI removed the later copy of each pair and kept the earlier rows. I did not check the rest of the file, only the rows named in the notices.\n\n```json\n[\n{\"file\":\"fare_rules.txt\",\"row\":4640,\"text\":\"\"},\n{\"file\":\"fare_rules.txt\",\"row\":4641,\"text\":\"\"},\n{\"file\":\"fare_rules.txt\",\"row\":4642,\"text\":\"\"}",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 20.2,
+    "dollars": 0.0559
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 4.4
+   }
+  },
+  {
+   "feed_id": "jbda-nagahamacity-nishiazaiodekakewagon",
+   "errors_before": 15,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 15,
+    "stop_reason": "end_turn",
+    "reply_start": "The notices only show `trips.txt`, so I can't see what `shapes.txt` contains. None of the `shape_id` values used by these trips can be found there. `shape_id` is optional in `trips.txt`, so I cleared it on all 15 affected rows. This removes the foreign key violations without inventing shape data. The `jp_pattern_id` values are unchanged. I haven't re-run the validator on these edits.\n\n```json\n[\n{\"file\":\"trips.txt\",\"row\":2,\"text\":\"1,\u5e73\u65e5\u30fb\u571f\u66dc,1\u5e73\u65e5\u30fb\u571f\u66dc_07\u664250\u5206_\u7cfb\u7d711011,\u897f\u6d45\u4e95\u652f\u6240\u30fb\u306b\u3057\u3042\u3056\u3044\u8a3a\u7642\u6240,0,,,,,1011\"},\n{\"file\":\"trips.txt\",\"row\":3,\"text\":\"1,\u5e73\u65e5\u30fb\u571f\u66dc,1\u5e73\u65e5\u30fb\u571f\u66dc_10\u664210\u5206_\u7cfb\u7d711021,\u897f\u6d45\u4e95\u652f\u6240\u30fb\u306b\u3057\u3042\u3056\u3044\u8a3a\u7642\u6240,0,,,,,1021\"},\n{\"file\":\"trips",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 9.4,
+    "dollars": 0.0178
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 3.9
+   }
+  },
+  {
+   "feed_id": "ntd-50386",
+   "errors_before": 23,
+   "bare": {
+    "errors_left": 23,
+    "trips_lost": 0,
+    "rows_used": 23,
+    "stop_reason": "end_turn",
+    "reply_start": "I couldn't see shapes.txt, so the `shape_id` values below are guesses. I used the route IDs (`Comm` and `DT`) as shape IDs. Before using this, check that shapes.txt has shapes with those IDs. If it uses different IDs, substitute them. If the IDs don't exist, the validator will report foreign key errors instead.\n\n```json\n[\n{\"file\":\"trips.txt\",\"row\":2,\"text\":\"Comm,mtwtf,City Commuter_T01,Houghton and Emerald,1,,Comm,1,2\"},\n{\"file\":\"trips.txt\",\"row\":3,\"text\":\"Comm,mtwtf,City Commuter_T02,Houghton and Emerald,1,,Comm,1,2\"},\n{\"file\":\"trips.txt\",\"row\":4,\"text\":\"Comm,mtwtf,City Commuter_T03,Houghton ",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 15.6,
+    "dollars": 0.0267
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 3.4
+   }
+  },
+  {
+   "feed_id": "mdb-1316",
+   "errors_before": 149,
+   "bare": {
+    "errors_left": 4,
+    "trips_lost": 0,
+    "rows_used": 145,
+    "stop_reason": "max_tokens",
+    "reply_start": "Only the `stops.txt` rows with `0,0` coordinates are corrected below. The feed has no real coordinates for these stops, so the new values are approximate town-centre positions typed in from memory. Some may be several km off, and a few (Sarasate, Ventagulina, Aizkorbe, Madoz, Ekai, Zuazu, Satrustegi, Hiriberri, Ihabar, Asso-Veral) are only rough guesses. They clear the `point_near_origin` errors, but replace them with surveyed stop positions before publishing.\n\nI kept every row rather than deleting any, so references from `stop_times.txt` stay valid.\n\n```json\n[\n{\"file\":\"stops.txt\",\"row\":2,\"tex",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 97.9,
+    "dollars": 0.1838
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 148,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 5.2
+   }
+  },
+  {
+   "feed_id": "jbda-sankobus-sankobus",
+   "errors_before": 3,
+   "bare": {
+    "errors_left": 14414,
+    "trips_lost": 0,
+    "rows_used": 5,
+    "stop_reason": "end_turn",
+    "reply_start": "```json\n[\n  {\"file\": \"translations.txt\", \"row\": 1, \"text\": \"\\\"table_name\\\",\\\"field_name\\\",\\\"language\\\",\\\"translation\\\",\\\"field_value\\\"\"},\n  {\"file\": \"translations.txt\", \"row\": 2, \"text\": \"\\\"stops\\\",\\\"stop_name\\\",\\\"en\\\",\\\"Ana Crowne Plaza Kumamoto New Sky\\\",\\\"ANA\u30af\u30e9\u30a6\u30f3\u30d7\u30e9\u30b6\u30db\u30c6\u30eb\u718a\u672c\u30cb\u30e5\u30fc\u30b9\u30ab\u30a4\\\"\"},\n  {\"file\": \"translations.txt\", \"row\": 3, \"text\": \"\\\"stops\\\",\\\"stop_name\\\",\\\"ja\\\",\\\"ANA\u30af\u30e9\u30a6\u30f3\u30d7\u30e9\u30b6\u30db\u30c6\u30eb\u718a\u672c\u30cb\u30e5\u30fc\u30b9\u30ab\u30a4\\\",\\\"ANA\u30af\u30e9\u30a6\u30f3\u30d7\u30e9\u30b6\u30db\u30c6\u30eb\u718a\u672c\u30cb\u30e5\u30fc\u30b9\u30ab\u30a4\\\"\"},\n  {\"file\": \"translations.txt\", \"row\": 4, \"text\": \"\\\"stops\\\",\\\"stop_name\\\",\\\"ja-Hrkt\\\",\\\"\u30a8\u30fc\u30a8\u30cc\u30a8\u30fc\u30af\u30e9\u30a6\u30f3\u30d7\u30e9\u30b6\u30db\u30c6\u30eb\u30af\u30de\u30e2\u30c8\u30cb\u30e5\u30fc\u30b9\u30ab\u30a4\\\",\\\"ANA\u30af\u30e9\u30a6\u30f3\u30d7\u30e9\u30b6\u30db\u30c6\u30eb\u718a\u672c\u30cb\u30e5\u30fc\u30b9\u30ab\u30a4\\\"\"},\n  {\"file\": \"translations.txt\", \"",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 15.5,
+    "dollars": 0.0125
+   },
+   "product": {
+    "dollars": 0.0048,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 32.1
+   }
+  },
+  {
+   "feed_id": "tdg-80245",
+   "errors_before": 3853,
+   "bare": {
+    "errors_left": 3873,
+    "trips_lost": 0,
+    "rows_used": 124,
+    "stop_reason": "max_tokens",
+    "reply_start": "I could only fix part of the feed: the shape distances for DIM20006 in the rows I can see. I did not fix the block overlaps or the trip-distance errors on the other shapes, and I have not re-run the validator on any of this.\n\n**Shape distances (`decreasing_shape_distance`, `trip_distance_exceeds_shape_distance` for DIM20006).** `shape_dist_traveled` restarts at every 10000-sequence block of a shape. Each block after the first begins at the previous block's end value expressed in kilometres, then adds metres. For example, block 2 starts at 1.749 and ends at 500.649, while block 1 ended at 1748.",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 98.4,
+    "dollars": 0.2934
+   },
+   "product": {
+    "dollars": 0.0057,
+    "errors_left": 26,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 17.5
+   }
+  },
+  {
+   "feed_id": "mdb-895",
+   "errors_before": 3,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 3,
+    "stop_reason": "end_turn",
+    "reply_start": "The notices report a CRCRLF line ending on those three rows (an extra carriage return before the newline). The fix is to end each row with a normal line terminator, so the text should have no trailing CR characters.\n\nI rebuilt each row from the data shown. For the two rows I could only partly see, I copied the displayed values.\n\n- routes.txt row 315: `BSS,ARST SPA,BUS,METROSASSARI EMICICLO GARIBALDI - S.M. DI PISA,,3,https://app.arstspa.it/quadri/BSS.html,C41B04,FFFFFF`\n- shapes.txt row 1347410: `BSS_A,40.742325,8.545658,1,0.00`\n- stops.txt row 3401: `M_8000,8000,Santa Maria di Pisa (via Doniz",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 14.3,
+    "dollars": 0.0089
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 17.1
+   }
+  },
+  {
+   "feed_id": "tdg-81394",
+   "errors_before": 38508,
+   "bare": {
+    "errors_left": 38280,
+    "trips_lost": 0,
+    "rows_used": 114,
+    "stop_reason": "max_tokens",
+    "reply_start": "Each flagged row is a flexible stop_time that uses a location group or location with a pickup/drop-off window. It has `timepoint=1` but no `arrival_time` or `departure_time`. The validator requires times on timepoints, and flex rows don't carry them. I cleared `timepoint` on every one of those rows, so they are no longer timepoints. This also removes the notices for the departure and arrival columns, because both come from the same flag.\n\nI corrected all the rows shown, 2005\u20132399. The error count (38,508 notices, about 19,254 rows) is much larger, so other flex rows in `stop_times.txt` outside",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 89.2,
+    "dollars": 0.2615
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 13.2
+   }
+  },
+  {
+   "feed_id": "mdb-3131",
+   "errors_before": 22,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 22,
+    "stop_reason": "end_turn",
+    "reply_start": "The validator expects INR amounts with two decimal places, as ISO 4217 defines for the currency, so I rewrote each whole-number amount as `X.00`. This covers all 22 flagged rows in `fare_products.txt`.\n\n```json\n[\n{\"file\":\"fare_products.txt\",\"row\":2,\"text\":\"BRTS_ADULT_5,AJL Adult Fare INR 5,BRTS_ADULT,5.00,INR\"},\n{\"file\":\"fare_products.txt\",\"row\":3,\"text\":\"BRTS_ADULT_10,AJL Adult Fare INR 10,BRTS_ADULT,10.00,INR\"},\n{\"file\":\"fare_products.txt\",\"row\":4,\"text\":\"BRTS_ADULT_15,AJL Adult Fare INR 15,BRTS_ADULT,15.00,INR\"},\n{\"file\":\"fare_products.txt\",\"row\":5,\"text\":\"BRTS_ADULT_20,AJL Adult Fare INR 2",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 16.6,
+    "dollars": 0.0211
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 15.2
+   }
+  },
+  {
+   "feed_id": "mdb-2149",
+   "errors_before": 48,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 96,
+    "stop_reason": "end_turn",
+    "reply_start": "The notices come from stop_times.txt. In each of the 48 trips, stop_sequence 13 and 14 are the same stop (5625332) with identical shape_dist_traveled, so the distance doesn't increase. The two rows look like one stop with a 3-minute dwell, entered twice.\n\nFor each trip I merged the pair into one row. The stop_sequence 13 row keeps its arrival time and takes the departure time from the old stop_sequence 14 row, so the dwell is preserved. The duplicate stop_sequence 14 row is removed. Stop_sequence now jumps from 13 to 15, which is allowed because sequences only need to increase.\n\n```json\n[\n{\"fi",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 31.3,
+    "dollars": 0.0798
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 4.2
+   }
+  },
+  {
+   "feed_id": "mdb-521",
+   "errors_before": 218,
+   "bare": {
+    "errors_left": 218,
+    "trips_lost": 0,
+    "rows_used": 0,
+    "stop_reason": "end_turn",
+    "reply_start": "I can't produce a trustworthy fix from the rows provided, so I'm returning no edits.\n\n```json\n[]\n```\n\n- **Row numbers don't match.** The notices give `csvRowNumber` values for `trips.txt` (for example, trip `8351016` is row 98). The excerpts labelled with those row numbers are from `shapes.txt` and `stop_times.txt`, which are unrelated rows. For example, shapes.txt row 98 is shape `1`, but the notice names shape `20`.\n- **The defect isn't in the visible rows.** Shapes `20`, `48`, `94` and `103` don't appear in the excerpts at all. The `shape_dist_traveled` values that are visible increase stea",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 18.8,
+    "dollars": 0.0641
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 15.6
+   }
+  },
+  {
+   "feed_id": "tdg-83915",
+   "errors_before": 1477,
+   "bare": {
+    "errors_left": 1255,
+    "trips_lost": 0,
+    "rows_used": 235,
+    "stop_reason": "max_tokens",
+    "reply_start": "I blanked `shape_dist_traveled` on every shape point shown in the notices, instead of recomputing distances. Every point had `0.000`, which is what triggers `equal_shape_distance_diff_coordinates`. An empty value is valid in GTFS, and `stop_times.txt` already leaves its `shape_dist_traveled` empty. Where `shape_dist_traveled` is filled in, it must increase along the shape. The empty value is also consistent with rows 2 and 3, which are already blank.\n\nI only had the rows shown above, so I could not edit the rest of the 1,477 flagged points, such as the shapes starting at row 642 (e.g. `9dd608d",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 77.6,
+    "dollars": 0.2777
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 4.4
+   }
+  },
+  {
+   "feed_id": "mdb-1331",
+   "errors_before": 12716,
+   "bare": {
+    "errors_left": 12716,
+    "trips_lost": 0,
+    "rows_used": 0,
+    "stop_reason": "end_turn",
+    "reply_start": "I can't produce corrected rows from what you gave me, so I'm not returning any edits.\n\nThe notices point at specific rows in `trips.txt`, such as 26725, 25399, 15520, 12138 and 13239. Those rows are the ones that carry the conflicting `block_id` of `15`. The failing-files excerpt only shows the header and the first four data rows, and none of those are involved. Each fix needs the whole row (route_id, headsign, shape_id and the other columns), and I'd have to invent those values.\n\nWhat the notices show is that block `15` is shared by trips from different routes (`9221\u2026`, `9201\u2026`, `22201\u2026`, `20",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 11.2,
+    "dollars": 0.0197
+   },
+   "product": {
+    "dollars": 0.0067,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 14.3
+   }
+  },
+  {
+   "feed_id": "jbda-nagano-kawakamivillage-kawakamibus",
+   "errors_before": 51,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 51,
+    "stop_reason": "end_turn",
+    "reply_start": "```json\n[\n{\"file\":\"calendar_dates.txt\",\"row\":488,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":698,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":700,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":702,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":704,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":706,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":730,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":732,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":734,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":737,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",\"row\":739,\"text\":\"\"},\n{\"file\":\"calendar_dates.txt\",",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 11.2,
+    "dollars": 0.0309
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 4.2
+   }
+  },
+  {
+   "feed_id": "mdb-3470",
+   "errors_before": 439,
+   "bare": {
+    "errors_left": 365,
+    "trips_lost": 0,
+    "rows_used": 95,
+    "stop_reason": "end_turn",
+    "reply_start": "The listing below is incomplete and partly guesswork, so the feed may still fail validation.\n\n- **Duplicate shapes:** I removed `shapes.txt` rows 874\u20131267. The notices show these rows repeating rows 480\u2013873 key for key (874 \u2212 480 = 394, matching the 394 duplicate-key errors). I could only see rows up to 829, so I'm inferring that rows 874\u20131267 are exact copies. I haven't confirmed the last ones (924\u20131267).\n- **Missing stops:** The `MISS_OP_1000_STOP_\u2026` ids don't exist in `stops.txt`, and I can't add rows. So I remapped them to existing stops. I know the first and last stops are right (Joinvill",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 50.9,
+    "dollars": 0.1378
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 45,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 3.7
+   }
+  },
+  {
+   "feed_id": "ntd-50209",
+   "errors_before": 50,
+   "bare": {
+    "errors_left": 0,
+    "trips_lost": 0,
+    "rows_used": 50,
+    "stop_reason": "end_turn",
+    "reply_start": "I inferred the `shape_id` values rather than reading them from the feed. The only filled-in example I could see is row 3, where `PlainfieldConnector_T01` uses shape `PlainfieldConnector`. I assumed the other routes follow the same pattern, so each missing `shape_id` is the trip_id with the `_Txx` suffix removed. I have not checked these against `shapes.txt`.\n\nI only changed the rows named in the notices. Rows 4 and 5 also have an empty `shape_id` but were not flagged, so I left them alone.\n\n```json\n[\n{\"file\":\"trips.txt\",\"row\":45,\"text\":\"ZN,mtwthf,US31Zipline_North_T02,,0,,US31Zipline_North,1,0",
+    "steps": "export rows, paste, copy reply, apply rows, zip, validate",
+    "seconds": 24.0,
+    "dollars": 0.0497
+   },
+   "product": {
+    "dollars": 0.0,
+    "errors_left": 0,
+    "trips_lost": 0,
+    "steps": "paste the URL",
+    "seconds": 4.2
+   }
+  }
+ ]
+}

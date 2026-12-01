@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of calendar.txt share one primary key but differ. Which row is right?\n0: keep row 6\n1: keep row 12"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is correct from the information given. The question refers to row 6 and row 12 of calendar.txt, but I don't have the file's contents, so I have nothing to compare. Choosing 0 or 1 would be a guess.\n\nWhat I'd need to decide:\n\n- **The two rows themselves**: the service_id they share, plus their start_date, end_date, and the day-of-week flags (monday through sunday).\n- **Which rows agree with calendar_dates.txt**: exceptions there often show which weekday pattern is the real one.\n- **Which rows agree with trips.txt and stop_times.txt**: if trips reference the service_id and run on days that match one row's flags, that row is likely correct.\n- **The feed's validity window**: in feed_info.txt, or the publisher's stated dates. The row whose date range fits the current service period is usually the right one.\n- **The source or publisher schedule**: a timetable PDF or website can settle it if the data conflicts.\n\nGeneral rule: service_id must be unique in calendar.txt, so one row has to go (or the two need distinct service_ids if they represent separate patterns). Don't pick by position. A later row isn't more correct just because it comes later, though in some pipelines it reflects a more recent edit.\n\nIf you paste the two rows (and any related calendar_dates or trips info), I can give you a reasoned answer of 0 or 1.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   78,
+   447
+  ],
+  "request_id": "req_011Chbo8Litx2fJiYDKxVZDt"
+ }
+}

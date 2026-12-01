@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of translations.txt share one primary key but differ. Which row is right?\n0: keep row 523\n1: keep row 529"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't determine which row is right, because the actual contents of translations.txt aren't included in your message, only the row numbers 523 and 529. Picking either option would be a guess.\n\nWhat I can tell you is how to decide once you look at the rows:\n\n1. **Check the primary key.** In GTFS, translations.txt is keyed on (table_name, field_name, language) plus either record_id (and record_sub_id) or field_value. Confirm that rows 523 and 529 really share the same key, and that you're not mistaking a different record_id or language for a duplicate.\n\n2. **Compare the translation values.** Look at which one is correct for the language: proper script and spelling, and not an untranslated copy of the original text. A row whose translation just repeats the source value, or is in the wrong language, is usually the bad one.\n\n3. **Cross-check against the source field.** Compare each row against the referenced value in stops.txt, routes.txt, or whichever table is named. Make sure field_value matches the actual text if that key form is used.\n\n4. **Check authoritative sources.** If both look plausible, use the agency's official signage, website, or the upstream data source, and don't just favor the later row.\n\n5. **Keep one row and delete the other.** Validators such as the MobilityData GTFS validator flag duplicate keys in translations.txt as errors, so exactly one row must remain.\n\nIf you paste the two rows (and the related source record), I can tell you which to keep. Without that, I can't honestly choose between 0 and 1.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   77,
+   480
+  ],
+  "request_id": "req_011Chbnw2zFYzZ3GVhyKecMY"
+ }
+}

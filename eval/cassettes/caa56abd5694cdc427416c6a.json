@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of translations.txt share one primary key but differ. Which row is right?\n0: keep row 501\n1: keep row 554\n2: keep row 564"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't pick one of these from what you've given me. The question lists three options (rows 501, 554, 564), but none of the actual row contents are included, so there's nothing to compare and no basis for saying which row is correct.\n\nTo decide, I'd need to see:\n\n- The conflicting rows themselves, with all fields (table_name, field_name, language, translation, and record_id / record_sub_id / field_value as applicable).\n- Which entity the translation refers to (for example a stop, route, or trip) and what its source value is in the corresponding file, such as stops.txt.\n- Which language the translation is supposed to be in, so I can tell whether a row has the wrong language or an untranslated copy of the original text.\n\nGenerally, when rows in translations.txt share the same primary key, the GTFS spec says the key must be unique, so only one can remain. The usual way to choose is:\n\n1. Drop rows whose translation is identical to the original text, or is empty.\n2. Drop rows in the wrong language or script for the language code given.\n3. Prefer the row that matches the feed publisher's authoritative source, or the most recently updated one if there's versioning.\n4. Check for typos, truncation, or encoding problems (mojibake) in the competing rows.\n\nIf you paste the three rows (501, 554, 564) along with the related source record, I can tell you which to keep. As it stands, any number I gave you would be a guess, so I'd rather not invent one.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   85,
+   457
+  ],
+  "request_id": "req_011Chbnwky7UnoJrPCcwbEzr"
+ }
+}

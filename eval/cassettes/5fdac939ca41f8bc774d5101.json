@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of calendar.txt share one primary key but differ. Which row is right?\n0: keep row 4\n1: keep row 10"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is right from what you've given me. The question refers to row 4 and row 10, but I don't have the contents of calendar.txt, so I can't compare them. Picking 0 or 1 would be a guess.\n\nWhat I'd check to decide:\n\n1. **Service ID usage.** Look in trips.txt to see which trips reference that service_id, and whether the days and date range in each row match the trips' real operating pattern.\n2. **Date range.** Check which row's start_date and end_date cover the period the feed is meant to serve. A row that has already expired, or that is shorter than the feed's validity period in feed_info.txt, is probably the stale one.\n3. **Day-of-week flags.** Compare monday through sunday against the published timetable or the agency's source schedule.\n4. **Consistency with calendar_dates.txt.** Exceptions there (added or removed service) should make sense against the base row you keep.\n5. **Source of truth.** Compare against the agency's published schedule, or against an earlier feed version, to see which row was the original and which was a bad edit.\n\nIf the rows are exact duplicates except for one field, the one that agrees with the trips and the published schedule is correct. If there's no other evidence, a later row in a file is often the more recent edit, but that's a weak heuristic and not a rule.\n\nIf you paste the two rows, plus the relevant trips.txt entries or the feed validity dates, I can tell you which to keep. As it stands, I can't responsibly choose between 0 and 1.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   78,
+   486
+  ],
+  "request_id": "req_011Chbo8zBAccQ6LdCqZ78Ma"
+ }
+}

@@ -70,7 +70,7 @@ def render(table: dict[str, Any]) -> str:
             base: round(
                 (variants["product"]["accuracy"] or 0) - (variants[base]["accuracy"] or 0), 4
             )
-            for base in ("tools_only", "single_prompt", "free_write")
+            for base in ("tools_only", "single_prompt", "facts_prompt", "free_write")
         }
         lines.append(f"\ngain in accuracy over: {json.dumps(gain)}")
     return "\n".join(lines) + "\n"

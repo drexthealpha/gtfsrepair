@@ -1,0 +1,32 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and answer with the number of the right option.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of trips.txt share one primary key but differ. Which row is right?\n0: keep row 13555\n1: keep row 13715"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't determine which row is right, because the contents of trips.txt aren't included in your message. Only the two row numbers (13555 and 13715) are given, with no field values, so there's nothing to compare. Choosing 0 or 1 would be a guess.\n\nTo decide, I'd need to see:\n\n- The two full rows, including trip_id, route_id, service_id, trip_headsign, direction_id, block_id and shape_id.\n- Whether the route_id and service_id in each row actually exist in routes.txt and calendar.txt/calendar_dates.txt.\n- Whether stop_times.txt has entries for the trip_id, and whether the shape_id exists in shapes.txt.\n- Which row matches the source data or a prior feed version, if you have one.\n\nGeneral rules for picking the correct duplicate:\n\n1. Keep the row whose foreign keys (route_id, service_id, shape_id) resolve to existing records.\n2. Keep the row consistent with the stop_times for that trip, such as direction and headsign matching the stop sequence.\n3. If both are valid, prefer the one that matches the previous published feed or the authoritative source.\n4. Because trip_id must be unique, if the rows are really different trips, give one a new unique trip_id rather than deleting it, and update stop_times accordingly.\n\nIf you paste the two rows and the related details, I can give you a definite answer. Without them, I can't honestly pick between 0 and 1.",
+    "type": "text"
+   }
+  ],
+  "stop_reason": "end_turn",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   79,
+   463
+  ],
+  "request_id": "req_011ChboNA1NBUgjLTWhByxFF"
+ }
+}

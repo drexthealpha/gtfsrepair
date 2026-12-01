@@ -64,6 +64,7 @@ class Span:
     route_id: str
     first: tuple[int, int]
     last: tuple[int, int]
+    stops: tuple[str, str] = ("", "")
 
 
 def _spans(context: RepairContext) -> dict[str, list[Span]]:
@@ -74,14 +75,14 @@ def _spans(context: RepairContext) -> dict[str, list[Span]]:
         for row, (trip, service, route, block) in context.table("trips.txt", *names)
         if block
     }
-    ends: dict[str, list[tuple[int, int, int]]] = {}
-    names = ("trip_id", "stop_sequence", "arrival_time", "departure_time")
-    for _, (trip, sequence, arrival, departure) in context.table("stop_times.txt", *names):
+    ends: dict[str, list[tuple[int, int, int, str]]] = {}
+    fields = ("trip_id", "stop_sequence", "arrival_time", "departure_time", "stop_id")
+    for _, (trip, sequence, arrival, departure, stop) in context.table("stop_times.txt", *fields):
         if trip not in trips:
             continue
         order = int(sequence) if sequence.isdigit() else 0
         a, d = seconds(arrival), seconds(departure)
-        here = (order, -1 if a is None else a, -1 if d is None else d)
+        here = (order, -1 if a is None else a, -1 if d is None else d, stop)
         known = ends.setdefault(trip, [here, here])
         known[0], known[1] = min(known[0], here), max(known[1], here)
     blocks: dict[str, list[Span]] = {}
@@ -89,7 +90,8 @@ def _spans(context: RepairContext) -> dict[str, list[Span]]:
         row, service, route, block = trips[trip]
         if -1 in first or -1 in last:
             continue
-        span = Span(row, trip, service, route, first[1:], last[1:])
+        stops = (first[3], last[3])
+        span = Span(row, trip, service, route, first[1:3], last[1:3], stops)
         blocks.setdefault(block, []).append(span)
     for spans in blocks.values():
         spans.sort(key=lambda item: (item.first[0], item.last[1]))
@@ -128,8 +130,29 @@ def repair(context: RepairContext) -> Outcome:
             if taken & {one.trip_id, two.trip_id}:
                 continue
             taken |= {one.trip_id, two.trip_id}
-            outcome.cases.append(_case(block, (one, two), spans, pairs))
+            linked = {span.trip_id: _links(span, spans, days) for span in (one, two)}
+            outcome.cases.append(_case(block, (one, two), spans, pairs, linked))
     return outcome
+
+
+def _links(span: Span, spans: list[Span], days: dict[str, set[date]]) -> str:
+    """Say whether the vehicle is already where a trip starts, and stays where the next starts."""
+    mine = days.get(span.service_id, set())
+    others = [s for s in spans if s is not span and days.get(s.service_id, set()) & mine]
+    before = max(
+        (s for s in others if s.last[1] <= span.first[0]), key=lambda s: s.last, default=None
+    )
+    after = min(
+        (s for s in others if s.first[0] >= span.last[1]), key=lambda s: s.first, default=None
+    )
+    parts = []
+    if before is not None:
+        same = "does" if before.stops[1] == span.stops[0] else "does not"
+        parts.append(f"it {same} start where the trip before it ends")
+    if after is not None:
+        same = "does" if after.stops[0] == span.stops[1] else "does not"
+        parts.append(f"it {same} end where the trip after it starts")
+    return "; ".join(parts)
 
 
 def _clock(pair: tuple[int, int]) -> str:
@@ -138,7 +161,11 @@ def _clock(pair: tuple[int, int]) -> str:
 
 
 def _case(
-    block: str, pair: tuple[Span, Span], spans: list[Span], pairs: list[tuple[Span, Span]]
+    block: str,
+    pair: tuple[Span, Span],
+    spans: list[Span],
+    pairs: list[tuple[Span, Span]],
+    linked: dict[str, str],
 ) -> ChoiceCase:
     rows = {span.trip_id: span.row for span in pair}
 
@@ -153,7 +180,10 @@ def _case(
         return Candidate(
             value=span.trip_id,
             label=f"move trip {span.trip_id}, route {span.route_id}, {times}",
-            evidence=f"overlaps {hits} trips of the block; {same} other trips share its route",
+            evidence=(
+                f"overlaps {hits} trips of the block; {same} other trips share its route; "
+                f"{linked[span.trip_id]}"
+            ),
         )
 
     return ChoiceCase(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from gtfsrepair.protocol import Candidate
@@ -12,6 +13,7 @@ from gtfsrepair.validator.stream import Row, read_rows
 
 CODE = "duplicate_key"
 MAX_KIN = 8
+ONE_BY_ONE = 20
 SEQUENCE = {"stop_times.txt": "stop_sequence", "shapes.txt": "shape_pt_sequence"}
 KEEP_ENTITY = frozenset({"stop_times.txt", "shapes.txt"})
 
@@ -80,8 +82,11 @@ def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None
             conflicts.append((key, rest))
     if conflicts:
         facts = Facts.read(context, table, conflicts)
-        for key, rest in conflicts:
-            _conflict(outcome, facts, key, rest)
+        if len(conflicts) > ONE_BY_ONE:
+            outcome.cases.append(_rule_case(facts, conflicts))
+        else:
+            for key, rest in conflicts:
+                _conflict(outcome, facts, key, rest)
     if renumber:
         _renumber(context, outcome, table, renumber)
 
@@ -210,6 +215,55 @@ def _conflict(outcome: Outcome, facts: Facts, key: tuple[str, ...], rows: list[R
             },
             per_candidate=edits,
         )
+    )
+
+
+def _rule_case(facts: Facts, conflicts: list[tuple[tuple[str, ...], list[Row]]]) -> ChoiceCase:
+    """Many conflicts of one file: each candidate is a rule, worked out to its edits."""
+    table = facts.table
+
+    def common(row: Row) -> int:
+        pairs = zip(table.header, row.cells, strict=False)
+        return sum(facts.counts[name][value] for name, value in pairs)
+
+    rules: dict[str, tuple[str, Callable[[list[Row]], Row]]] = {
+        "first": ("keep the first row of each key", lambda rows: rows[0]),
+        "last": ("keep the last row of each key", lambda rows: rows[-1]),
+        "common": (
+            "keep the row whose values are more common in the file",
+            lambda rows: max(rows, key=lambda row: (common(row), -row.number)),
+        ),
+    }
+
+    def edits(chosen: Candidate) -> list[tuple[Cell, str, str]]:
+        out = []
+        for key, rows in conflicts:
+            ordered = sorted(rows, key=lambda row: row.number)
+            kept = rules[chosen.value][1](ordered)
+            values = dict(zip(table.columns, key, strict=True))
+            out += [
+                (Cell(table.file, row.number, values, WHOLE_ROW), row.raw.rstrip(), "")
+                for row in ordered
+                if row.number != kept.number
+            ]
+        return out
+
+    samples = [" / ".join(_plain(row) for row in rows) for _, rows in conflicts[:6]]
+    first = conflicts[0]
+    values = dict(zip(table.columns, first[0], strict=True))
+    return ChoiceCase(
+        case_id=f"{CODE}:{table.file}:all:{len(conflicts)}",
+        notice_code=CODE,
+        column=WHOLE_ROW,
+        old_value="",
+        question=(
+            f"{len(conflicts)} keys of {table.file} have rows that differ. Every key keeps one row. "
+            "Which rule keeps the right rows?"
+        ),
+        candidates=[Candidate(value=name, label=text) for name, (text, _) in rules.items()],
+        cells=[Cell(table.file, first[1][0].number, values, WHOLE_ROW)],
+        context={"header": ",".join(table.header)[:300], "samples": " | ".join(samples)[:2000]},
+        per_candidate=edits,
     )
 
 

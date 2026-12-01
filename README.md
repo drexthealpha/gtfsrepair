@@ -52,6 +52,10 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes c
 | problems listed for the agency | 3,709 |
 <!-- /numbers -->
 
+<!-- numbers:key_note -->
+These runs were made without a Claude key, so every choice was left to the agency and counts as an error left.
+<!-- /numbers -->
+
 Every feed that is not at 0 errors is listed with its reasons in [`eval/results/`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).
 
 ## Try it in two minutes

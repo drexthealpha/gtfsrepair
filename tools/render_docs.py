@@ -343,7 +343,22 @@ def tab() -> str:
     return f"{data['host']}, {data['at'][:10]}.\n\n" + table(heads, rows)
 
 
+def key_note() -> str:
+    """Say when the committed runs made no Claude call."""
+    data = newest("eval/results", "compare-eval")
+    if data is None:
+        return ""
+    paid = sum(row["tools"]["gtfsrepair"].get("dollars", 0) for row in data["results"])
+    if paid > 0:
+        return f"Claude cost over the 20 eval feeds: ${paid:.2f}."
+    return (
+        "These runs were made without a Claude key, so every choice was left to the agency and "
+        "counts as an error left."
+    )
+
+
 BLOCKS = {
+    "key_note": key_note,
     "image": image,
     "tab": tab,
     "headline": headline,

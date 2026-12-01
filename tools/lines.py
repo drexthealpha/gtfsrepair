@@ -200,10 +200,10 @@ def relevance() -> Result:
         return "not measured", None
     rows = data["results"]
     mine = sum(row["product"]["errors_left"] for row in rows)
-    chat = sum(
-        row["errors_before"] if (left := row["bare"].get("errors_left")) is None else left
-        for row in rows
-    )
+    chat = 0
+    for row in rows:
+        left = row["bare"].get("errors_left")
+        chat += row["errors_before"] if left is None else left
     return (
         f"same {len(rows)} feeds: 1 step against 6; errors left {mine:,} against {chat:,}",
         mine < chat,

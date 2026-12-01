@@ -34,15 +34,17 @@ COLUMNS = (
 )
 
 
-def run_once(caller: Caller, ledger: SpendLedger | None) -> dict[str, Any]:
-    """Score every variant on every set."""
+def run_once(
+    caller: Caller, ledger: SpendLedger | None, variants: dict[str, Any]
+) -> dict[str, Any]:
+    """Score the variants on every set."""
     table: dict[str, Any] = {}
     for name in SETS:
         items = load(name)
         if not items:
             continue
         table[name] = {}
-        for variant, answer in VARIANTS.items():
+        for variant, answer in variants.items():
             ask = Asker(caller, ledger)
             answers: list[Given] = [answer(item["case"], ask) for item in items]
             table[name][variant] = score(items, answers)
@@ -62,6 +64,8 @@ def render(table: dict[str, Any]) -> str:
         lines.append("|---|" + "---:|" * len(COLUMNS))
         for variant, row in variants.items():
             lines.append(f"| {variant} | " + " | ".join(str(row[c]) for c in COLUMNS) + " |")
+        if "single_prompt" not in variants:
+            continue
         gain = {
             base: round(
                 (variants["product"]["accuracy"] or 0) - (variants[base]["accuracy"] or 0), 4
@@ -90,6 +94,7 @@ def main() -> int:
     parser.add_argument("--live", action="store_true", help="call Claude instead of replaying")
     parser.add_argument("--record", action="store_true", help="call Claude for missing cassettes")
     parser.add_argument("--runs", type=int, default=1)
+    parser.add_argument("--only-product", action="store_true", help="skip the baselines")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     ledger = None
@@ -98,7 +103,8 @@ def main() -> int:
     cassettes = CassetteCaller(ROOT / "cassettes", LiveCaller() if args.record else None)
     caller: Caller = LiveCaller() if args.live else cassettes
     try:
-        tables = [run_once(caller, ledger) for _ in range(args.runs if args.live else 1)]
+        chosen = {"product": VARIANTS["product"]} if args.only_product else VARIANTS
+        tables = [run_once(caller, ledger, chosen) for _ in range(args.runs if args.live else 1)]
     except CassetteMissingError as exc:
         sys.stdout.write(f"{exc.user_message} ({exc.detail})\n")
         return 1

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths: ["web/**", "tools/**", "rules/**", ".github/workflows/pages.yml"]
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -25,6 +26,14 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
+      - name: wait until the artifact is listed
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 40); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq .total_count)
+            [ "$n" -ge 1 ] && break; sleep 5
+          done
+          sleep 5
       - id: deploy
         uses: actions/deploy-pages@v4
   live:

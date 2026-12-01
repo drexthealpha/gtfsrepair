@@ -242,7 +242,8 @@ def bottleneck() -> Result:
     share = (before - left) / before
     return (
         f"{share:.2%} of {before:,} in-scope notices resolved on "
-        f"{data['feeds_done']} public feeds; {data['repaired_with_bad_certificate']} silent wrong outputs; every failure listed",
+        f"{data['feeds_done']} public feeds; {data['repaired_with_bad_certificate']} silent "
+        "wrong outputs; every failure listed",
         share > 0.982 and data["repaired_with_bad_certificate"] == 0,
     )
 
@@ -485,8 +486,8 @@ def page() -> str:
         text, beats = line.ours()
         verdict = "beats" if beats else ("not measured yet" if beats is None else "does not beat")
         out.append(
-            f"| {number} | {line.words} | [{line.best}]({line.url}) | {line.best_number} | {text} | "
-            f"`{line.command}` | {verdict} |"
+            f"| {number} | {line.words} | [{line.best}]({line.url}) | {line.best_number} "
+            f"| {text} | `{line.command}` | {verdict} |"
         )
     head = "| | Line | World-best artifact | Its number | Ours, measured | Command | Verdict |"
     return "\n".join([head, "|---:|---|---|---|---|---|---|", *out])

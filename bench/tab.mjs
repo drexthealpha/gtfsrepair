@@ -8,18 +8,25 @@ import { chromium } from "@playwright/test";
 const [url, out] = process.argv.slice(2);
 const browser = await chromium.launch();
 const rows = [];
-for (const label of ["cold", "warm"]) {
+const feeds = [
+  { label: "Lons, cold", name: /Lons/, before: "1,381" },
+  { label: "Lons, warm", name: /Lons/, before: "1,381" },
+  { label: "Big Blue Bus, warm", name: /Big Blue Bus/, before: "17" },
+];
+for (const { label, name, before } of feeds) {
   const page = rows.length ? rows.page : await browser.newPage();
   rows.page = page;
   await page.goto(url);
   const started = Date.now();
   const since = () => Math.round((Date.now() - started) / 100) / 10;
-  await page.getByRole("button", { name: /Big Blue Bus/ }).click();
+  await page.getByRole("button", { name }).click();
   await page.waitForURL(/job\.html\?run=/, { timeout: 120_000 });
   const row = { label, job_page_s: since() };
-  await page.waitForFunction(() => document.getElementById("before").textContent === "17", null, {
-    timeout: 400_000,
-  });
+  await page.waitForFunction(
+    (text) => document.getElementById("before").textContent === text,
+    before,
+    { timeout: 400_000 },
+  );
   row.errors_before_s = since();
   await page.waitForFunction(() => document.getElementById("after").textContent === "0", null, {
     timeout: 400_000,

@@ -39,9 +39,9 @@ test("a killed job resumes and skips its finished steps", async ({ page }, info)
   test.skip(info.project.name !== "laptop", "one live job is enough");
   test.setTimeout(900_000);
   await page.goto("./");
-  await page.getByRole("button", { name: /Big Blue Bus/ }).click();
+  await page.getByRole("button", { name: /Lons/ }).click();
   await page.waitForURL(/\/jobs\/j_|job\.html\?run=/, { timeout: 120_000 });
-  await expect(page.locator("#before")).toHaveText("17", { timeout: 400_000 });
+  await expect(page.locator("#before")).toHaveText("1,381", { timeout: 400_000 });
   await page.getByRole("button", { name: "Kill worker" }).click();
   await page.getByRole("button", { name: "Resume" }).click({ timeout: 120_000 });
   await expect(page.locator("#after")).toHaveText("0", { timeout: 400_000 });

@@ -57,11 +57,11 @@ faults:
 
 # 12 odd inputs against a running app
 edge-cases URL:
-    python -m eval.edge_cases.run --url {{URL}}
+    python -m eval.edge_cases.run --url {{ trim_start_match(URL, "URL=") }}
 
 # the choice step on recorded replies; LIVE=1 RUNS=3 calls Claude with your key
 eval LIVE="" RUNS="1":
-    python -m eval.run {{ if LIVE == "" { "" } else { "--live --runs " + RUNS } }}
+    python -m eval.run {{ if LIVE == "" { "" } else { "--live --runs " + trim_start_match(RUNS, "RUNS=") } }}
 
 # citation-correct, choice accuracy, notice-resolved and schema-valid rates
 eval-citations:
@@ -69,7 +69,7 @@ eval-citations:
 
 # the product against the fix tools on the eval feeds
 compare LOCK="eval/feeds/feeds.lock":
-    python -m eval.compare --lock {{LOCK}} --out out/compare.json
+    python -m eval.compare --lock {{ trim_start_match(LOCK, "LOCK=") }} --out out/compare.json
 
 # bare chat against the product
 chat-vs-product:
@@ -77,7 +77,7 @@ chat-vs-product:
 
 # the bench over the eval feeds against a running app
 bench URL:
-    python -m bench.bench --url {{URL}} --out out/bench.json
+    python -m bench.bench --url {{ trim_start_match(URL, "URL=") }} --out out/bench.json
 
 # everything a release needs
 test-all: ci

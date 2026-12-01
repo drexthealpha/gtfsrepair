@@ -29,6 +29,10 @@ jobs:
           BENCH_HOST: GitHub runner, 4 vCPU 16 GB
           BENCH_HEAP: 12g
           GTFSREPAIR_JOBS_PER_DAY: "1000"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
+          CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
+          CLAUDE_CAP_SHARES: "20"
         run: |
           python -m gtfsrepair.api.app > app.log &
           for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/readiness && break; sleep 1; done

@@ -1,0 +1,385 @@
+"""Writes every number of the README, the docs and the front page from committed results.
+
+A block between <!-- numbers:NAME --> and <!-- /numbers --> is replaced by what the results say.
+
+python -m tools.render_docs [--check]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+from gtfsrepair.repairs.scope import IN_SCOPE
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = ("README.md", "docs/LIMITS.md", "docs/METHOD.md", "docs/LINES.md", "docs/PRODUCTION.md")
+BLOCK = re.compile(r"(<!-- numbers:([a-z_0-9]+) -->\n).*?(<!-- /numbers -->)", re.S)
+Data = dict[str, Any]
+
+
+def newest(folder: str, prefix: str) -> Data | None:
+    """Return the newest committed result with a prefix."""
+    paths = sorted((ROOT / folder).glob(f"{prefix}-*.json"))
+    return json.loads(paths[-1].read_text(encoding="utf-8")) if paths else None
+
+
+def scan_summary() -> tuple[str, Data]:
+    """Return (folder, summary) of the newest committed scan."""
+    path = sorted((ROOT / "scan" / "results").iterdir())[-1]
+    return path.name, json.loads((path / "summary.json").read_text(encoding="utf-8"))
+
+
+def table(heads: list[str], rows: list[list[Any]]) -> str:
+    """Return a Markdown table; heads that start with # are number columns."""
+    line = "|" + "|".join("---:" if h.startswith("#") else "---" for h in heads) + "|"
+    out = ["| " + " | ".join(h.lstrip("#") for h in heads) + " |", line]
+    for row in rows:
+        cells = [f"{c:,}" if isinstance(c, int) else str(c) for c in row]
+        out.append("| " + " | ".join(cells) + " |")
+    return "\n".join(out)
+
+
+def national() -> tuple[Data, Data]:
+    """Return (the Netherlands entry, its tools)."""
+    data = newest("eval/results", "compare-national")
+    entry = (data or {"results": [{"tools": {}}]})["results"][0]
+    return entry, entry["tools"]
+
+
+def headline() -> str:
+    """The Netherlands before and after, led by trips lost and citations."""
+    entry, tools = national()
+    ours = tools["gtfsrepair"]
+    cited, total = (f"{int(n):,}" for n in ours["cited"].split(" of "))
+    return (
+        f"Netherlands national feed: {ours['trips_lost']} of {ours['trips_before']:,} trips lost. "
+        f"{cited} of {total} changes cited. Certificate {ours['certificate']}. "
+        f"Errors {entry['errors_before']:,} to {ours['errors_left']:,}; "
+        f"{ours['agency_decisions']:,} places are left to the agency."
+    )
+
+
+def compare_rows(tools: Data, before: int) -> list[list[Any]]:
+    """Return one row per tool: trips lost, cited, certificate, errors left, dollars."""
+    rows = []
+    for name, row in tools.items():
+        none = row.get("errors_left") is None
+        rows.append(
+            [
+                name,
+                "no output" if none else row["trips_lost"],
+                row.get("cited", "none"),
+                row.get("certificate", "none"),
+                before if none else row["errors_left"],
+                f"{row.get('dollars', 0):.2f}",
+            ]
+        )
+    return rows
+
+
+HEADS = ["tool", "#trips lost", "#changes cited", "#certificate", "#errors left", "#dollars"]
+
+
+def compare_national() -> str:
+    """The Netherlands, every tool."""
+    entry, tools = national()
+    return table(HEADS, compare_rows(tools, entry["errors_before"]))
+
+
+def totals(prefix: str) -> list[list[Any]]:
+    """Return one row per tool over all feeds of a comparison."""
+    data = newest("eval/results", prefix)
+    if data is None:
+        return []
+    sums: dict[str, list[int]] = {}
+    feeds = len(data["results"])
+    for entry in data["results"]:
+        for name, row in entry["tools"].items():
+            one = sums.setdefault(name, [0, 0, 0, 0, 0, 0])
+            none = row.get("errors_left") is None
+            left = entry["errors_before"] if none else row["errors_left"]
+            one[0] += left == 0
+            one[1] += 0 if none else row["trips_lost"]
+            one[2] += left
+            one[3] += row.get("certificate") == "verifies"
+            cited = re.findall(r"\d+", row.get("cited", "") or "")
+            one[4] += int(cited[0]) if len(cited) == 2 else 0
+            one[5] += int(cited[1]) if len(cited) == 2 else 0
+    return [
+        [name, f"{s[0]} of {feeds}", s[1], f"{s[4]:,} of {s[5]:,}" if s[5] else "none", s[3], s[2]]
+        for name, s in sums.items()
+    ]
+
+
+TOTALS = [
+    "tool",
+    "#feeds at 0 errors",
+    "#trips lost",
+    "#changes cited",
+    "#certificates that verify",
+    "#errors left",
+]
+
+
+def compare_eval() -> str:
+    """The 20 eval feeds, every tool."""
+    return table(TOTALS, totals("compare-eval"))
+
+
+def compare_heldout() -> str:
+    """The held-out feeds, every tool."""
+    return table(TOTALS, totals("compare-heldout"))
+
+
+def scan() -> str:
+    """The scan line."""
+    _, data = scan_summary()
+    done = newest("eval/results", "repair")
+    text = (
+        f"{data['feeds_failing']:,} of {data['feeds_validated']:,} public feeds fail the official "
+        f"validator v9.0.0 ({data['scanned_at'][:10]})."
+    )
+    if done:
+        text += (
+            f" {done['in_scope_only_repaired']:,} of the {done['in_scope_only_feeds']:,} that fail "
+            "only on codes in scope were brought to 0 errors. Trips lost: "
+            f"{done['trips_lost']:,} of {done['trips']:,}. Certificates that verify: "
+            f"{done['certificates_verify']:,} of {done['certificates']:,}."
+        )
+    return text
+
+
+def codes() -> str:
+    """The per-code table of the scan and the repair run."""
+    _, data = scan_summary()
+    done = newest("eval/results", "repair") or {"codes": {}}
+    rows = []
+    for code, entry in data["codes"].items():
+        mine = done["codes"].get(code)
+        rows.append(
+            [
+                f"`{code}`",
+                entry["feeds"],
+                entry["notices"],
+                entry["trips_in_feeds"],
+                f"{mine['feeds_cleared']:,} of {mine['feeds']:,}"
+                if mine and code in IN_SCOPE
+                else "not in scope",
+            ]
+        )
+    heads = ["notice code", "#failing feeds", "#notices", "#trips in them", "#feeds cleared of it"]
+    return table(heads, rows)
+
+
+def reliability() -> str:
+    """The reliability numbers of the repair run."""
+    done = newest("eval/results", "repair")
+    if done is None:
+        return ""
+    before, left = done["in_scope_notices_before"], done["in_scope_notices_after"]
+    share = 100 * (before - left) / before
+    rows = [
+        ["in-scope notices resolved", f"{before - left:,} of {before:,} ({share:.2f}%)"],
+        [
+            "feeds with only in-scope codes brought to 0 errors",
+            f"{done['in_scope_only_repaired']} of {done['in_scope_only_feeds']}",
+        ],
+        [
+            "feeds with only shape_dist_traveled codes brought to 0 errors",
+            f"{done['shape_only_repaired']} of {done['shape_only_feeds']}",
+        ],
+        ["trips lost", f"{done['trips_lost']:,} of {done['trips']:,}"],
+        ["changes cited", f"{done['changes_cited']:,} of {done['changes']:,}"],
+        ["certificates that verify", f"{done['certificates_verify']} of {done['certificates']}"],
+        [
+            "feeds marked repaired whose certificate fails",
+            str(done["repaired_with_bad_certificate"]),
+        ],
+        ["problems listed for the agency", f"{done['agency_decisions']:,}"],
+    ]
+    return table(["measure", "#result"], rows)
+
+
+def choices() -> str:
+    """The choice step against its baselines."""
+    data = newest("eval/results", "choices")
+    if data is None:
+        return ""
+    parts = []
+    for name, variants in data["tables"][0].items():
+        first = next(iter(variants.values()))
+        rows = [
+            [
+                variant,
+                f"{row['right']} of {row['value_labels']}",
+                row["agency_decisions"],
+                row["silent_wrong"],
+                f"{row['removed_left_to_agency']} of {row['removed_labels']}",
+                row["invalid_values"],
+                row["claude_calls"],
+                f"{row['dollars']:.3f}",
+            ]
+            for variant, row in variants.items()
+        ]
+        heads = [
+            f"{name} ({first['cases']} cases)",
+            "#right",
+            "#left to the agency",
+            "#wrong",
+            "#removals left to the agency",
+            "#values not in the feed",
+            "#calls",
+            "#dollars",
+        ]
+        parts.append(table(heads, rows))
+    return "\n\n".join(parts)
+
+
+def load() -> str:
+    """The load test."""
+    data = newest("bench/results", "load")
+    if data is None:
+        return ""
+    rows = [
+        [
+            row["jobs_at_once"],
+            row["errors"],
+            row["p50_s"],
+            row["p99_s"],
+            row["jobs_per_hour"],
+            row["checkpoints_per_second"],
+            row["peak_memory_mb"],
+            f"{row['dollars_per_feed']:.4f}",
+        ]
+        for row in data["levels"]
+    ]
+    heads = [
+        "#jobs at once",
+        "#errors",
+        "#p50 s",
+        "#p99 s",
+        "#jobs per hour",
+        "#checkpoints per s",
+        "#peak MB",
+        "#dollars per feed",
+    ]
+    return f"{data['host']}, {data['at'][:10]}, Big Blue Bus.\n\n" + table(heads, rows)
+
+
+def bench() -> str:
+    """The bench over the eval feeds and the national feeds."""
+    data = newest("bench/results", "bench")
+    if data is None:
+        return ""
+    s = data["summary"]
+    rows = [[key.replace("_", " "), value] for key, value in s.items()]
+    large = [row for row in data["rows"] if row["zip_mb"] >= 40]
+    big = [
+        [
+            row["feed_id"],
+            row["zip_mb"],
+            row.get("total_s", ""),
+            " to ".join(f"{n:,}" for n in row.get("errors", [])) or row.get("why", ""),
+        ]
+        for row in large
+    ]
+    return (
+        f"{data['host']}, {data['at'][:10]}.\n\n"
+        + table(["measure", "#result"], rows)
+        + "\n\n"
+        + table(["large feed", "#zip MB", "#total s", "#errors"], big)
+    )
+
+
+BLOCKS = {
+    "headline": headline,
+    "compare_national": compare_national,
+    "compare_eval": compare_eval,
+    "compare_heldout": compare_heldout,
+    "scan": scan,
+    "codes": codes,
+    "reliability": reliability,
+    "choices": choices,
+    "load": load,
+    "bench": bench,
+}
+
+
+def fill(text: str) -> str:
+    """Return a page with every block rendered."""
+
+    def one(match: re.Match[str]) -> str:
+        body = BLOCKS[match.group(2)]()
+        return f"{match.group(1)}{body}\n{match.group(3)}"
+
+    return BLOCK.sub(one, text)
+
+
+def front() -> str:
+    """Return web/results.json."""
+    entry, tools = national()
+    _, data = scan_summary()
+    done = newest("eval/results", "repair") or {"codes": {}}
+    body = {
+        "headline": {
+            "text": headline(),
+            "rows": [
+                {
+                    "name": row[0],
+                    "trips_lost": row[1],
+                    "cited": row[2],
+                    "certificate": row[3],
+                    "errors_left": row[4],
+                    "dollars": row[5],
+                }
+                for row in compare_rows(tools, entry["errors_before"])
+            ],
+            "job": {"id": "netherlands", "name": "Open the Netherlands job"},
+        },
+        "scan": {
+            "text": scan(),
+            "codes": [
+                {
+                    "code": code,
+                    "feeds": one["feeds"],
+                    "trips": one["trips_in_feeds"],
+                    "repaired": f"{mine['feeds_cleared']:,} of {mine['feeds']:,}"
+                    if (mine := done["codes"].get(code))
+                    else "",
+                }
+                for code, one in data["codes"].items()
+                if code in IN_SCOPE
+            ],
+        },
+    }
+    return json.dumps(body, indent=1) + "\n"
+
+
+def main() -> int:
+    """Render, or check that everything is rendered."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    check = parser.parse_args().check
+    wanted = {ROOT / "web" / "results.json": front()}
+    for name in PAGES:
+        path = ROOT / name
+        if path.exists():
+            wanted[path] = fill(path.read_text(encoding="utf-8"))
+    stale = []
+    for path, body in wanted.items():
+        if path.exists() and path.read_text(encoding="utf-8") == body:
+            continue
+        stale.append(path.relative_to(ROOT).as_posix())
+        if not check:
+            path.write_text(body, encoding="utf-8", newline="\n")
+    sys.stdout.write(("stale: " if check else "wrote: ") + (", ".join(stale) or "nothing") + "\n")
+    return 1 if check and stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,126 @@
+{
+ "headline": {
+  "text": "Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes cited. Certificate verifies. Errors 19,809 to 23; 23 places are left to the agency.",
+  "rows": [
+   {
+    "name": "gtfsrepair",
+    "trips_lost": 0,
+    "cited": "42173 of 42173",
+    "certificate": "verifies",
+    "errors_left": 23,
+    "dollars": "0.00"
+   },
+   {
+    "name": "gtfs-guru --fix",
+    "trips_lost": "no output",
+    "cited": "none",
+    "certificate": "none",
+    "errors_left": 19809,
+    "dollars": "0.00"
+   },
+   {
+    "name": "gtfs-guru --fix-unsafe",
+    "trips_lost": "no output",
+    "cited": "none",
+    "certificate": "none",
+    "errors_left": 19809,
+    "dollars": "0.00"
+   },
+   {
+    "name": "gtfstidy -e -D",
+    "trips_lost": 0,
+    "cited": "none",
+    "certificate": "none",
+    "errors_left": 19809,
+    "dollars": "0.00"
+   }
+  ],
+  "job": {
+   "id": "netherlands",
+   "name": "Open the Netherlands job"
+  }
+ },
+ "scan": {
+  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01).",
+  "codes": [
+   {
+    "code": "decreasing_or_equal_stop_time_distance",
+    "feeds": 140,
+    "trips": 5514733,
+    "repaired": ""
+   },
+   {
+    "code": "trip_distance_exceeds_shape_distance",
+    "feeds": 118,
+    "trips": 2293899,
+    "repaired": ""
+   },
+   {
+    "code": "block_trips_with_overlapping_stop_times",
+    "feeds": 90,
+    "trips": 13187193,
+    "repaired": ""
+   },
+   {
+    "code": "equal_shape_distance_diff_coordinates",
+    "feeds": 56,
+    "trips": 3029067,
+    "repaired": ""
+   },
+   {
+    "code": "point_near_origin",
+    "feeds": 38,
+    "trips": 10222772,
+    "repaired": ""
+   },
+   {
+    "code": "duplicate_key",
+    "feeds": 37,
+    "trips": 1512545,
+    "repaired": ""
+   },
+   {
+    "code": "missing_required_field",
+    "feeds": 31,
+    "trips": 911565,
+    "repaired": ""
+   },
+   {
+    "code": "foreign_key_violation",
+    "feeds": 25,
+    "trips": 548258,
+    "repaired": ""
+   },
+   {
+    "code": "missing_required_column",
+    "feeds": 16,
+    "trips": 484098,
+    "repaired": ""
+   },
+   {
+    "code": "decreasing_shape_distance",
+    "feeds": 8,
+    "trips": 580650,
+    "repaired": ""
+   },
+   {
+    "code": "invalid_line_ending",
+    "feeds": 4,
+    "trips": 7228,
+    "repaired": ""
+   },
+   {
+    "code": "stop_time_timepoint_without_times",
+    "feeds": 4,
+    "trips": 56540,
+    "repaired": ""
+   },
+   {
+    "code": "invalid_currency_amount",
+    "feeds": 1,
+    "trips": 14323,
+    "repaired": ""
+   }
+  ]
+ }
+}

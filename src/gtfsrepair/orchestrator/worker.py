@@ -17,10 +17,11 @@ from pathlib import Path
 
 from gtfsrepair.agent.factory import make_chooser
 from gtfsrepair.config import Settings
-from gtfsrepair.errors import GtfsRepairError, JobKilledError
+from gtfsrepair.errors import GtfsRepairError, JobKilledError, ValidatorOutOfMemoryError
 from gtfsrepair.jsonlog import setup_logging
 from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner
 from gtfsrepair.orchestrator.graph import Graph, JobInput
+from gtfsrepair.orchestrator.queue import Queue
 from gtfsrepair.orchestrator.remote import HttpLedger
 from gtfsrepair.protocol import JobStatus
 from gtfsrepair.store.blobs import BlobStore
@@ -85,6 +86,8 @@ def run_box_job(job_id: str, settings: Settings) -> int:
         log.warning("job failed", extra={"job_id": job_id, "code": exc.code})
         db.add_event(job_id, "error", exc.user_message)
         db.set_job(job_id, status=JobStatus.FAILED, result=json.dumps(exc.as_dict()))
+        if isinstance(exc, ValidatorOutOfMemoryError) and settings.can_dispatch:
+            Queue(settings, db).send_to_runner(job_id)
     finally:
         stop.set()
         db.drop_lease(job_id, owner)

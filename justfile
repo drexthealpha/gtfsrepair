@@ -25,7 +25,7 @@ test-invariants:
     pytest tests/invariants -v -rA
 
 # what CI runs
-ci: lint schemas-check test check-no-hardcode
+ci: lint schemas-check numbers-check test check-no-hardcode
 
 # export the protocol models to schemas/*.json
 schemas:
@@ -42,3 +42,44 @@ check-no-hardcode:
 # kill a job halfway and resume it
 kill-resume:
     pytest tests/orchestrator -v -rA
+
+# write every number of the docs and the front page from committed results
+numbers:
+    python -m tools.render_docs
+
+# fail when a number is not what the results say
+numbers-check:
+    python -m tools.render_docs --check
+
+# force each upstream fault: FAULT=503x2, 400, 529 or timeout, or all
+faults:
+    python -m scripts.faults
+
+# 12 odd inputs against a running app
+edge-cases URL:
+    python -m eval.edge_cases.run --url {{URL}}
+
+# the choice step on recorded replies; LIVE=1 RUNS=3 calls Claude with your key
+eval LIVE="" RUNS="1":
+    python -m eval.run {{ if LIVE == "" { "" } else { "--live --runs " + RUNS } }}
+
+# citation-correct, choice accuracy, notice-resolved and schema-valid rates
+eval-citations:
+    python -m eval.citations --live
+
+# the product against the fix tools on the eval feeds
+compare LOCK="eval/feeds/feeds.lock":
+    python -m eval.compare --lock {{LOCK}} --out out/compare.json
+
+# bare chat against the product
+chat-vs-product:
+    python -m eval.chat_vs_product
+
+# the bench over the eval feeds against a running app
+bench URL:
+    python -m bench.bench --url {{URL}} --out out/bench.json
+
+# everything a release needs
+test-all: ci
+    npm run lint
+    npm run typecheck

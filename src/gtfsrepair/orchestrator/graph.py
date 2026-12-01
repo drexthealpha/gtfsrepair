@@ -169,7 +169,11 @@ class Graph:
                 kept.decisions, kept.answers = tried.decisions, tried.answers
                 break
             check = partial(self._check, tried.files, _gone(tried), profile)
-            self.nodes.run(number, "invariants", check)
+            try:
+                self.nodes.run(number, "invariants", check)
+            except InvariantBrokenError as exc:
+                self.nodes.say("invariants", exc.user_message)
+                break
             again = partial(self._validate, tried.files, size)
             after = self.nodes.run(number, "revalidate", again)
             self.nodes.say("revalidate", f"round {number}: {_total(after)} errors")

@@ -1,1 +1,153 @@
+Live app, no sign-up: https://drexthealpha.github.io/gtfsrepair/
+
+[![ci](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml) [![e2e](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml) [![pages](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml) ![coverage gate](https://img.shields.io/badge/coverage%20gate-85%25-informational)
+
+| Folder | What is in it |
+|---|---|
+| [`web/`](web) | pages: form, job, trace; runs the whole job in the visitor's tab |
+| [`src/gtfsrepair/api/`](src/gtfsrepair/api) | public API, health, limits, fault switch |
+| [`src/gtfsrepair/orchestrator/`](src/gtfsrepair/orchestrator) | state machine, checkpoints, rounds, queue, runners, certificate |
+| [`src/gtfsrepair/validator/`](src/gtfsrepair/validator) | official validator JAR v9.0.0, streaming row reader, no-loss checks |
+| [`src/gtfsrepair/repairs/`](src/gtfsrepair/repairs) | one deterministic tool per notice family, rule lookup |
+| [`src/gtfsrepair/agent/`](src/gtfsrepair/agent), [`prompts/`](prompts) | Claude choices and explanations, spend ledger |
+| [`src/gtfsrepair/store/`](src/gtfsrepair/store) | SQLite, checkpoints, files by sha256 |
+| [`tools/verify_certificate.py`](tools/verify_certificate.py) | re-checks a certificate without our code |
+| [`eval/`](eval), [`scan/`](scan), [`bench/`](bench) | owned data: catalog scan, eval and held-out feeds, real choice cases, load tests, every result |
+
 # gtfsrepair
+
+**The bottleneck:** a transit agency's GTFS feed fails the official validator, and someone has to find and fix thousands of rows by hand without losing a trip. Paste the feed; get it back valid, with every trip kept, every change cited to the GTFS rule, and a certificate anyone can re-check.
+
+For transit agencies that publish GTFS Schedule feeds, and for the riders who read those feeds in trip planning apps. Google tells agencies: "Validation errors are critical blocking issues that you must fix before Google can correctly process your feed" ([source](https://support.google.com/transitpartners/answer/1095482)). Google runs its own checks; this project uses the MobilityData validator.
+
+<!-- numbers:headline -->
+Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes cited. Certificate verifies. Errors 19,809 to 23; 23 places are left to the agency.
+<!-- /numbers -->
+
+<!-- numbers:compare_national -->
+| tool | trips lost | changes cited | certificate | errors left | dollars |
+|---|---:|---:|---:|---:|---:|
+| gtfsrepair | 0 | 42173 of 42173 | verifies | 23 | 0.00 |
+| gtfs-guru --fix | no output | none | none | 19,809 | 0.00 |
+| gtfs-guru --fix-unsafe | no output | none | none | 19,809 | 0.00 |
+| gtfstidy -e -D | 0 | none | none | 19,809 | 0.00 |
+<!-- /numbers -->
+
+"No output" means the tool wrote no repaired feed, so the errors are the ones in the input. Command lines are in [`eval/compare.py`](eval/compare.py).
+
+<!-- numbers:scan -->
+551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01).
+<!-- /numbers -->
+
+<!-- numbers:reliability -->
+
+<!-- /numbers -->
+
+Every feed that is not at 0 errors is listed with its reasons in [`eval/results/`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).
+
+## Try it in two minutes
+
+Open the live app and press **Big Blue Bus, 17 errors**. The job runs in your own tab: Python runs the state machine, Java runs the unmodified official validator JAR. Nothing is uploaded. Press **Kill worker**, then **Resume**: finished steps are skipped. Press **Verify this certificate**.
+
+On your machine (Python 3.12 or newer, Java 17 or newer):
+
+```sh
+pip install -q -e .
+gtfsrepair repair https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip --sha256 715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf --out out
+python tools/verify_certificate.py out/input.zip out/output.zip out/changes.json out/certificate.json
+```
+
+The last line is `PASS`. The same code serves the app:
+
+```sh
+python -m gtfsrepair.api.app &
+curl -s --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:8080/health/readiness
+kill %1
+```
+
+## How it works
+
+```text
+fetch > unpack_guard > profile > validate > plan
+  > rounds of: repair(family) > claude_choose(case) > apply(family) > invariants > revalidate
+  > certify > deliver > claude_explain
+```
+
+1. The official validator reports the errors. Our own checkers read every row, because the report exports at most 1,000 notices per code.
+2. A deterministic tool computes a value from data already in the feed (geometry, schedule, identical rows).
+3. When the rule allows 2 or more values, Claude picks one from a closed list of candidates. It cannot write a value. Low confidence goes to the agency.
+4. The validator runs again. Up to 5 rounds; a round that makes things worse is dropped.
+5. The certificate ties input, output, change list and validator together by sha256. [`docs/METHOD.md`](docs/METHOD.md) has the method, what it builds on, and what is new.
+
+**The obvious approach and why not.** The obvious way to make an invalid feed valid is to delete or blank what is wrong, or to let a model rewrite the rows. Deleting loses trips. A model that writes values freely can write a value the feed does not hold. This project computes, or chooses from values that already fit, and checks its own output in a loop until the validator agrees.
+
+**Why each AI feature is there.** No model call is made for geometry or identical rows. Tool calls with a strict schema: the reply is read by code. Retrieval (`lookup_rule`): at most 3 rule sentences, only for the notice in question, each with a link that opens. Explanations run after the verdict and never block it.
+
+## The choice step, measured
+
+Labels come from the agencies: dataset N fails, the same feed's next dataset does not, and what the agency wrote there is the answer ([`eval/choices/real`](eval/choices/real), built by [`eval/build_real_cases.py`](eval/build_real_cases.py)).
+
+<!-- numbers:choices -->
+
+<!-- /numbers -->
+
+```sh
+python -m eval.run
+```
+
+replays recorded replies offline. `python -m eval.run --live --runs 3` calls Claude with your key and prints the spread.
+
+## The 20 eval feeds
+
+Drawn by rule with a seed, not picked ([`eval/draw.py`](eval/draw.py)).
+
+<!-- numbers:compare_eval -->
+| tool | feeds at 0 errors | trips lost | changes cited | certificates that verify | errors left |
+|---|---:|---:|---:|---:|---:|
+<!-- /numbers -->
+
+## Check it yourself
+
+```sh
+pytest tests/invariants -v -rA
+python -m scripts.faults
+pytest tests/orchestrator -v
+```
+
+| Question | Where |
+|---|---|
+| What must always be true, and which test proves it | [`docs/INVARIANTS.md`](docs/INVARIANTS.md) |
+| One diagram, 8 boxes | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| Every failure, what the system does, the exact message | [`docs/FAILURES.md`](docs/FAILURES.md) |
+| Limits, goals, what breaks first | [`docs/LIMITS.md`](docs/LIMITS.md) |
+| Running it in production | [`docs/PRODUCTION.md`](docs/PRODUCTION.md) |
+| Every rubric line with its measurement | [`docs/LINES.md`](docs/LINES.md) |
+| Every source | [`docs/SOURCES.md`](docs/SOURCES.md) |
+
+## Limits stated up front
+
+- A problem whose answer is not in the feed is listed for the agency. Nothing is guessed and nothing is deleted.
+- In the browser a feed may be up to 25 MB. Larger feeds run on a GitHub runner or a server.
+- The browser has no Claude key. It replays recorded replies for the demo feeds; other choices go to the agency.
+- A place computed between two stops is an estimate, and its change says so.
+
+## Credits
+
+All code in this repository was written from 1 Dec 2026 for this hackathon. It builds on:
+
+| Part | Use | Licence |
+|---|---|---|
+| [MobilityData gtfs-validator 9.0.0](https://github.com/MobilityData/gtfs-validator) | the official verdict | Apache-2.0 |
+| [GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/) | the rule sentences quoted in citations | Apache-2.0 |
+| [Mobility Database](https://mobilitydatabase.org/) | catalog, dated datasets, reports | feeds belong to their agencies |
+| [Anthropic Claude](https://www.anthropic.com/) `claude-sonnet-5-5`, `claude-haiku-5-5` and the [Python SDK](https://github.com/anthropics/anthropic-sdk-python) | choices and explanations | API terms; SDK MIT |
+| [FastAPI](https://github.com/fastapi/fastapi), [Uvicorn](https://github.com/encode/uvicorn), [python-multipart](https://github.com/Kludex/python-multipart) | server | MIT, BSD-3, Apache-2.0 |
+| [Pydantic](https://github.com/pydantic/pydantic), [HTTPX](https://github.com/encode/httpx) | schemas, HTTP | MIT, BSD-3 |
+| [Pyodide](https://pyodide.org/) | Python in the browser | MPL-2.0 |
+| [CheerpJ](https://cheerpj.com/) | Java in the browser. Built with CheerpJ | Community licence |
+| [pytest](https://pytest.org), [coverage](https://coverage.readthedocs.io), [Ruff](https://github.com/astral-sh/ruff), [mypy](https://mypy-lang.org), [deptry](https://deptry.com), [just](https://just.systems), [Hatchling](https://hatch.pypa.io) | tests, lint, types, build | open source |
+| [Playwright](https://playwright.dev), [ESLint](https://eslint.org), [TypeScript](https://www.typescriptlang.org) | browser tests, web lint and types | open source |
+| [gtfstidy](https://github.com/patrickbr/gtfstidy), [gtfs-guru](https://github.com/abasis-ltd/gtfs.guru) | baselines in the comparison tables, run unmodified | GPL-2.0, Apache-2.0 |
+| Claude Code | used while writing this code | |
+
+Licence: [MIT](LICENSE).

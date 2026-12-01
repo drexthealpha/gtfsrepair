@@ -152,5 +152,6 @@ class NodeRunner:
         }
 
     def say(self, node: str, text: str) -> None:
-        """Add one line to the job page."""
-        self.ledger.event(self.job_id, node, text)
+        """Add one line to the job page; a skipped node said its line before."""
+        if node not in self.skipped or node in self.ran:
+            self.ledger.event(self.job_id, node, text)

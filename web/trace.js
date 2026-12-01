@@ -3,7 +3,8 @@ import { call, el, fill, footer, num, root, show, site, which } from "./lib.js";
 
 const job = which();
 el("home").setAttribute("href", root);
-el("job-link").setAttribute("href", job.recorded ? `job.html?id=${job.id}` : `/jobs/${job.id}`);
+const back = { server: `/jobs/${job.id}`, recorded: `job.html?id=${job.id}`, tab: `job.html?run=${job.id}` };
+el("job-link").setAttribute("href", back[job.kind]);
 
 /** @param {any} trace */
 function draw(trace) {
@@ -31,8 +32,11 @@ function draw(trace) {
 }
 
 try {
-  if (job.recorded) {
+  if (job.kind === "recorded") {
     draw((await call(`${root}recorded/${job.id}/job.json`)).trace);
+  } else if (job.kind === "tab") {
+    const { readJob } = await import("./tabjob.js");
+    draw((await readJob(job.id, (text) => (el("summary").textContent = text))).trace);
   } else {
     const again = async () => {
       const trace = await call(`/api/jobs/${job.id}/trace`);

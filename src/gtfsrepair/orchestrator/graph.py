@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import tempfile
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from pathlib import Path
@@ -53,6 +54,16 @@ class Chooser(Protocol):
         """Return one sentence per change group."""
 
 
+Check = Callable[[FeedState, ValidatorLimits], Report]
+
+
+def run_validator(feed: FeedState, limits: ValidatorLimits) -> Report:
+    """Run the official validator on this machine."""
+    with tempfile.TemporaryDirectory(dir=feed.blobs.root) as work:
+        folder = feed.materialize(Path(work) / "feed")
+        return validate(folder, Path(work) / "out", limits)
+
+
 @dataclass
 class JobInput:
     """What a job starts from: a URL or a stored upload, and limits."""
@@ -72,6 +83,7 @@ class Graph:
     nodes: NodeRunner
     blobs: BlobStore
     chooser: Chooser
+    check: Check = run_validator
     delivered: dict[str, str] = field(default_factory=dict)
     original: dict[str, str] = field(default_factory=dict)
 
@@ -138,11 +150,8 @@ class Graph:
         return feed_facts(lambda name: feed.path(name) if feed.has(name) else None)
 
     def _validate(self, files: dict[str, str], size: int) -> NodeOutput:
-        with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
-            folder = FeedState(self.blobs, files).materialize(Path(work) / "feed")
-            limits = self.job.limits or limits_for(size)
-            report = validate(folder, Path(work) / "out", limits)
-        return NodeOutput(asdict(report))
+        limits = self.job.limits or limits_for(size)
+        return NodeOutput(asdict(self.check(FeedState(self.blobs, files), limits)))
 
     def _rounds(
         self, progress: Progress, before: dict[str, Any], profile: dict[str, Any], size: int

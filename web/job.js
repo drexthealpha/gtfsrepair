@@ -4,10 +4,11 @@ import { add, call, clear, el, fill, footer, link, num, root, show, site, which 
 const job = which();
 const api = `/api/jobs/${job.id}`;
 const FILES = ["output.zip", "changes.json", "certificate.json", "agency_decisions.json"];
+const PAGE = 50;
 let seen = 0;
 let shown = 0;
-/** @type {any} */
-let recorded = null;
+/** @type {any[]} */
+let held = [];
 
 /** @param {Record<string, number>} errors */
 const total = (errors) => Object.values(errors ?? {}).reduce((a, b) => a + b, 0);
@@ -17,8 +18,8 @@ function draw(data) {
   el("source").textContent = data.request?.feed_url || data.request?.name || data.job_id;
   const result = data.result ?? {};
   const running = data.status === "running" || data.status === "queued";
-  el("kill").hidden = !running || job.recorded;
-  el("resume").hidden = job.recorded || !(data.status === "killed" || data.status === "failed");
+  el("kill").hidden = !running || job.kind === "recorded";
+  el("resume").hidden = job.kind !== "server" || !["killed", "failed"].includes(data.status);
   if (result.error) show(result.error.message);
   if (data.status !== "done") return;
   el("before").textContent = num(total(result.errors_before));
@@ -27,7 +28,7 @@ function draw(data) {
   el("trips").textContent = `${num(now)} of ${num(was)} trips kept · ${num(result.changes)} changes`;
   el("verify").hidden = false;
   codes(result);
-  files();
+  void files();
 }
 
 /** @param {any} result */
@@ -41,46 +42,61 @@ function codes(result) {
   );
 }
 
-function files() {
+async function files() {
   const box = el("files");
   if (box.childElementCount) return;
   for (const name of FILES) {
-    const href = job.recorded ? `${root}recorded/${job.id}/${name}` : `${api}/files/${name}`;
+    if (job.kind === "tab") {
+      const { readFile } = await import("./tabjob.js");
+      const bytes = await readFile(job.id, name);
+      const made = link(box, name, "./");
+      made.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
+      made.download = `${job.id}-${name}`;
+      made.className = "button";
+      continue;
+    }
+    const href = job.kind === "recorded" ? `${root}recorded/${job.id}/${name}` : `${api}/files/${name}`;
+    if (job.kind === "recorded") {
+      const there = await fetch(href, { method: "HEAD" });
+      if (!there.ok) continue;
+    }
     link(box, name, href).className = "button";
   }
 }
 
 /** @param {{seq: number, node: string, text: string}[]} events */
 function log(events) {
-  const last = events.filter((item) => item.node === "validate" || item.node === "revalidate");
-  const first = last[0]?.text.match(/^([\d,]+) errors/);
-  if (first?.[1] && el("before").textContent === "…") el("before").textContent = first[1];
   for (const item of events) {
+    if (item.seq <= seen) continue;
+    const first = item.node === "validate" ? item.text.match(/^([\d,]+) errors/) : null;
+    if (first?.[1] && el("before").textContent === "…") el("before").textContent = first[1];
     const line = add(el("log"), "li");
     add(line, "span", item.node, "mono");
     add(line, "span", item.text);
-    seen = Math.max(seen, item.seq);
+    seen = item.seq;
   }
 }
 
-async function changes() {
-  const page = job.recorded
-    ? { changes: recorded.changes.slice(shown, shown + 50) }
-    : await call(`${api}/changes?start=${shown}`);
-  const count = recorded?.job.result.changes ?? (await call(api)).result.changes;
+/** @param {number} count */
+async function changes(count) {
+  const page =
+    job.kind === "server"
+      ? (await call(`${api}/changes?start=${shown}`)).changes
+      : held.slice(shown, shown + PAGE);
   el("changes-section").hidden = count === 0;
   el("changes-title").textContent = `${num(count)} changes`;
-  for (const item of page.changes) change(item);
-  shown += page.changes.length;
-  el("more").hidden = page.changes.length === 0 || shown >= count;
+  for (const item of page) change(item);
+  shown += page.length;
+  const last = job.kind === "server" ? count : held.length;
+  el("more").hidden = page.length === 0 || shown >= last;
 }
 
 /** @param {any} item */
 function change(item) {
   const box = add(el("changes"), "div", "", "change");
   const head = add(box, "div");
-  add(head, "b", `${item.file} row ${item.csv_row_number} `);
-  add(head, "span", item.field === "*" ? "whole row" : item.field, "mono");
+  add(head, "b", item.csv_row_number ? `${item.file} row ${item.csv_row_number} ` : `${item.file} new row `);
+  if (item.field !== "*") add(head, "span", item.field, "mono");
   const values = add(box, "div", "", "values");
   if (item.old_value) add(values, "del", item.old_value);
   values.append(" → ");
@@ -96,7 +112,7 @@ function change(item) {
     const labels = item.candidates.map((/** @type {any} */ c) => c.label).join(" / ");
     add(box, "div", `chosen by ${item.model} from: ${labels}`);
   }
-  if (!job.recorded) {
+  if (job.kind === "server") {
     const wrong = add(box, "button", "Wrong fix");
     wrong.addEventListener("click", async () => {
       await call(`${api}/feedback/${item.change_id}`, { method: "POST" }).catch(show);
@@ -117,28 +133,42 @@ function decisions(items) {
   );
 }
 
+/** @param {string} text */
+function say(text) {
+  const box = el("progress");
+  box.hidden = !text;
+  box.textContent = text;
+}
+
+/** @param {string} name @returns {Promise<Uint8Array>} */
+async function bytesOf(name) {
+  if (job.kind === "tab") return (await import("./tabjob.js")).readFile(job.id, name);
+  const reply = await fetch(`${root}recorded/${job.id}/${name}`);
+  if (!reply.ok) throw new Error(`This feed is too large for a browser. Run: python tools/verify_certificate.py`);
+  return new Uint8Array(await reply.arrayBuffer());
+}
+
 async function verify() {
   clear();
   const button = /** @type {HTMLButtonElement} */ (el("verify"));
   const out = el("verify-output");
   button.disabled = true;
-  out.hidden = false;
-  out.textContent = "…";
   try {
-    if (job.recorded) {
-      const { verifyInBrowser } = await import("./verify.js");
-      out.textContent = await verifyInBrowser(job.id, (/** @type {string} */ t) => {
-        out.textContent = t;
-      });
-    } else {
+    if (job.kind === "server") {
+      out.textContent = "…";
       const done = await call(`${api}/verify`, { method: "POST" });
       out.textContent = `${done.output}${done.seconds} s`;
+    } else {
+      const { verifyInBrowser } = await import("./verify.js");
+      out.textContent = await verifyInBrowser(bytesOf, say);
     }
+    out.hidden = false;
     out.className = /\bPASS\b/.test(out.textContent) ? "pass" : "fail";
   } catch (error) {
     out.hidden = true;
     show(error);
   } finally {
+    say("");
     button.disabled = false;
   }
 }
@@ -150,7 +180,7 @@ async function poll() {
     draw(data);
     if (data.status === "done") {
       if (shown === 0) {
-        await changes();
+        await changes(data.result.changes);
         const asked = await fetch(`${api}/files/agency_decisions.json`);
         decisions(await asked.json());
       }
@@ -164,28 +194,80 @@ async function poll() {
   setTimeout(poll, 700);
 }
 
-for (const name of ["kill", "resume"]) {
-  el(name).addEventListener("click", async () => {
-    clear();
-    await call(`${api}/${name}`, { method: "POST" }).catch(show);
-    setTimeout(poll, 300);
-  });
+/** @param {any} page */
+function drawTab(page) {
+  log(page.events);
+  draw(page.job);
+  if (page.want !== "done" && page.job.status !== "done") return;
+  say("");
+  held = page.changes ?? [];
+  if (shown === 0) void changes(page.job.result.changes);
+  decisions(page.decisions ?? []);
+}
+
+async function inTab() {
+  const { readJob, runJob } = await import("./tabjob.js");
+  const start = async () => {
+    el("resume").hidden = true;
+    await runJob(job.id, say, drawTab).catch((error) => {
+      say("");
+      show(error);
+    });
+  };
+  const page = await readJob(job.id, say);
+  const fresh = page.trace.nodes.length === 0;
+  drawTab(page);
+  say("");
+  el("kill").addEventListener("click", () => location.reload());
+  if (page.job.status === "done" || page.job.status === "failed") return;
+  if (fresh) {
+    await start();
+    return;
+  }
+  el("kill").hidden = true;
+  el("resume").hidden = false;
+  const kept = page.trace.nodes.length;
+  add(add(el("log"), "li"), "span", `Worker killed. ${kept} finished steps are kept.`);
+  el("resume").addEventListener("click", start);
+}
+
+if (job.kind === "server") {
+  for (const name of ["kill", "resume"]) {
+    el(name).addEventListener("click", async () => {
+      clear();
+      await call(`${api}/${name}`, { method: "POST" }).catch(show);
+      setTimeout(poll, 300);
+    });
+  }
 }
 el("verify").addEventListener("click", verify);
-el("more").addEventListener("click", () => void changes());
+el("more").addEventListener("click", () => {
+  const text = el("changes-title").textContent ?? "0";
+  void changes(Number(text.replace(/\D/g, "")));
+});
 el("home").setAttribute("href", root);
-el("trace-link").setAttribute(
-  "href",
-  job.recorded ? `trace.html?id=${job.id}` : `/jobs/${job.id}/trace`,
-);
-
-if (job.recorded) {
-  recorded = await call(`${root}recorded/${job.id}/job.json`);
-  log(recorded.events);
-  draw(recorded.job);
-  await changes();
-  decisions(recorded.decisions);
-} else {
-  await poll();
-}
+const traces = {
+  server: `/jobs/${job.id}/trace`,
+  recorded: `trace.html?id=${job.id}`,
+  tab: `trace.html?run=${job.id}`,
+};
+el("trace-link").setAttribute("href", traces[job.kind]);
 footer(await site());
+
+try {
+  if (job.kind === "recorded") {
+    const data = await call(`${root}recorded/${job.id}/job.json`);
+    held = data.changes;
+    log(data.events);
+    draw(data.job);
+    await changes(data.job.result.changes);
+    decisions(data.decisions);
+  } else if (job.kind === "tab") {
+    await inTab();
+  } else {
+    await poll();
+  }
+} catch (error) {
+  say("");
+  show(error);
+}

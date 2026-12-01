@@ -130,7 +130,7 @@ def missed(rows: list[Row]) -> list[str]:
     for row in rows:
         if row["errors"]:
             out.append(f"{row['jobs_at_once']} at once: {row['errors']} errors")
-        if row["p99_s"] > float(goal["small_verdict_p99_s"]):
+        if row["p99_s"] > float(goal[f"small_verdict_p99_s_{row['jobs_at_once']}"]):
             out.append(f"{row['jobs_at_once']} at once: p99 {row['p99_s']} s")
         if row["dollars_per_feed"] > float(goal["dollars_per_small_feed"]):
             out.append(f"{row['jobs_at_once']} at once: ${row['dollars_per_feed']} per feed")

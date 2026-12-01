@@ -20,8 +20,8 @@ from typing import Any
 
 from eval.choices import Asker
 from eval.compare import trips_of
-from gtfsrepair.agent.caller import LiveCaller
 from gtfsrepair.agent.claude import SONNET
+from gtfsrepair.agent.live import LiveCaller
 from gtfsrepair.agent.spend import Caps, SpendLedger
 from gtfsrepair.cli import repair
 from gtfsrepair.errors import GtfsRepairError

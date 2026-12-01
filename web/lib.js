@@ -121,12 +121,14 @@ export function footer(here) {
 }
 
 /**
- * The job this page shows.
- * @returns {{id: string, recorded: boolean}}
+ * The job this page shows: on the server, recorded, or in this tab.
+ * @returns {{id: string, kind: "server" | "recorded" | "tab"}}
  */
 export function which() {
   const parts = location.pathname.split("/jobs/");
-  if (parts[1]) return { id: parts[1].split("/")[0] ?? "", recorded: false };
-  const id = new URLSearchParams(location.search).get("id") ?? "";
-  return { id: id.replace(/[^A-Za-z0-9_-]/g, ""), recorded: true };
+  if (parts[1]) return { id: parts[1].split("/")[0] ?? "", kind: "server" };
+  const query = new URLSearchParams(location.search);
+  const clean = (/** @type {string | null} */ text) => (text ?? "").replace(/[^A-Za-z0-9_-]/g, "");
+  if (query.has("run")) return { id: clean(query.get("run")), kind: "tab" };
+  return { id: clean(query.get("id")), kind: "recorded" };
 }

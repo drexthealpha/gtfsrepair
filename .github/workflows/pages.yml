@@ -27,3 +27,18 @@ jobs:
         with: { path: site }
       - id: deploy
         uses: actions/deploy-pages@v4
+  live:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npx playwright test
+        env:
+          E2E_URL: https://drexthealpha.github.io/gtfsrepair/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live-report, path: playwright-report }

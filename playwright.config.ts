@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // E2E_URL is the live address; without it the tests start the app from this folder.
-const url = process.env["E2E_URL"];
+const url = process.env["E2E_URL"] || undefined;
 
 export default defineConfig({
   testDir: "e2e",

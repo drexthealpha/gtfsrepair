@@ -1,0 +1,151 @@
+"""Runs the same job inside a browser tab (Pyodide). The validator JAR runs beside it in JavaScript.
+
+`step` runs the state machine until it needs a validator report it does not have, and returns the
+zip to validate. The page validates it, hands back the report, and calls `step` again: the job
+starts over and skips every finished node, the same way a killed worker resumes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from gtfsrepair.agent.caller import Caller, CassetteCaller, FaultCaller
+from gtfsrepair.agent.claude import SONNET, ClaudeChooser
+from gtfsrepair.agent.spend import Caps, SpendLedger
+from gtfsrepair.errors import GtfsRepairError
+from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner
+from gtfsrepair.orchestrator.graph import Graph, JobInput
+from gtfsrepair.protocol import JobStatus
+from gtfsrepair.repairs.changes import expand, read_changes
+from gtfsrepair.store.blobs import BlobStore
+from gtfsrepair.store.db import Database
+from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator.runner import Report, ValidatorLimits, read_report
+
+OWNER = "tab"
+SHOWN = 1_000
+FAULT_CALLS = 3
+
+
+class NeedsReportError(Exception):
+    """The job needs the validator's report on a feed."""
+
+    def __init__(self, key: str, path: Path) -> None:
+        super().__init__(key)
+        self.key = key
+        self.path = path
+
+
+class BrowserJob:
+    """One job in one tab. Everything lives under `root`, which the page keeps between visits."""
+
+    def __init__(self, root: str, job_id: str, recorded: str = "") -> None:
+        self.root = Path(root)
+        self.job_id = job_id
+        self.reports = self.root / "reports"
+        self.reports.mkdir(parents=True, exist_ok=True)
+        self.db = Database(self.root / "gtfsrepair.db")
+        self.blobs = BlobStore(self.root / "blobs")
+        self.recorded = Path(recorded or self.root / "cassettes")
+
+    def create(self, feed_zip: str, name: str, fault: str = "") -> None:
+        """Store the input and add the job."""
+        digest = self.blobs.put(Path(feed_zip))
+        self.db.add_job(self.job_id, OWNER, {"upload": digest, "name": name, "fault": fault})
+        self.db.add_event(self.job_id, "queue", "Running in this browser tab.")
+
+    def _check(self, feed: FeedState, _limits: ValidatorLimits) -> Report:
+        """Return a stored report, or ask the page for it."""
+        body = json.dumps(sorted(feed.files.items()))
+        key = hashlib.sha256(body.encode()).hexdigest()
+        path = self.reports / f"{key}.json"
+        if path.exists():
+            return read_report(path)
+        target = self.root / "validate.zip"
+        feed.write_zip(target)
+        raise NeedsReportError(key, target)
+
+    def put_report(self, key: str, text: str) -> None:
+        """Store the report the page got from the validator."""
+        (self.reports / f"{key}.json").write_text(text, encoding="utf-8")
+
+    def _chooser(self, fault: str) -> ClaudeChooser:
+        """Replay recorded Claude replies; a choice never recorded goes to the agency."""
+        caller: Caller = CassetteCaller(self.recorded)
+        if fault in {"429", "529", "timeout"}:
+            caller = FaultCaller(caller, fault, SONNET, FAULT_CALLS)
+        return ClaudeChooser(caller, SpendLedger(self.db, Caps(1.0, 1.0)))
+
+    def step(self) -> str:
+        """Run until a report is needed or the job ends; return JSON for the page."""
+        job = self.db.job(self.job_id)
+        if job["status"] == JobStatus.DONE:
+            return self._page("done")
+        self.db.drop_lease(self.job_id)
+        self.db.take_lease(self.job_id, OWNER, 3600)
+        self.db.set_job(self.job_id, status=JobStatus.RUNNING)
+        nodes = NodeRunner(self.job_id, LocalLedger(self.db, self.blobs), self.blobs)
+        nodes.owns_job = lambda: self.db.lease_owner(self.job_id) == OWNER
+        start = JobInput(self.job_id, upload_sha256=job["request"]["upload"])
+        chooser = self._chooser(job["request"].get("fault", ""))
+        graph = Graph(start, nodes, self.blobs, chooser, self._check)
+        try:
+            result = graph.run()
+        except NeedsReportError as need:
+            return self._page("validate", key=need.key, zip=str(need.path))
+        except GtfsRepairError as exc:
+            self.db.add_event(self.job_id, "error", exc.user_message)
+            self.db.set_job(self.job_id, status=JobStatus.FAILED, result=json.dumps(exc.as_dict()))
+            return self._page("failed")
+        done = result.model_dump() | {"files": graph.delivered}
+        self.db.set_job(self.job_id, status=JobStatus.DONE, result=json.dumps(done))
+        return self._page("done")
+
+    def state(self) -> str:
+        """Return where the job stands, without running it."""
+        return self._page("")
+
+    def _page(self, want: str, **extra: str) -> str:
+        """Return the job, its lines and its trace."""
+        job = self.db.job(self.job_id)
+        page: dict[str, Any] = {
+            "want": want,
+            "job": {
+                "job_id": self.job_id,
+                "status": job["status"],
+                "place": "this browser tab",
+                "request": job["request"],
+                "result": job["result"],
+            },
+            "events": [item.model_dump() for item in self.db.events(self.job_id)],
+            "trace": {
+                "job_id": self.job_id,
+                "status": job["status"],
+                "place": "this browser tab",
+                "nodes": self.db.checkpoints(self.job_id),
+            },
+            **extra,
+        }
+        files = job["result"].get("files")
+        if files:
+            page["changes"] = self._changes(files["changes.json"])
+            asked = self.blobs.path(files["agency_decisions.json"])
+            page["decisions"] = json.loads(asked.read_text(encoding="utf-8"))
+        return json.dumps(page)
+
+    def _changes(self, digest: str) -> list[dict[str, Any]]:
+        rules, lines = read_changes(self.blobs.path(digest))
+        found: list[dict[str, Any]] = []
+        for line in lines:
+            if len(found) >= SHOWN:
+                break
+            found.append(expand(line, rules).model_dump(mode="json"))
+        return found
+
+    def file(self, name: str) -> str:
+        """Return the path of a delivered file."""
+        files = self.db.job(self.job_id)["result"]["files"]
+        return str(self.blobs.path(files[name]))

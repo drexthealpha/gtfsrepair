@@ -1,43 +1,35 @@
 // @ts-check
-// Runs tools/verify_certificate.py, unchanged, in the visitor's own browser with Pyodide.
-// Every check runs except the last one, which needs Java; the command for that one is printed.
+// Runs tools/verify_certificate.py, unchanged, in this tab, then the official validator JAR on the
+// output, and compares its errors with the certificate.
 
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.28.0/full/";
+import { loadPython, runValidator } from "./engine.js";
+
 const NAMES = ["input.zip", "output.zip", "changes.json", "certificate.json"];
 
-/** @type {Promise<any> | null} */
-let engine = null;
-
-function load() {
-  engine ??= import(/* @vite-ignore */ `${PYODIDE}pyodide.mjs`).then((m) =>
-    m.loadPyodide({ indexURL: PYODIDE }),
-  );
-  return engine;
-}
-
 /**
- * @param {string} id
+ * @param {(name: string) => Promise<Uint8Array>} read
  * @param {(text: string) => void} say
  * @returns {Promise<string>}
  */
-export async function verifyInBrowser(id, say) {
-  say("loading Python into this page");
-  const py = await load();
+export async function verifyInBrowser(read, say) {
+  const py = await loadPython(say);
   py.FS.mkdirTree("/v/rules");
-  const wanted = NAMES.map((name) => [`recorded/${id}/${name}`, `/v/${name}`]);
-  wanted.push(["verify_certificate.py", "/v/verify_certificate.py"]);
-  wanted.push(["reference.json", "/v/rules/reference.json"]);
-  for (const [from, to] of wanted) {
-    say(`reading ${from}`);
-    const reply = await fetch(`./${from}`);
-    if (!reply.ok) throw new Error(`${from} is not published for this job; download and run the script.`);
-    py.FS.writeFile(to, new Uint8Array(await reply.arrayBuffer()));
+  /** @type {Record<string, Uint8Array>} */
+  const files = {};
+  for (const name of NAMES) {
+    files[name] = await read(name);
+    py.FS.writeFile(`/v/${name}`, files[name]);
   }
-  say("replaying every change");
+  const script = await fetch("./verify_certificate.py").then((r) => r.text());
+  const rules = await fetch("./reference.json").then((r) => r.text());
+  py.FS.writeFile("/v/verify_certificate.py", script);
+  py.FS.writeFile("/v/rules/reference.json", rules);
+  say("Replaying every change");
+  await new Promise((done) => setTimeout(done, 30));
   /** @type {string[]} */
   const lines = [];
   py.setStdout({ batched: (/** @type {string} */ line) => lines.push(line) });
-  await py.runPythonAsync(`
+  py.runPython(`
 import sys, runpy
 sys.argv = ["verify_certificate.py", *("/v/" + n for n in ${JSON.stringify(NAMES)}),
             "--rules", "/v/rules/reference.json", "--skip-validator"]
@@ -46,8 +38,19 @@ try:
 except SystemExit:
     pass
 `);
-  return (
-    `${lines.join("\n")}\n\nran in this browser; to rerun the official validator too:\n` +
-    `python verify_certificate.py ${NAMES.join(" ")}`
-  );
+  py.setStdout({});
+  if (lines.at(-1) !== "PASS") return lines.join("\n");
+  lines.pop();
+  const report = JSON.parse(await runValidator(files["output.zip"] ?? new Uint8Array(), say));
+  /** @type {Record<string, number>} */
+  const found = {};
+  for (const n of report.notices) if (n.severity === "ERROR") found[n.code] = n.totalNotices;
+  const sealed = JSON.parse(new TextDecoder().decode(files["certificate.json"])).errors_after;
+  const same =
+    Object.keys(found).length === Object.keys(sealed).length &&
+    Object.entries(found).every(([code, count]) => sealed[code] === count);
+  const total = Object.values(found).reduce((a, b) => a + b, 0);
+  lines.push(`validator ${report.summary.validatorVersion}: ${total} errors`);
+  lines.push(same ? "PASS" : `MISMATCH: the certificate states ${JSON.stringify(sealed)}`);
+  return lines.join("\n");
 }

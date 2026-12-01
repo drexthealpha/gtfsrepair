@@ -1,4 +1,4 @@
-"""Sends one request to Claude: live through the Anthropic SDK, or from a cassette."""
+"""Sends one request to Claude from a cassette, fails on purpose, and maps every failure."""
 
 from __future__ import annotations
 
@@ -7,8 +7,6 @@ import json
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Protocol
-
-import anthropic
 
 from gtfsrepair.errors import (
     GtfsRepairError,
@@ -22,7 +20,6 @@ from gtfsrepair.errors import (
 )
 from gtfsrepair.http.client import Failure, parse_retry_after, should_retry
 
-TIMEOUT_S = 60.0
 TOO_LARGE, TOO_MANY = 413, 429
 AUTH = frozenset({401, 403})
 
@@ -32,24 +29,6 @@ class Caller(Protocol):
 
     def send(self, request: dict[str, Any]) -> dict[str, Any]:
         """Return {content, stop_reason, model, usage, request_id}."""
-
-
-class LiveCaller:
-    """The Anthropic SDK with its own retries off. The SDK alone reads the key."""
-
-    def __init__(self) -> None:
-        self.client = anthropic.Anthropic(max_retries=0, timeout=TIMEOUT_S)
-
-    def send(self, request: dict[str, Any]) -> dict[str, Any]:
-        """Make one attempt."""
-        message = self.client.messages.create(**request)
-        return {
-            "content": [block.model_dump(mode="json") for block in message.content],
-            "stop_reason": message.stop_reason,
-            "model": message.model,
-            "usage": [message.usage.input_tokens, message.usage.output_tokens],
-            "request_id": message._request_id or "",
-        }
 
 
 def request_key(request: dict[str, Any]) -> str:
@@ -131,26 +110,25 @@ class NoKeyCaller:
         raise ModelNotConfiguredError(str(request["model"]))
 
 
-def _error_type(exc: anthropic.APIStatusError) -> str:
-    body = exc.body if isinstance(exc.body, dict) else {}
-    error = body.get("error")
-    return str(error.get("type", "")) if isinstance(error, dict) else ""
-
-
 def classify_claude(exc: Exception) -> Failure:
-    """Map SDK exceptions to typed errors and say which may be tried again."""
-    if isinstance(exc, (anthropic.APITimeoutError, UpstreamTimeoutFaultError)):
-        return Failure(retry=True, retry_after=None, error=UpstreamTimeoutError(str(exc)))
-    if isinstance(exc, anthropic.APIConnectionError):
-        return Failure(retry=True, retry_after=None, error=UpstreamUnavailableError(str(exc)))
-    if isinstance(exc, anthropic.APIStatusError):
-        text = f"{_error_type(exc)} {exc.message}"
-        return classify_status(exc.status_code, exc.response.headers, text)
-    if isinstance(exc, FaultError):
-        return classify_status(exc.status, exc.headers, str(exc))
+    """Map a failed call to a typed error and say which may be tried again.
+
+    SDK exceptions are read by shape, so this module also loads where the SDK is not installed.
+    """
     if isinstance(exc, GtfsRepairError):
         return Failure(retry=False, retry_after=None, error=exc)
-    setup = isinstance(exc, anthropic.AnthropicError)
+    if isinstance(exc, FaultError):
+        return classify_status(exc.status, exc.headers, str(exc))
+    names = {kind.__name__ for kind in type(exc).__mro__}
+    if names & {"APITimeoutError", "UpstreamTimeoutFaultError"}:
+        return Failure(retry=True, retry_after=None, error=UpstreamTimeoutError(str(exc)))
+    if "APIConnectionError" in names:
+        return Failure(retry=True, retry_after=None, error=UpstreamUnavailableError(str(exc)))
+    if "APIStatusError" in names:
+        response = getattr(exc, "response")  # noqa: B009 - checked by name above
+        text = f"{getattr(exc, 'body', '')} {exc}"
+        return classify_status(response.status_code, response.headers, text)
+    setup = "AnthropicError" in names
     error = ModelNotConfiguredError if setup else GtfsRepairError
     return Failure(retry=False, retry_after=None, error=error(type(exc).__name__))
 

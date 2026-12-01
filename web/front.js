@@ -18,9 +18,8 @@ form.addEventListener("submit", async (event) => {
   const fault = new URLSearchParams(location.search).get("fault") ?? "";
   try {
     if (!live) {
-      const title = encodeURIComponent(`repair: ${url.value}`.slice(0, 200));
-      const body = encodeURIComponent(url.value);
-      location.assign(`${here.repo}/issues/new?template=repair.yml&title=${title}&feed_url=${body}`);
+      const zip = await fetchFeed(url.value, demo?.sha256 ?? "");
+      if (zip) await inTab(zip, url.value, fault);
       return;
     }
     open(
@@ -33,14 +32,72 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     show(error);
   } finally {
+    say("");
     go.disabled = false;
   }
 });
+
+/** @param {string} text */
+function say(text) {
+  const box = el("progress");
+  box.hidden = !text;
+  box.textContent = text;
+}
+
+/**
+ * Downloads a feed into this tab; a feed too large for a tab goes to a runner.
+ * @param {string} address
+ * @param {string} sha256
+ * @returns {Promise<Uint8Array | null>}
+ */
+async function fetchFeed(address, sha256) {
+  say("Downloading the feed");
+  const { MAX_ZIP } = await import("./tabjob.js");
+  /** @type {Response} */
+  let reply;
+  try {
+    reply = await fetch(address);
+  } catch {
+    throw new Error("The feed URL did not return a file to this browser. Download it and choose the zip.");
+  }
+  if (!reply.ok) throw new Error("The feed URL did not return a file. Check the address and try again.");
+  if (Number(reply.headers.get("content-length") ?? 0) > MAX_ZIP) {
+    const title = encodeURIComponent(`repair: ${address}`.slice(0, 200));
+    location.assign(
+      `${here.repo}/issues/new?template=repair.yml&title=${title}&feed_url=${encodeURIComponent(address)}`,
+    );
+    return null;
+  }
+  const bytes = new Uint8Array(await reply.arrayBuffer());
+  if (sha256) {
+    const found = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const text = [...found].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (text !== sha256) throw new Error("The downloaded feed does not match its pinned sha256, so it was refused.");
+  }
+  return bytes;
+}
+
+/**
+ * @param {Uint8Array} zip
+ * @param {string} name
+ * @param {string} fault
+ */
+async function inTab(zip, name, fault) {
+  const { createJob, MAX_ZIP } = await import("./tabjob.js");
+  if (zip.length > MAX_ZIP) throw new Error("The feed is larger than the limit in docs/LIMITS.md.");
+  location.assign(`job.html?run=${await createJob(zip, name, fault, say)}`);
+}
 
 el("file").addEventListener("change", async () => {
   clear();
   const picked = /** @type {HTMLInputElement} */ (el("file")).files?.[0];
   if (!picked) return;
+  if (!live) {
+    const bytes = new Uint8Array(await picked.arrayBuffer());
+    await inTab(bytes, picked.name, "").catch(show);
+    say("");
+    return;
+  }
   const body = new FormData();
   body.append("feed", picked);
   body.append("name", picked.name);
@@ -56,7 +113,7 @@ for (const demo of demos) {
     form.requestSubmit();
   });
 }
-el("upload-row").hidden = !live;
+el("upload-row").hidden = false;
 
 /** @param {any} data */
 function headline(data) {

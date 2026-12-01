@@ -9,9 +9,10 @@ import argparse
 import json
 import shutil
 import sys
+import zipfile
 from pathlib import Path
 
-from gtfsrepair.validator.runner import JAR_SHA256, VERSION
+from gtfsrepair.validator.runner import JAR_SHA256, VERSION, jar_path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/drexthealpha/gtfsrepair"
@@ -28,6 +29,13 @@ def main() -> int:
     shutil.copytree(ROOT / "web", args.out, dirs_exist_ok=True)
     shutil.copyfile(ROOT / "tools" / "verify_certificate.py", args.out / "verify_certificate.py")
     shutil.copyfile(ROOT / "rules" / "reference.json", args.out / "reference.json")
+    with zipfile.ZipFile(args.out / "gtfsrepair.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted((ROOT / "src" / "gtfsrepair").rglob("*.py")):
+            archive.write(path, f"gtfsrepair/{path.relative_to(ROOT / 'src' / 'gtfsrepair')}")
+        for folder in ("rules", "prompts"):
+            for path in sorted((ROOT / folder).iterdir()):
+                archive.write(path, f"gtfsrepair/{folder}/{path.name}")
+    shutil.copyfile(jar_path(), args.out / f"gtfs-validator-{VERSION}-cli.jar")
     site = {
         "api": args.api,
         "repo": REPO,

@@ -15,7 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from eval.choices import ROOT, VARIANTS, Asker, Given, load, score
-from gtfsrepair.agent.caller import Caller, CassetteCaller, CassetteMissingError, LiveCaller
+from gtfsrepair.agent.caller import Caller, CassetteCaller, CassetteMissingError
+from gtfsrepair.agent.live import LiveCaller
 from gtfsrepair.agent.spend import Caps, SpendLedger
 from gtfsrepair.errors import GtfsRepairError
 from gtfsrepair.store.db import Database

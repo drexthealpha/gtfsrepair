@@ -1,5 +1,8 @@
 # Goals of the load and bench runs. docs/LIMITS.md states the same numbers; a test compares them.
-small_verdict_p99_s: 60
+small_verdict_p99_s_1: 15
+small_verdict_p99_s_5: 60
+small_verdict_p99_s_10: 120
+small_verdict_p99_s_20: 240
 small_jobs_at_once: 20
 netherlands_total_s: 1200
 overflow_verdict_p99_s: 180

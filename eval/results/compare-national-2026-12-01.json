@@ -1,0 +1,56 @@
+{
+ "at": "2026-12-01T19:02Z",
+ "results": [
+  {
+   "feed_id": "mdb-1077",
+   "errors_before": 19809,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "42173 of 42173",
+     "certificate": "verifies",
+     "agency_decisions": 23,
+     "dollars": 0.0,
+     "seconds": 1053.4,
+     "trips_before": 1161859,
+     "trips_lost": 0,
+     "errors_left": 23,
+     "error_codes": {
+      "point_near_origin": 23
+     }
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 35.8,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 34.4,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 189.6,
+     "trips_before": 1161859,
+     "trips_lost": 0,
+     "errors_left": 19809,
+     "error_codes": {
+      "decreasing_or_equal_stop_time_distance": 19576,
+      "point_near_origin": 233
+     }
+    }
+   }
+  }
+ ]
+}

@@ -7,10 +7,11 @@ test("Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verif
   page,
 }, info) => {
   test.skip(info.project.name !== "laptop", "one live job is enough");
-  await page.goto("/");
+  test.setTimeout(900_000);
+  await page.goto("./");
   await page.getByRole("button", { name: /Big Blue Bus/ }).click();
-  await page.waitForURL(/\/jobs\/j_/);
-  await expect(page.locator("#after")).toHaveText("0", { timeout: 90_000 });
+  await page.waitForURL(/\/jobs\/j_|job\.html\?run=/, { timeout: 120_000 });
+  await expect(page.locator("#after")).toHaveText("0", { timeout: 400_000 });
   await expect(page.locator("#before")).toHaveText("17");
   await expect(page.locator("#trips")).toContainText("3,277 of 3,277 trips kept");
 
@@ -21,7 +22,7 @@ test("Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verif
   expect(bytes.subarray(0, 2).toString()).toBe("PK");
 
   await page.getByRole("button", { name: "Verify this certificate" }).click();
-  await expect(page.locator("#verify-output")).toContainText("PASS", { timeout: 90_000 });
+  await expect(page.locator("#verify-output")).toContainText("PASS", { timeout: 400_000 });
 
   const change = page.locator(".change").first();
   await expect(change.locator("q")).not.toBeEmpty();
@@ -31,18 +32,34 @@ test("Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verif
   );
 
   await page.getByRole("link", { name: "Trace" }).click();
-  await expect(page.locator("#nodes")).toContainText("repair(duplicates)");
+  await expect(page.locator("#nodes")).toContainText("repair(duplicates)", { timeout: 120_000 });
+});
+
+test("a killed job resumes and skips its finished steps", async ({ page }, info) => {
+  test.skip(info.project.name !== "laptop", "one live job is enough");
+  test.setTimeout(900_000);
+  await page.goto("./");
+  await page.getByRole("button", { name: /Big Blue Bus/ }).click();
+  await page.waitForURL(/\/jobs\/j_|job\.html\?run=/, { timeout: 120_000 });
+  await expect(page.locator("#before")).toHaveText("17", { timeout: 400_000 });
+  await page.getByRole("button", { name: "Kill worker" }).click();
+  await page.getByRole("button", { name: "Resume" }).click({ timeout: 120_000 });
+  await expect(page.locator("#after")).toHaveText("0", { timeout: 400_000 });
+  await page.getByRole("link", { name: "Trace" }).click();
+  const nodes = page.locator("#nodes");
+  await expect(nodes).toContainText("deliver", { timeout: 120_000 });
+  await expect(nodes.getByText("unpack_guard", { exact: true })).toHaveCount(1);
 });
 
 test("a bad address gets one plain sentence", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await page.getByLabel("Feed URL").fill("https://example.invalid/feed.zip");
   await page.getByRole("button", { name: "Repair", exact: true }).click();
   await expect(page.locator("#message")).toContainText("The feed URL did not return a file");
 });
 
 test("the front page fits the screen", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const wide = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

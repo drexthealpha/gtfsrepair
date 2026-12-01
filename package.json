@@ -1,0 +1,19 @@
+{
+  "name": "gtfsrepair-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint --max-warnings=0 web e2e",
+    "typecheck": "tsc --noEmit",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.20.0"
+  }
+}

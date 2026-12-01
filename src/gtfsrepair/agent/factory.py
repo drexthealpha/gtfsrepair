@@ -4,16 +4,25 @@ from __future__ import annotations
 
 import os
 
-from gtfsrepair.agent.caller import LiveCaller
-from gtfsrepair.agent.claude import ClaudeChooser
+from gtfsrepair.agent.caller import Caller, FaultCaller, LiveCaller, NoKeyCaller
+from gtfsrepair.agent.claude import SONNET, ClaudeChooser
 from gtfsrepair.agent.nokey import NoKeyChooser
 from gtfsrepair.agent.spend import Caps, SpendLedger
 from gtfsrepair.orchestrator.graph import Chooser
 from gtfsrepair.store.db import Database
 
+CALL_FAULTS = frozenset({"429", "529", "timeout"})
+FAULT_CALLS = 3
 
-def make_chooser(db: Database) -> Chooser:
+
+def make_chooser(db: Database, fault: str = "") -> Chooser:
     """Return the chooser for this host. Only checks that a key exists, never its value."""
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        return NoKeyChooser()
-    return ClaudeChooser(LiveCaller(), SpendLedger(db, Caps.from_env()))
+        if fault not in CALL_FAULTS:
+            return NoKeyChooser()
+        caller: Caller = NoKeyCaller()
+    else:
+        caller = LiveCaller()
+    if fault in CALL_FAULTS:
+        caller = FaultCaller(caller, fault, SONNET, FAULT_CALLS)
+    return ClaudeChooser(caller, SpendLedger(db, Caps.from_env()))

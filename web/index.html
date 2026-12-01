@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>gtfsrepair</title>
+    <meta
+      name="description"
+      content="Paste a transit feed URL. Get it back passing the official validator, every trip kept, every change cited."
+    />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./">gtfsrepair</a>
+      <nav><a href="https://github.com/drexthealpha/gtfsrepair">Code</a></nav>
+    </header>
+    <main>
+      <h1>Paste a transit feed. Get it back valid, every trip kept, every change cited.</h1>
+      <form class="repair" id="form">
+        <input
+          type="url"
+          id="url"
+          name="url"
+          required
+          aria-label="Feed URL"
+          placeholder="https://…/gtfs.zip"
+        />
+        <button class="main" type="submit" id="go">Repair</button>
+      </form>
+      <div class="row" id="demos"></div>
+      <div class="row" id="upload-row" hidden>
+        <input type="file" id="file" accept=".zip" aria-label="Feed zip" />
+      </div>
+      <p id="message" role="status" class="fail" hidden></p>
+
+      <section id="headline" hidden>
+        <p class="big" id="headline-text"></p>
+        <div class="scroll"><table id="compare"></table></div>
+        <div class="row" id="headline-links"></div>
+      </section>
+
+      <section id="scan" hidden>
+        <p class="big" id="scan-text"></p>
+        <div class="scroll"><table id="codes"></table></div>
+      </section>
+
+      <section id="recorded" hidden>
+        <h2>Recorded jobs</h2>
+        <div class="scroll"><table id="jobs"></table></div>
+      </section>
+    </main>
+    <footer id="footer"></footer>
+    <script type="module" src="front.js"></script>
+  </body>
+</html>

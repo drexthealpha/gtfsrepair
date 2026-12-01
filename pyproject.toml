@@ -29,6 +29,8 @@ packages = ["src/gtfsrepair"]
 [tool.hatch.build.targets.wheel.force-include]
 "rules" = "gtfsrepair/rules"
 "prompts" = "gtfsrepair/prompts"
+"web" = "gtfsrepair/web"
+"tools/verify_certificate.py" = "gtfsrepair/tools/verify_certificate.py"
 
 [tool.ruff]
 line-length = 100

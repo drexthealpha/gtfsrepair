@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -22,7 +23,7 @@ from gtfsrepair.errors import (
 from gtfsrepair.http.client import Failure, parse_retry_after, should_retry
 
 TIMEOUT_S = 60.0
-TOO_LARGE, TOO_MANY, BAD, SERVER = 413, 429, 400, 500
+TOO_LARGE, TOO_MANY = 413, 429
 AUTH = frozenset({401, 403})
 
 
@@ -89,48 +90,83 @@ class CassetteCaller:
         return reply
 
 
+class FaultError(Exception):
+    """What the fault switch raises in place of an answer from the Claude API."""
+
+    def __init__(self, status: int, headers: dict[str, str]) -> None:
+        super().__init__(f"fault {status}")
+        self.status = status
+        self.headers = headers
+
+
+class FaultCaller:
+    """Fails the first `count` calls to one model with a chosen status, then passes calls on."""
+
+    def __init__(self, inner: Caller, fault: str, model: str, count: int) -> None:
+        self.inner = inner
+        self.fault = fault
+        self.model = model
+        self.left = count
+
+    def send(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Fail or pass on."""
+        if request["model"] != self.model or self.left <= 0:
+            return self.inner.send(request)
+        self.left -= 1
+        if self.fault == "timeout":
+            raise UpstreamTimeoutFaultError
+        headers = {"retry-after": "2"} if self.fault == "429" else {}
+        raise FaultError(int(self.fault), headers)
+
+
+class UpstreamTimeoutFaultError(Exception):
+    """A simulated timeout."""
+
+
+class NoKeyCaller:
+    """Stands where the live caller would be on a host without a key."""
+
+    def send(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Refuse."""
+        raise ModelNotConfiguredError(str(request["model"]))
+
+
 def _error_type(exc: anthropic.APIStatusError) -> str:
     body = exc.body if isinstance(exc.body, dict) else {}
     error = body.get("error")
     return str(error.get("type", "")) if isinstance(error, dict) else ""
 
 
-def _is_spend_limit(exc: anthropic.APIStatusError) -> bool:
-    text = f"{exc.message} {_error_type(exc)}"
-    return "enforced_spend_limit_reached" in text or "API usage limits" in text
-
-
 def classify_claude(exc: Exception) -> Failure:
     """Map SDK exceptions to typed errors and say which may be tried again."""
-    if isinstance(exc, anthropic.APITimeoutError):
+    if isinstance(exc, (anthropic.APITimeoutError, UpstreamTimeoutFaultError)):
         return Failure(retry=True, retry_after=None, error=UpstreamTimeoutError(str(exc)))
     if isinstance(exc, anthropic.APIConnectionError):
         return Failure(retry=True, retry_after=None, error=UpstreamUnavailableError(str(exc)))
     if isinstance(exc, anthropic.APIStatusError):
-        return _classify_status(exc)
+        text = f"{_error_type(exc)} {exc.message}"
+        return classify_status(exc.status_code, exc.response.headers, text)
+    if isinstance(exc, FaultError):
+        return classify_status(exc.status, exc.headers, str(exc))
     if isinstance(exc, GtfsRepairError):
         return Failure(retry=False, retry_after=None, error=exc)
-    if isinstance(exc, anthropic.AnthropicError):
-        error = ModelNotConfiguredError(type(exc).__name__)
-        return Failure(retry=False, retry_after=None, error=error)
-    return Failure(retry=False, retry_after=None, error=GtfsRepairError(type(exc).__name__))
+    setup = isinstance(exc, anthropic.AnthropicError)
+    error = ModelNotConfiguredError if setup else GtfsRepairError
+    return Failure(retry=False, retry_after=None, error=error(type(exc).__name__))
 
 
-def _classify_status(exc: anthropic.APIStatusError) -> Failure:
-    status, headers = exc.status_code, exc.response.headers
+def classify_status(status: int, headers: Mapping[str, str], text: str) -> Failure:
+    """Map one Claude API status to a typed error."""
     hint = parse_retry_after(headers)
-    if _is_spend_limit(exc):
-        return Failure(retry=False, retry_after=None, error=SpendCapReachedError(exc.message))
+    if "enforced_spend_limit_reached" in text or "API usage limits" in text:
+        return Failure(retry=False, retry_after=None, error=SpendCapReachedError(text))
     if status == TOO_LARGE:
-        error: GtfsRepairError = ModelInputTooLargeError(exc.message)
-        return Failure(retry=False, retry_after=None, error=error)
+        return Failure(retry=False, retry_after=None, error=ModelInputTooLargeError(text))
     if status in AUTH:
-        error = ModelNotConfiguredError(_error_type(exc))
-        return Failure(retry=False, retry_after=None, error=error)
+        return Failure(retry=False, retry_after=None, error=ModelNotConfiguredError(text))
     if status == TOO_MANY:
         retry = hint is not None and should_retry(status, headers)
-        return Failure(retry, hint, UpstreamRateLimitedError(exc.message))
+        return Failure(retry, hint, UpstreamRateLimitedError(text))
     if should_retry(status, headers):
-        return Failure(retry=True, retry_after=hint, error=UpstreamUnavailableError(exc.message))
-    rejected: GtfsRepairError = UpstreamRejectedError(exc.message)
-    return Failure(retry=False, retry_after=None, error=rejected)
+        return Failure(retry=True, retry_after=hint, error=UpstreamUnavailableError(text))
+    return Failure(retry=False, retry_after=None, error=UpstreamRejectedError(text))

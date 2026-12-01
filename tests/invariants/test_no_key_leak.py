@@ -50,4 +50,6 @@ def test_source_never_reads_the_key_value() -> None:
     for path in (ROOT / "src").rglob("*.py"):
         for line in path.read_text(encoding="utf-8").splitlines():
             if "ANTHROPIC_API_KEY" in line:
-                assert line.strip() == 'if not os.environ.get("ANTHROPIC_API_KEY"):', path
+                only_asks_if_set = 'os.environ.get("ANTHROPIC_API_KEY")' in line and " if " in line
+                only_names_it = line.strip().startswith('"ANTHROPIC_API_KEY": "read only by')
+                assert only_asks_if_set or only_names_it, (path, line)

@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import ipaddress
 import logging
+import os
 import random
+import socket
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 
 from gtfsrepair.errors import (
+    BadRequestError,
     FeedNotFoundError,
     FeedTooLargeError,
     GtfsRepairError,
@@ -140,6 +145,26 @@ FEED_TIMEOUT = httpx.Timeout(60.0, connect=10.0)
 USER_AGENT = "gtfsrepair (+https://github.com/drexthealpha/gtfsrepair)"
 
 
+def require_public(url: str) -> None:
+    """Accept only http and https addresses of public hosts."""
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        raise BadRequestError(url)
+    if os.environ.get("GTFSREPAIR_ALLOW_PRIVATE") == "1":
+        return
+    try:
+        found = socket.getaddrinfo(parts.hostname, parts.port or 443)
+    except (socket.gaierror, UnicodeError, ValueError) as exc:
+        raise FeedNotFoundError(url) from exc
+    if any(not ipaddress.ip_address(str(item[4][0])).is_global for item in found):
+        raise BadRequestError(url)
+
+
+def _public_request(request: httpx.Request) -> None:
+    """Check every request, so that a redirect cannot reach a private host either."""
+    require_public(str(request.url))
+
+
 def make_client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
     """Return an HTTP client with the feed timeouts: connect 10 s, read 60 s."""
     return httpx.Client(
@@ -147,6 +172,7 @@ def make_client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
         follow_redirects=True,
         headers={"user-agent": USER_AGENT},
         transport=transport,
+        event_hooks={"request": [] if transport else [_public_request]},
     )
 
 

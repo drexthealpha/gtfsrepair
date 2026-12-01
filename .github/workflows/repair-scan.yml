@@ -35,7 +35,7 @@ jobs:
       - run: pip install -q .
       - env:
           SCAN: ${{ inputs.scan }}
-          GTFSREPAIR_HEAP: 12g
+          GTFSREPAIR_HEAP: 10g
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
           CLAUDE_CAP_SHARES: "60"

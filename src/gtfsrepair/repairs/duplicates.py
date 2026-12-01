@@ -79,7 +79,7 @@ def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None
         else:
             conflicts.append((key, rest))
     if conflicts:
-        facts = Facts.read(context, table)
+        facts = Facts.read(context, table, conflicts)
         for key, rest in conflicts:
             _conflict(outcome, facts, key, rest)
     if renumber:
@@ -124,19 +124,27 @@ class Facts:
     kin: dict[str, list[Row]]
 
     @classmethod
-    def read(cls, context: RepairContext, table: Table) -> Facts:
-        """Read the file once."""
+    def read(
+        cls,
+        context: RepairContext,
+        table: Table,
+        conflicts: list[tuple[tuple[str, ...], list[Row]]],
+    ) -> Facts:
+        """Read the file once, keeping only what the conflicts need."""
+        keys = {value for key, _ in conflicts for value in key if value}
+        held = {cell for _, rows in conflicts for row in rows for cell in row.cells}
         counts: dict[str, Counter[str]] = {name: Counter() for name in table.header}
         kin: dict[str, list[Row]] = {}
         rows = read_rows(context.feed.path(table.file))
         next(rows, None)
         for row in rows:
             for name, value in zip(table.header, row.cells, strict=False):
-                counts[name][value] += 1
-            for value in {v for v in table.key(row) if v}:
-                held = kin.setdefault(value, [])
-                if len(held) < MAX_KIN:
-                    held.append(row)
+                if value in held:
+                    counts[name][value] += 1
+            for value in keys.intersection(table.key(row)):
+                near = kin.setdefault(value, [])
+                if len(near) < MAX_KIN:
+                    near.append(row)
         return cls(table, counts, kin)
 
     def rarest(self, key: tuple[str, ...]) -> list[Row]:

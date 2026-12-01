@@ -37,7 +37,7 @@ jobs:
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
           CLAUDE_CAP_SHARES: "20"
         run: |
-          if [ "$(curl -sI "$URL" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')" -gt 320000000 ]; then export GTFSREPAIR_HEAP=12g; fi
+          if [ "$(curl -sI "$URL" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')" -gt 320000000 ]; then export GTFSREPAIR_HEAP=10g; fi
           gtfsrepair repair "$URL" --sha256 "$SHA" --out job --data data
           python tools/verify_certificate.py job/input.zip job/output.zip job/changes.json job/certificate.json --heap 8g | tee job/verify.txt
           python -m tools.export_job --job job --data data --id "$ID" --name "$NAME" --url "$URL" --out recorded

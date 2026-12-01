@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import ctypes
+import gc
 import hashlib
 import json
 import os
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -120,6 +123,13 @@ def limits_for(zip_bytes: int) -> ValidatorLimits:
     return ValidatorLimits("5g", 900 * 3)
 
 
+def release_memory() -> None:
+    """Give this process's free memory back before Java starts beside it."""
+    gc.collect()
+    if sys.platform == "linux":
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+
+
 def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = None) -> Report:
     """Validate a zip or a folder; raise a typed error on memory, time or crash."""
     limits = limits or limits_for(feed_zip.stat().st_size)
@@ -130,6 +140,7 @@ def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = Non
     command = [java, f"-Xmx{limits.heap}", "-XX:-UseBASE64Intrinsics", "-jar", str(jar_path())]
     command += ["-i", str(feed_zip), "-o", str(out_dir), "-t", str(limits.threads), "-svu"]
     log_file = out_dir / "validator.log"
+    release_memory()
     with log_file.open("wb") as sink:
         try:
             done = subprocess.run(  # noqa: S603 - fixed program, paths made by this system

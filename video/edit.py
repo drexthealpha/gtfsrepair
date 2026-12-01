@@ -89,7 +89,7 @@ def main() -> int:
     for index, (start, end, speed) in enumerate(parts):
         label = "1x" if speed == 1 else f"sped up {speed}x"
         chains.append(
-            f"[0:v]trim={start}:{end},setpts=(PTS-STARTPTS)/{speed},fps=30,"
+            f"[0:v]trim={start}:{end},setpts=(PTS-STARTPTS)/{speed},fps=20,"
             f"drawtext=fontfile={FONT}:text='{label}':x=w-tw-30:y=h-th-30:fontsize=30:"
             f"fontcolor=white:box=1:boxcolor=0x14181fcc:boxborderw=10[v{index}]"
         )

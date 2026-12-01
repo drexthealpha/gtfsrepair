@@ -49,8 +49,15 @@ const wait = (id, value) =>
     { timeout: 400_000 },
   );
 
+const demos = JSON.parse(await readFile("web/demo_feeds.json", "utf8"));
+const [lons, blue] = demos;
+const count = (demo) => demo.name.match(/([\d,]+) errors/)[1];
+await page.goto(SITE);
+await page.locator("#url").hover();
+await sleep(60_000); // the page has been open for a minute when the take starts
+
 const grab = spawn("ffmpeg", [
-  "-y", "-loglevel", "error", "-f", "x11grab", "-framerate", "30", "-video_size", "1920x1080",
+  "-y", "-loglevel", "error", "-f", "x11grab", "-framerate", "20", "-video_size", "1920x1080",
   "-draw_mouse", "1", "-i", process.env.DISPLAY, "-c:v", "libx264", "-preset", "ultrafast",
   "-pix_fmt", "yuv420p", `${out}/${name}.raw.mp4`,
 ], { stdio: ["pipe", "inherit", "inherit"] });
@@ -90,12 +97,8 @@ async function verify() {
   mark("verified", { output: await text("verify-output") });
 }
 
-const demos = JSON.parse(await readFile("web/demo_feeds.json", "utf8"));
-const [lons, blue] = demos;
-const count = (demo) => demo.name.match(/([\d,]+) errors/)[1];
-await page.goto(SITE);
 mark("site");
-await sleep(1200);
+await sleep(1500);
 if (name === "demo") {
   await repair(lons.url, count(lons));
   await sleep(1200);

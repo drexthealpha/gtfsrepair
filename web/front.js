@@ -108,12 +108,15 @@ async function showJob(address) {
 }
 addEventListener("popstate", () => location.reload());
 
+let warmed = false;
+
 /** Loads Python and Java when the visitor shows interest, so the first verdict comes sooner. */
 async function warm() {
   if (live) return;
-  const { loadJava, loadPython } = await import("./engine.js");
-  void loadPython(() => {}).catch(() => {});
-  void loadJava(() => {}).catch(() => {});
+  if (warmed) return;
+  warmed = true;
+  const engine = await import("./engine.js");
+  await engine.warm();
 }
 for (const kind of ["pointerenter", "focusin"]) form.addEventListener(kind, warm, { once: true });
 

@@ -58,13 +58,34 @@ export function loadJava(say) {
   return java;
 }
 
+/** The validator runs one feed at a time. @type {Promise<unknown>} */
+let turn = Promise.resolve();
+
 /**
  * Runs gtfs-validator 9.0.0 on a zip and returns report.json as text.
  * @param {Uint8Array} zip
  * @param {(text: string) => void} say
  * @returns {Promise<string>}
  */
-export async function runValidator(zip, say) {
+export function runValidator(zip, say) {
+  const mine = turn.then(() => validate(zip, say));
+  turn = mine.catch(() => {});
+  return mine;
+}
+
+/** Loads Python, Java and the validator's classes before the visitor needs them. */
+export async function warm() {
+  void loadPython(() => {}).catch(() => {});
+  const tiny = await fetch("./warm.zip").then((r) => r.arrayBuffer());
+  await runValidator(new Uint8Array(tiny), () => {}).catch(() => {});
+}
+
+/**
+ * @param {Uint8Array} zip
+ * @param {(text: string) => void} say
+ * @returns {Promise<string>}
+ */
+async function validate(zip, say) {
   await loadJava(say);
   const w = /** @type {any} */ (window);
   runs += 1;

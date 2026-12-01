@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -36,7 +37,7 @@ def verify(folder: Path) -> tuple[bool, str]:
     """Run the standalone verifier in its own process."""
     names = ("input.zip", "output.zip", "changes.json", "certificate.json")
     command = [sys.executable, str(VERIFY), *(str(folder / name) for name in names)]
-    command += ["--jar", str(jar_path()), "--heap", "10g"]
+    command += ["--jar", str(jar_path()), "--heap", os.environ.get("GTFSREPAIR_HEAP") or "10g"]
     done = subprocess.run(  # noqa: S603 - our own script on our own files
         command, capture_output=True, text=True, check=False
     )
@@ -93,11 +94,14 @@ def main() -> int:
     """Run one shard."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan", type=Path, required=True)
-    parser.add_argument("--shard", type=int, required=True)
-    parser.add_argument("--shards", type=int, required=True)
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--only", default="", help="one feed id instead of a shard")
     args = parser.parse_args()
     rows = targets(args.scan)[args.shard :: args.shards]
+    if args.only:
+        rows = [row for row in targets(args.scan) if row["feed_id"] == args.only]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as sink:
         for row in rows:

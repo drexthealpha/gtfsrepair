@@ -1,5 +1,7 @@
 """Merges the shards of a repair run into eval/results/repair-<date>.json and repairs.jsonl.
 
+A feed whose run stopped counts in every total, with all its notices left.
+
 python -m scan.merge_repairs --shards downloaded/ --date 2026-12-02
 """
 
@@ -43,8 +45,10 @@ def per_code(done: list[Row]) -> dict[str, Row]:
 def summarize(rows: list[Row]) -> Row:
     """Return the numbers the site and the README show."""
     done = [row for row in rows if row["status"] == "done"]
-    only = [row for row in done if row["in_scope_only"]]
-    shape = [row for row in only if set(row["errors_before"]) <= SHAPE_DIST_CODES]
+    stopped = [row for row in rows if row["status"] != "done"]
+    unread = sum(in_scope(row["errors_scanned"]) for row in stopped)
+    only = [row for row in rows if row["in_scope_only"]]
+    shape = [row for row in only if set(row["errors_scanned"]) <= SHAPE_DIST_CODES]
     rules = {
         (r["file"], r["field"], r["notice_code"]): r for row in done for r in row.get("rules", [])
     }
@@ -53,9 +57,18 @@ def summarize(rows: list[Row]) -> Row:
         "feeds_done": len(done),
         "status": dict(Counter(row["status"] for row in rows)),
         "in_scope_only_feeds": sum(row["in_scope_only"] for row in rows),
-        "in_scope_only_repaired": sum(row["verdict"] == "repaired" for row in only),
+        "in_scope_only_repaired": sum(row.get("verdict") == "repaired" for row in only),
         "shape_only_feeds": len(shape),
-        "shape_only_repaired": sum(row["verdict"] == "repaired" for row in shape),
+        "shape_only_repaired": sum(row.get("verdict") == "repaired" for row in shape),
+        "feeds_at_zero": sum(row["verdict"] == "repaired" for row in done),
+        "stopped": [
+            {
+                "feed_id": row["feed_id"],
+                "status": row["status"],
+                "in_scope_notices": in_scope(row["errors_scanned"]),
+            }
+            for row in stopped
+        ],
         "certificates": len(done),
         "certificates_verify": sum(row["certificate_verifies"] for row in done),
         "repaired_with_bad_certificate": sum(
@@ -65,10 +78,9 @@ def summarize(rows: list[Row]) -> Row:
         "trips_lost": sum(row["trips"][0] - row["trips"][1] for row in done),
         "changes": sum(row["changes"] for row in done),
         "changes_cited": sum(row.get("changes_cited", 0) for row in done),
-        "in_scope_notices_before": sum(in_scope(row["errors_before"]) for row in done),
-        "in_scope_notices_after": sum(
-            min(in_scope(row["errors_after"]), in_scope(row["errors_before"])) for row in done
-        ),
+        "in_scope_notices_before": unread + sum(in_scope(row["errors_before"]) for row in done),
+        "in_scope_notices_after": unread
+        + sum(min(in_scope(row["errors_after"]), in_scope(row["errors_before"])) for row in done),
         "agency_decisions": sum(row["agency_decisions"] for row in done),
         "codes": per_code(done),
         "rules": [

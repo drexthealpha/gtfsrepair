@@ -70,12 +70,12 @@ def cleanliness() -> Result:
 
 def orchestration() -> Result:
     data = newest("eval/results", "live")
-    if data is None:
+    if data is None or data["finished_steps_run_again"] is None:
         return "not measured", None
     return (
-        "live site: worker killed and resumed, every finished step skipped, re-run count "
-        f"{data['rerun_count']}; also on the server and on a runner",
-        data["resume_passed"] and data["rerun_count"] <= 1,
+        "live site: worker killed and resumed; finished steps run again, read from the trace: "
+        f"{data['finished_steps_run_again']}; the same tests run on the server and on a runner",
+        data["resume_passed"] and data["finished_steps_run_again"] == 0,
     )
 
 
@@ -134,16 +134,14 @@ def freshness() -> Result:
         return "not measured", None
     entry = data["results"][0]
     ours = entry["tools"]["gtfsrepair"]
-    others = [
-        entry["errors_before"] if row.get("errors_left") is None else row["errors_left"]
-        for name, row in entry["tools"].items()
-        if name != "gtfsrepair"
-    ]
-    factor = min(others) / max(ours["errors_left"], 1)
+    rest = [row for name, row in entry["tools"].items() if name != "gtfsrepair"]
+    wrote = [row["errors_left"] for row in rest if row.get("errors_left") is not None]
+    best = min(wrote, default=entry["errors_before"])
+    factor = best / max(ours["errors_left"], 1)
     return (
-        f"Netherlands: {ours['errors_left']} errors left against {min(others):,} for the best "
-        f"other tool ({factor:,.0f} times fewer), {ours['trips_lost']} trips lost, certificate "
-        f"{ours['certificate']}",
+        f"Netherlands: {ours['errors_left']} errors left against {best:,} for the best other tool "
+        f"that wrote a feed ({factor:,.0f} times fewer; {len(rest) - len(wrote)} of {len(rest)} "
+        f"wrote none), {ours['trips_lost']} trips lost, certificate {ours['certificate']}",
         factor > 5 and ours["trips_lost"] == 0 and ours["certificate"] == "verifies",
     )
 
@@ -215,11 +213,13 @@ def performance() -> Result:
     if data is None:
         return "not measured", None
     s = data["summary"]
-    return (
-        f"{s['successes']} of {s['inputs']} real inputs, {s['failures']} failures; first output "
-        f"p99 {s['first_output_p99_s']} s, total p99 {s['total_p99_s']} s",
-        s["failures"] == 0,
-    )
+    parts = [
+        f"{c['class']}: {c['jobs_ended']} of {c['inputs']} ended with a verdict, first output p99 "
+        f"{c['first_output_p99_s']} s, total p99 {c['total_p99_s']} s, errors "
+        f"{c['errors_before']:,} to {c['errors_after']:,}"
+        for c in s["classes"]
+    ]
+    return "; ".join(parts), s["failures"] == 0 and s["inputs"] > 10
 
 
 def scalability() -> Result:

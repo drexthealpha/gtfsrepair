@@ -141,6 +141,7 @@ class Checkpoint(Strict):
     tokens: int = 0
     dollars: float = 0.0
     request_id: str = ""
+    execution: str = ""
 
 
 class JobResult(Strict):

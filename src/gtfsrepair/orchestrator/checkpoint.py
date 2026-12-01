@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -138,6 +139,7 @@ class NodeRunner:
             tokens=output.usage.tokens,
             dollars=output.usage.dollars,
             request_id=output.usage.request_id,
+            execution=uuid.uuid4().hex,
         )
         self.ledger.save(point)
         self.last = point

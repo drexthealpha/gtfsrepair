@@ -2,21 +2,9 @@ Live app, no sign-up: https://drexthealpha.github.io/gtfsrepair/ . Demo, 57 s, o
 
 [![ci](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml) [![e2e](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml) [![pages](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml) ![coverage gate](https://img.shields.io/badge/coverage%20gate-85%25-informational)
 
-| Folder | What is in it |
-|---|---|
-| [`web/`](web) | pages: form, job, trace; runs the whole job in the visitor's tab |
-| [`src/gtfsrepair/api/`](src/gtfsrepair/api) | public API, health, limits, fault switch |
-| [`src/gtfsrepair/orchestrator/`](src/gtfsrepair/orchestrator) | state machine, checkpoints, rounds, queue, runners, certificate |
-| [`src/gtfsrepair/validator/`](src/gtfsrepair/validator) | official validator JAR v9.0.0, streaming row reader, no-loss checks |
-| [`src/gtfsrepair/repairs/`](src/gtfsrepair/repairs) | one deterministic tool per notice family, rule lookup |
-| [`src/gtfsrepair/agent/`](src/gtfsrepair/agent), [`prompts/`](prompts) | Claude choices and explanations, spend ledger |
-| [`src/gtfsrepair/store/`](src/gtfsrepair/store) | SQLite, checkpoints, files by sha256 |
-| [`tools/verify_certificate.py`](tools/verify_certificate.py) | re-checks a certificate without our code |
-| [`eval/`](eval), [`scan/`](scan), [`bench/`](bench) | owned data: catalog scan, eval and held-out feeds, real choice cases, load tests, every result |
-
 # gtfsrepair
 
-**The bottleneck:** a transit agency's GTFS feed fails the official validator, and someone has to find and fix thousands of rows by hand without losing a trip. Paste the feed; get it back valid, with every trip kept, every change cited to the GTFS rule, and a certificate anyone can re-check.
+**The bottleneck:** a transit agency's GTFS feed fails the official validator, and someone has to find and fix thousands of rows by hand without losing a trip. Paste the feed: the errors whose answer is in the feed are repaired, every trip is kept, every change is cited to the GTFS rule, the rest is listed for the agency, and a certificate lets anyone re-check it.
 
 For transit agencies that publish GTFS Schedule feeds, and for the riders who read those feeds in trip planning apps. Google tells agencies: "Validation errors are critical blocking issues that you must fix before Google can correctly process your feed" ([source](https://support.google.com/transitpartners/answer/1095482)). Google runs its own checks; this project uses the MobilityData validator.
 
@@ -28,23 +16,25 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes c
 | tool | trips lost | changes cited | certificate | errors left | dollars |
 |---|---:|---:|---:|---:|---:|
 | gtfsrepair | 0 | 42,173 of 42,173 | verifies | 23 | 0.00 |
-| other tool A, safe fixes | no output | none | none | 19,809 | 0.00 |
-| other tool A, all fixes | no output | none | none | 19,809 | 0.00 |
+| other tool A, safe fixes | no output | none | none | no output | 0.00 |
+| other tool A, all fixes | no output | none | none | no output | 0.00 |
 | other tool B, drop errors | 0 | none | none | 19,809 | 0.00 |
 <!-- /numbers -->
 
-"No output" means the tool wrote no repaired feed, so the errors are the ones in the input. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
+"No output" means the tool wrote no repaired feed. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
-551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 367 that fail only on codes in scope were brought to 0 errors. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.
+551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 551 were brought to 0 errors: 244 of the 367 that fail only on codes in scope. 2 runs stopped. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.
 <!-- /numbers -->
 
 <!-- numbers:reliability -->
 | measure | result |
 |---|---:|
-| in-scope notices resolved | 3,468,536 of 3,650,688 (95.01%) |
+| in-scope notices resolved | 3,468,536 of 7,417,057 (46.76%) |
+| failing feeds brought to 0 errors | 244 of 551 |
 | feeds with only in-scope codes brought to 0 errors | 244 of 367 |
 | feeds with only shape_dist_traveled codes brought to 0 errors | 203 of 204 |
+| runs that stopped | mdb-2904: validator_out_of_memory, 3,765,613 notices; tld-4477: validator_out_of_memory, 756 notices |
 | trips lost | 0 of 20,917,640 |
 | changes cited | 4,361,626 of 4,361,626 |
 | certificates that verify | 429 of 429 |
@@ -58,7 +48,7 @@ These runs were made without a Claude key, so every choice was left to the agenc
 
 Every feed that is not at 0 errors is listed with its reasons in [`eval/results/`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).
 
-## Try it in two minutes
+## Try it
 
 Open the live app and press **Big Blue Bus, 17 errors**. The job runs in your own tab: Python runs the state machine, Java runs the unmodified official validator JAR. Nothing is uploaded. Press **Kill worker**, then **Resume**: finished steps are skipped. Press **Verify this certificate**.
 
@@ -123,6 +113,20 @@ Drawn by rule with a seed, not picked ([`eval/draw.py`](eval/draw.py)).
 | other tool B, drop errors | 7 of 20 | 21 | none | 0 | 16,768 |
 <!-- /numbers -->
 
+## Folders
+
+| Folder | What is in it |
+|---|---|
+| [`web/`](web) | pages: form, job, trace; runs the whole job in the visitor's tab |
+| [`src/gtfsrepair/api/`](src/gtfsrepair/api) | public API, health, limits, fault switch |
+| [`src/gtfsrepair/orchestrator/`](src/gtfsrepair/orchestrator) | state machine, checkpoints, rounds, queue, runners, certificate |
+| [`src/gtfsrepair/validator/`](src/gtfsrepair/validator) | official validator JAR v9.0.0, streaming row reader, no-loss checks |
+| [`src/gtfsrepair/repairs/`](src/gtfsrepair/repairs) | one deterministic tool per notice family, rule lookup |
+| [`src/gtfsrepair/agent/`](src/gtfsrepair/agent), [`prompts/`](prompts) | Claude choices and explanations, spend ledger |
+| [`src/gtfsrepair/store/`](src/gtfsrepair/store) | SQLite, checkpoints, files by sha256 |
+| [`tools/verify_certificate.py`](tools/verify_certificate.py) | re-checks a certificate without our code |
+| [`eval/`](eval), [`scan/`](scan), [`bench/`](bench) | owned data: catalog scan, eval and held-out feeds, real choice cases, load tests, every result |
+
 ## Check it yourself
 
 ```sh
@@ -143,7 +147,7 @@ pytest tests/orchestrator -v
 
 ## Limits stated up front
 
-- A problem whose answer is not in the feed is listed for the agency. Nothing is guessed and nothing is deleted.
+- A problem whose answer is not in the feed is listed for the agency. Nothing is guessed. A row is removed only when it is empty or another row with the same key stays; the change list holds every removed row in full.
 - In the browser a feed may be up to 25 MB. Larger feeds run on a GitHub runner or a server.
 - The browser has no Claude key. It replays recorded replies for the demo feeds; other choices go to the agency.
 - A place computed between two stops is an estimate, and its change says so.

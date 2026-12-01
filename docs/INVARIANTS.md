@@ -4,7 +4,7 @@ Run `just test-invariants`; each line prints its test name.
 
 | | Statement | Test |
 |---|---|---|
-| I1 | Trips, stop times, stops and routes before equal after. Only exact copies of rows, and rows with no value, may go | `tests/invariants/test_no_loss.py` |
+| I1 | Trips, stop times, stops and routes before equal after. No key disappears. A row may go only when it has no value, or when another row with the same key stays: an exact copy, a row whose values that row holds in full, or (other files than stop_times and shapes) one of two rows that differ after a choice between them. Each removed row is in the change list in full | `tests/invariants/test_no_loss.py` |
 | I2 | Service seconds before equal after, except listed time changes | `tests/invariants/test_service_hours.py` |
 | I3 | Every change has a notice code of the rules page, a rule quote found on the reference page, and the anchor of the edited file | `tests/invariants/test_citations.py` |
 | I4 | "repaired" only with 0 ERROR from gtfs-validator v9.0.0 | `tests/invariants/test_verdict.py` |

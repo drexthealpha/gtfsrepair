@@ -12,8 +12,8 @@ TIMEOUT_S = 60.0
 class LiveCaller:
     """The Anthropic SDK with its own retries off. The SDK alone reads the key."""
 
-    def __init__(self) -> None:
-        self.client = anthropic.Anthropic(max_retries=0, timeout=TIMEOUT_S)
+    def __init__(self, timeout: float = TIMEOUT_S) -> None:
+        self.client = anthropic.Anthropic(max_retries=0, timeout=timeout)
 
     def send(self, request: dict[str, Any]) -> dict[str, Any]:
         """Make one attempt."""

@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TEXT = (ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
 CODE = {".py", ".js", ".yml"}
-ROWS = re.findall(r"^\| (\w+)(?: \(optional\))? \| .+? \| `([^`]+)` \|$", TEXT, re.M)
+ROW = r"^\| (\w+)(?: \(optional\))? \| .+? \| \[`([^`]+)`\]\(\.\./[^)]+\) \|$"
+ROWS = re.findall(ROW, TEXT, re.M)
 
 
 def test_boxes_are_folders_with_code() -> None:
@@ -28,12 +29,7 @@ def test_the_diagram_has_the_same_boxes() -> None:
     diagram = TEXT.split("```mermaid")[1].split("```")[0]
     boxes = {name.split(" ")[0] for name in re.findall(r'\w+\["([^"]+)"\]', diagram)}
     boxes -= {"One", "GitHub"}
-    rows = {
-        name
-        for name, _ in re.findall(
-            r"^\| (\w+)(?: \(optional\))? \| .+? \| `([^`]+)` \|$", TEXT, re.M
-        )
-    }
+    rows = {name for name, _ in re.findall(ROW, TEXT, re.M)}
     assert boxes == rows
 
 

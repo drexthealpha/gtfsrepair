@@ -11,6 +11,19 @@
  "in_scope_only_repaired": 244,
  "shape_only_feeds": 204,
  "shape_only_repaired": 203,
+ "feeds_at_zero": 244,
+ "stopped": [
+  {
+   "feed_id": "mdb-2904",
+   "status": "validator_out_of_memory",
+   "in_scope_notices": 3765613
+  },
+  {
+   "feed_id": "tld-4477",
+   "status": "validator_out_of_memory",
+   "in_scope_notices": 756
+  }
+ ],
  "certificates": 429,
  "certificates_verify": 429,
  "repaired_with_bad_certificate": 0,
@@ -18,8 +31,8 @@
  "trips_lost": 0,
  "changes": 4361626,
  "changes_cited": 4361626,
- "in_scope_notices_before": 3650688,
- "in_scope_notices_after": 182152,
+ "in_scope_notices_before": 7417057,
+ "in_scope_notices_after": 3948521,
  "agency_decisions": 3709,
  "codes": {
   "decreasing_or_equal_stop_time_distance": {

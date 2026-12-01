@@ -106,6 +106,17 @@ TOOLS: dict[str, Callable[[Path, Path, str], Row]] = {
     "gtfs-guru --fix-unsafe": tool(
         "gtfs-guru", "-i", "{in}", "-o", "report", "--fix-unsafe", "--fix-output", "{out}"
     ),
+    "gtfs-guru --thorough --fix-unsafe": tool(
+        "gtfs-guru",
+        "-i",
+        "{in}",
+        "-o",
+        "report",
+        "--thorough",
+        "--fix-unsafe",
+        "--fix-output",
+        "{out}",
+    ),
     "gtfstidy -e -D": tool("gtfstidy", "-e", "-D", "-o", "{out}", "{in}"),
 }
 

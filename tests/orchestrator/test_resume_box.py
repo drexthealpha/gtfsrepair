@@ -48,6 +48,8 @@ def test_resume_skips_finished_nodes(tmp_path: Path) -> None:
     third = start(tmp_path, feed)
     third.run()
     assert third.nodes.ran == []
+    rows = Database(tmp_path / "a.db").checkpoints("j_kill")
+    assert [row["runs"] for row in rows] == [1] * len(rows)
 
 
 def test_a_node_stores_its_files_before_it_is_marked_done(tmp_path: Path) -> None:

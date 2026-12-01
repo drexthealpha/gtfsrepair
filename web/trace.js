@@ -16,7 +16,7 @@ function draw(trace) {
     ` · ${trace.status}`;
   fill(
     el("nodes"),
-    ["#Round", "Step", "#ms", "Model", "#Tokens", "#Dollars", "Request", "Output", "Finished"],
+    ["#Round", "Step", "#ms", "Model", "#Tokens", "#Dollars", "Request", "Input", "Output", "#Runs", "Finished"],
     nodes.map((/** @type {any} */ n) => [
       n.round,
       n.node,
@@ -25,7 +25,9 @@ function draw(trace) {
       n.tokens || "",
       n.dollars ? n.dollars.toFixed(5) : "",
       n.request_id,
+      n.inputs_sha256.slice(0, 12),
       n.output_sha256.slice(0, 12),
+      n.runs ?? "",
       n.at,
     ]),
   );

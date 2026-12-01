@@ -33,8 +33,8 @@ A free text reply can hold a value that is not in the feed. A choice cannot. `py
 | tool | trips lost | changes cited | certificate | errors left | dollars |
 |---|---:|---:|---:|---:|---:|
 | gtfsrepair | 0 | 42,173 of 42,173 | verifies | 23 | 0.00 |
-| other tool A, safe fixes | no output | none | none | 19,809 | 0.00 |
-| other tool A, all fixes | no output | none | none | 19,809 | 0.00 |
+| other tool A, safe fixes | no output | none | none | no output | 0.00 |
+| other tool A, all fixes | no output | none | none | no output | 0.00 |
 | other tool B, drop errors | 0 | none | none | 19,809 | 0.00 |
 <!-- /numbers -->
 

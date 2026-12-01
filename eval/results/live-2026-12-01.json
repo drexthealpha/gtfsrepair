@@ -4,7 +4,6 @@
  "tests": 7,
  "passed": 7,
  "resume_passed": true,
- "rerun_count": 1,
  "fault_passed": false,
  "journeys": [
   {
@@ -42,5 +41,7 @@
    "passed": true,
    "seconds": 5.685
   }
- ]
+ ],
+ "finished_steps_run_again": null,
+ "skipped": []
 }

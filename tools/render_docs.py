@@ -72,7 +72,7 @@ SHOWN = {
 }
 
 
-def compare_rows(tools: Data, before: int) -> list[list[Any]]:
+def compare_rows(tools: Data) -> list[list[Any]]:
     """Return one row per tool: trips lost, cited, certificate, errors left, dollars."""
     rows = []
     for name, row in tools.items():
@@ -83,7 +83,7 @@ def compare_rows(tools: Data, before: int) -> list[list[Any]]:
                 "no output" if none else row["trips_lost"],
                 re.sub(r"\d+", lambda n: f"{int(n.group()):,}", row.get("cited", "none")),
                 row.get("certificate", "none"),
-                before if none else row["errors_left"],
+                "no output" if none else row["errors_left"],
                 f"{row.get('dollars', 0):.2f}",
             ]
         )
@@ -95,8 +95,8 @@ HEADS = ["tool", "#trips lost", "#changes cited", "#certificate", "#errors left"
 
 def compare_national() -> str:
     """The Netherlands, every tool."""
-    entry, tools = national()
-    return table(HEADS, compare_rows(tools, entry["errors_before"]))
+    _, tools = national()
+    return table(HEADS, compare_rows(tools))
 
 
 def totals(prefix: str) -> list[list[Any]]:
@@ -161,8 +161,10 @@ def scan() -> str:
     )
     if done:
         text += (
-            f" {done['in_scope_only_repaired']:,} of the {done['in_scope_only_feeds']:,} that fail "
-            "only on codes in scope were brought to 0 errors. Trips lost: "
+            f" {done['feeds_at_zero']:,} of the {data['feeds_failing']:,} were brought to 0 "
+            f"errors: {done['in_scope_only_repaired']:,} of the {done['in_scope_only_feeds']:,} "
+            "that fail "
+            f"only on codes in scope. {len(done['stopped'])} runs stopped. Trips lost: "
             f"{done['trips_lost']:,} of {done['trips']:,}. Certificates that verify: "
             f"{done['certificates_verify']:,} of {done['certificates']:,}."
         )
@@ -198,8 +200,14 @@ def reliability() -> str:
         return ""
     before, left = done["in_scope_notices_before"], done["in_scope_notices_after"]
     share = 100 * (before - left) / before
+    scanned = scan_summary()[1]["feeds_failing"]
+    stopped = "; ".join(
+        f"{row['feed_id']}: {row['status']}, {row['in_scope_notices']:,} notices"
+        for row in done["stopped"]
+    )
     rows = [
         ["in-scope notices resolved", f"{before - left:,} of {before:,} ({share:.2f}%)"],
+        ["failing feeds brought to 0 errors", f"{done['feeds_at_zero']} of {scanned}"],
         [
             "feeds with only in-scope codes brought to 0 errors",
             f"{done['in_scope_only_repaired']} of {done['in_scope_only_feeds']}",
@@ -208,6 +216,7 @@ def reliability() -> str:
             "feeds with only shape_dist_traveled codes brought to 0 errors",
             f"{done['shape_only_repaired']} of {done['shape_only_feeds']}",
         ],
+        ["runs that stopped", stopped or "none"],
         ["trips lost", f"{done['trips_lost']:,} of {done['trips']:,}"],
         ["changes cited", f"{done['changes_cited']:,} of {done['changes']:,}"],
         ["certificates that verify", f"{done['certificates_verify']} of {done['certificates']}"],
@@ -292,22 +301,41 @@ def bench() -> str:
     if data is None:
         return ""
     s = data["summary"]
-    rows = [[key.replace("_", " "), value] for key, value in s.items()]
-    large = [row for row in data["rows"] if row["zip_mb"] >= 40]
-    big = [
+    rows = [
+        [
+            entry["class"],
+            entry["inputs"],
+            entry["jobs_ended"],
+            entry["first_output_p99_s"] or "",
+            entry["total_mean_s"],
+            entry["total_p99_s"],
+            f"{entry['errors_before']:,} to {entry['errors_after']:,}",
+        ]
+        for entry in s["classes"]
+    ]
+    heads = [
+        "zip size",
+        "#inputs",
+        "#jobs that ended with a verdict",
+        "#first output p99 s",
+        "#total mean s",
+        "#total p99 s",
+        "#errors",
+    ]
+    each = [
         [
             row["feed_id"],
             row["zip_mb"],
             row.get("total_s", ""),
             " to ".join(f"{n:,}" for n in row.get("errors", [])) or row.get("why", ""),
         ]
-        for row in large
+        for row in data["rows"]
     ]
     return (
         f"{data['host']}, {data['at'][:10]}.\n\n"
-        + table(["measure", "#result"], rows)
-        + "\n\n"
-        + table(["large feed", "#zip MB", "#total s", "#errors"], big)
+        + table(heads, rows)
+        + f"\n\nPeak memory {s['peak_memory_mb']:,} MB, ${s['dollars']:.4f} in all.\n\n"
+        + table(["feed", "#zip MB", "#total s", "#errors"], each)
     )
 
 
@@ -387,7 +415,7 @@ def fill(text: str) -> str:
 
 def front() -> str:
     """Return web/results.json."""
-    entry, tools = national()
+    _, tools = national()
     _, data = scan_summary()
     done = newest("eval/results", "repair") or {"codes": {}}
     body = {
@@ -402,7 +430,7 @@ def front() -> str:
                     "errors_left": row[4],
                     "dollars": row[5],
                 }
-                for row in compare_rows(tools, entry["errors_before"])
+                for row in compare_rows(tools)
             ],
             "job": {"id": "netherlands", "name": "Open the Netherlands job"},
         },

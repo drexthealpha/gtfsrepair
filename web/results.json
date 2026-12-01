@@ -15,7 +15,7 @@
     "trips_lost": "no output",
     "cited": "none",
     "certificate": "none",
-    "errors_left": 19809,
+    "errors_left": "no output",
     "dollars": "0.00"
    },
    {
@@ -23,7 +23,7 @@
     "trips_lost": "no output",
     "cited": "none",
     "certificate": "none",
-    "errors_left": 19809,
+    "errors_left": "no output",
     "dollars": "0.00"
    },
    {
@@ -41,7 +41,7 @@
   }
  },
  "scan": {
-  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 367 that fail only on codes in scope were brought to 0 errors. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.",
+  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 551 were brought to 0 errors: 244 of the 367 that fail only on codes in scope. 2 runs stopped. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.",
   "codes": [
    {
     "code": "decreasing_or_equal_stop_time_distance",

@@ -89,6 +89,12 @@ class Failure:
     error: GtfsRepairError
 
 
+def request_id(exc: Exception) -> str:
+    """Return the upstream's request id of a failed call, when it sent one."""
+    headers = getattr(getattr(exc, "response", None), "headers", {})
+    return str(headers.get("request-id") or headers.get("x-request-id") or "")
+
+
 def call_with_retries[T](
     attempt: Callable[[], T],
     classify: Callable[[Exception], Failure],
@@ -107,11 +113,13 @@ def call_with_retries[T](
             if hint is not None and hint > MAX_RETRY_AFTER:
                 raise UpstreamRateLimitedError(str(exc)) from exc
             if not failure.retry or number == MAX_RETRIES:
-                log.warning("not retrying", extra={"code": failure.error.code})
+                extra = {"code": failure.error.code, "request_id": request_id(exc)}
+                log.warning("not retrying", extra=extra)
                 raise failure.error from exc
             wait = backoff(number, hint)
             record.waits.append(wait)
-            log.warning("retrying", extra={"wait_s": round(wait, 3), "code": failure.error.code})
+            extra = {"code": failure.error.code, "request_id": request_id(exc)}
+            log.warning("retrying", extra={"wait_s": round(wait, 3), **extra})
             sleep(wait)
     raise UpstreamUnavailableError
 

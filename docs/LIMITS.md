@@ -51,20 +51,35 @@ GitHub runner, 4 vCPU 16 GB, 2026-12-01, Big Blue Bus.
 <!-- numbers:bench -->
 GitHub runner, 4 vCPU 16 GB, 2026-12-01.
 
-| measure | result |
-|---|---:|
-| inputs | 24 |
-| successes | 24 |
-| failures | 0 |
-| first output mean s | 4.2 |
-| first output p99 s | 8.3 |
-| total mean s | 8.1 |
-| total p99 s | 20.9 |
-| peak memory mb | 11,292 |
-| dollars | 0.0 |
+| zip size | inputs | jobs that ended with a verdict | first output p99 s | total mean s | total p99 s | errors |
+|---|---:|---:|---:|---:|---:|---:|
+| under 40 MB | 20 | 20 | 8.3 | 8.1 | 20.9 | 57,957 to 12,961 |
+| 40 MB and over | 4 | 4 | 110.7 | 767.3 | 1213.2 | 38,280 to 18,494 |
 
-| large feed | zip MB | total s | errors |
+Peak memory 11,292 MB, $0.0000 in all.
+
+| feed | zip MB | total s | errors |
 |---|---:|---:|---:|
+| tdg-82340 | 1.8 | 7.3 | 4 to 0 |
+| mdb-3377 | 3.9 | 11.3 | 12 to 0 |
+| tdg-82663 | 1.2 | 7.8 | 18 to 0 |
+| mdb-509 | 3.3 | 8.8 | 227 to 25 |
+| jbda-minamishinshu-Minamishinshu-Nanbu-1 | 0.3 | 4.7 | 121 to 0 |
+| jbda-nagahamacity-nishiazaiodekakewagon | 0.0 | 4.3 | 15 to 0 |
+| ntd-50386 | 0.0 | 3.6 | 23 to 0 |
+| mdb-1316 | 0.0 | 4.6 | 149 to 148 |
+| jbda-sankobus-sankobus | 6.3 | 20.9 | 3 to 1 |
+| tdg-80245 | 1.4 | 11.2 | 3,853 to 26 |
+| mdb-895 | 15.3 | 13.3 | 3 to 0 |
+| tdg-81394 | 2.6 | 10.3 | 38,508 to 0 |
+| mdb-3131 | 6.7 | 14.7 | 22 to 0 |
+| mdb-2149 | 0.0 | 4.2 | 48 to 0 |
+| mdb-521 | 4.1 | 11.8 | 218 to 0 |
+| tdg-83915 | 0.0 | 4.7 | 1,477 to 0 |
+| mdb-1331 | 0.3 | 6.2 | 12,716 to 12,716 |
+| jbda-nagano-kawakamivillage-kawakamibus | 0.0 | 4.1 | 51 to 0 |
+| mdb-3470 | 0.0 | 3.7 | 439 to 45 |
+| ntd-50209 | 0.2 | 4.1 | 50 to 0 |
 | mdb-1077 | 295.9 | 788.9 | 19,809 to 23 |
 | mdb-1090 | 335.2 | 361.3 | 0 to 0 |
 | mdb-3215 | 620.8 | 1213.2 | 18,471 to 18,471 |

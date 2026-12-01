@@ -5,8 +5,7 @@ test.describe.configure({ mode: "serial" });
 
 test("Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verifies", async ({
   page,
-}, info) => {
-  test.skip(info.project.name !== "laptop", "one live job is enough");
+}) => {
   test.setTimeout(900_000);
   await page.goto("./");
   await page.getByRole("button", { name: /Big Blue Bus/ }).click();
@@ -49,6 +48,13 @@ test("a killed job resumes and skips its finished steps", async ({ page }, info)
   const nodes = page.locator("#nodes");
   await expect(nodes).toContainText("deliver", { timeout: 120_000 });
   await expect(nodes.getByText("unpack_guard", { exact: true })).toHaveCount(1);
+  const heads = await nodes.locator("th").allTextContents();
+  const column = heads.indexOf("Runs") + 1;
+  const runs = await nodes.locator(`td:nth-child(${column})`).allTextContents();
+  expect(runs.length).toBeGreaterThan(5);
+  const again = runs.reduce((total, text) => total + Number(text) - 1, 0);
+  info.annotations.push({ type: "finished steps run again", description: String(again) });
+  expect(again).toBe(0);
 });
 
 test("a bad address gets one plain sentence", async ({ page }) => {

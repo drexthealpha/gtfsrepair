@@ -26,6 +26,7 @@ from gtfsrepair.errors import GtfsRepairError
 
 ROOT = Path(__file__).resolve().parents[1]
 WAIT_S = 2400.0
+SMALL_MB = 40
 Row = dict[str, Any]
 
 
@@ -87,6 +88,34 @@ def as_worker(feed: Row) -> Row:
     }
 
 
+def classes(rows: list[Row]) -> list[Row]:
+    """Return one line per size class; a job that did not end counts in inputs only."""
+    out = []
+    groups = {
+        f"under {SMALL_MB} MB": [r for r in rows if r["zip_mb"] < SMALL_MB],
+        f"{SMALL_MB} MB and over": [r for r in rows if r["zip_mb"] >= SMALL_MB],
+    }
+    for name, group in groups.items():
+        ended = [r for r in group if r["ok"]]
+        if not ended:
+            continue
+        first = [r["first_output_s"] for r in ended if "first_output_s" in r]
+        total = [r["total_s"] for r in ended]
+        out.append(
+            {
+                "class": name,
+                "inputs": len(group),
+                "jobs_ended": len(ended),
+                "first_output_p99_s": percentile(first, 0.99) if first else None,
+                "total_mean_s": round(sum(total) / len(total), 1),
+                "total_p99_s": percentile(total, 0.99),
+                "errors_before": sum(r["errors"][0] for r in ended),
+                "errors_after": sum(r["errors"][1] for r in ended),
+            }
+        )
+    return out
+
+
 def main() -> int:
     """Run the bench."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -112,17 +141,11 @@ def main() -> int:
             rows.append(row | as_worker(feed) | {"place": "worker"})
             sys.stdout.write(json.dumps(rows[-1]) + "\n")
     memory.done.set()
-    small = [r for r in rows if r["zip_mb"] < 40 and r["ok"]]
-    first = [r["first_output_s"] for r in small]
-    total = [r["total_s"] for r in small]
     summary = {
         "inputs": len(rows),
-        "successes": sum(r["ok"] for r in rows),
+        "jobs_ended": sum(r["ok"] for r in rows),
         "failures": sum(not r["ok"] for r in rows),
-        "first_output_mean_s": round(sum(first) / max(len(first), 1), 1),
-        "first_output_p99_s": percentile(first, 0.99),
-        "total_mean_s": round(sum(total) / max(len(total), 1), 1),
-        "total_p99_s": percentile(total, 0.99),
+        "classes": classes(rows),
         "peak_memory_mb": memory.peak,
         "dollars": round(sum(r.get("dollars", 0.0) for r in rows), 4),
     }

@@ -94,7 +94,7 @@ def _spans(path: Path | None) -> tuple[int, dict[str, tuple[int, int]]]:
 
 
 def no_loss(before: FeedFacts, after: FeedFacts, dropped_stop_times: int) -> dict[str, Any]:
-    """I1: trips, stops and routes are equal; only listed exact copies of stop times are gone."""
+    """I1: trips, stops and routes are equal by key; only listed copies of stop times are gone."""
     pairs = {name: [value, after.counts()[name]] for name, value in before.counts().items()}
     expected = before.stop_times - dropped_stop_times
     passed = all(a == b for name, (a, b) in pairs.items() if name != "stop_times")

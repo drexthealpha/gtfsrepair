@@ -31,6 +31,10 @@ CREATE TABLE IF NOT EXISTS checkpoints (
   model TEXT NOT NULL, tokens INTEGER NOT NULL, dollars REAL NOT NULL, request_id TEXT NOT NULL,
   at TEXT NOT NULL, PRIMARY KEY (job_id, round, node, output_sha256)
 );
+CREATE TABLE IF NOT EXISTS executions (
+  job_id TEXT NOT NULL, round INTEGER NOT NULL, node TEXT NOT NULL,
+  inputs_sha256 TEXT NOT NULL, execution TEXT NOT NULL, PRIMARY KEY (job_id, execution)
+);
 CREATE TABLE IF NOT EXISTS leases (
   job_id TEXT PRIMARY KEY, owner TEXT NOT NULL, expires REAL NOT NULL
 );
@@ -146,7 +150,11 @@ class Database:
         with self.write() as db:
             done = db.execute(
                 "INSERT OR IGNORE INTO checkpoints VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (*point.model_dump().values(), now_text()),
+                (*point.model_dump(exclude={"execution"}).values(), now_text()),
+            )
+            db.execute(
+                "INSERT OR IGNORE INTO executions VALUES (?, ?, ?, ?, ?)",
+                (point.job_id, point.round, point.node, point.inputs_sha256, point.execution),
             )
             return done.rowcount == 1
 
@@ -161,8 +169,12 @@ class Database:
         return Checkpoint(**dict(rows[0])) if rows else None
 
     def checkpoints(self, job_id: str) -> list[dict[str, Any]]:
-        """Return the stored nodes of a job in the order they finished."""
-        query = "SELECT * FROM checkpoints WHERE job_id = ? ORDER BY rowid"
+        """Return the stored nodes of a job in the order they finished, and how often each ran."""
+        query = (
+            "SELECT c.*, (SELECT COUNT(*) FROM executions e WHERE e.job_id = c.job_id AND"
+            " e.round = c.round AND e.node = c.node AND e.inputs_sha256 = c.inputs_sha256) AS runs"
+            " FROM checkpoints c WHERE c.job_id = ? ORDER BY c.rowid"
+        )
         return [dict(row) for row in self.rows(query, job_id)]
 
     def take_lease(self, job_id: str, owner: str, seconds: float) -> bool:

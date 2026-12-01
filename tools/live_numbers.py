@@ -12,6 +12,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+RERUN = "finished steps run again"
+
 
 def specs(suites: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
     """Yield every spec of nested suites."""
@@ -29,7 +31,7 @@ def main() -> int:
     parser.add_argument("--run", default="")
     args = parser.parse_args()
     report = json.loads(args.report.read_text(encoding="utf-8"))
-    rows = []
+    rows, again, skipped = [], [], []
     for spec in specs(report["suites"]):
         for test in spec["tests"]:
             status = test["results"][-1]["status"] if test["results"] else "skipped"
@@ -37,6 +39,10 @@ def main() -> int:
                 seconds = test["results"][-1]["duration"] / 1000
                 name = f"{spec['title']} ({test['projectName']})"
                 rows.append({"name": name, "passed": status == "passed", "seconds": seconds})
+                notes = test.get("annotations", []) + test["results"][-1].get("annotations", [])
+                again += [int(n["description"]) for n in notes if n["type"] == RERUN]
+            else:
+                skipped.append(f"{spec['title']} ({test['projectName']})")
     resume = [row for row in rows if "resumes" in row["name"]]
     fault = [row for row in rows if "429" in row["name"]]
     body = {
@@ -45,7 +51,8 @@ def main() -> int:
         "tests": len(rows),
         "passed": sum(row["passed"] for row in rows),
         "resume_passed": bool(resume) and all(row["passed"] for row in resume),
-        "rerun_count": 1 if resume and all(row["passed"] for row in resume) else 99,
+        "finished_steps_run_again": max(again) if again else None,
+        "skipped": skipped,
         "fault_passed": bool(fault) and all(row["passed"] for row in fault),
         "journeys": rows,
     }

@@ -87,6 +87,7 @@ export async function warm() {
  */
 async function validate(zip, say) {
   await loadJava(say);
+  say("Starting the official validator");
   const w = /** @type {any} */ (window);
   runs += 1;
   const name = `/str/feed${runs}.zip`;

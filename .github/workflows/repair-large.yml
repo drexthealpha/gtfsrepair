@@ -1,0 +1,46 @@
+name: repair-large
+on:
+  workflow_dispatch:
+    inputs:
+      feeds:
+        description: feed ids of the scan, as a JSON list
+        required: true
+      scan:
+        default: scan/results/2026-12-01
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        feed: ${{ fromJSON(inputs.feeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/gtfsrepair, key: validator-9.0.0 }
+      - run: pip install -q .
+      - name: swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h / /mnt; sudo swapoff -a || true
+          sudo fallocate -l 32G /big.swap && sudo chmod 600 /big.swap
+          sudo mkswap -q /big.swap && sudo swapon /big.swap && free -g
+      - env:
+          SCAN: ${{ inputs.scan }}
+          FEED: ${{ matrix.feed }}
+          GTFSREPAIR_HEAP: 26g
+          CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
+          CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
+          CLAUDE_CAP_SHARES: "60"
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m scan.repair_shard --scan "$SCAN" --only "$FEED" --out "out/large-$FEED.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "repair-large-${{ matrix.feed }}", path: out }

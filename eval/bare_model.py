@@ -26,6 +26,7 @@ from gtfsrepair.agent.spend import Caps, SpendLedger
 from gtfsrepair.cli import repair
 from gtfsrepair.errors import GtfsRepairError
 from gtfsrepair.http.client import download
+from gtfsrepair.orchestrator.checkpoint import LocalLedger
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
 from gtfsrepair.store.feed import FeedState
@@ -34,6 +35,7 @@ from gtfsrepair.validator.runner import Report, sha256_file, validate
 MAX_BYTES = 60_000_000
 MAX_ROWS = 400
 MAX_TOKENS = 16_000
+BARE_TIMEOUT_S = 590.0
 PROMPT = """This GTFS feed fails the official validator. Fix it.
 
 Validator errors:
@@ -84,13 +86,27 @@ def rows_for(feed: FeedState, name: str, report: Report) -> str:
     return "\n".join(out)
 
 
+def rows_of(reply: str) -> list[Any]:
+    """Return the longest JSON list in a reply; the rows before a cut are used."""
+    best: list[Any] = []
+    decoder = json.JSONDecoder()
+    for start in (found.start() for found in re.finditer(r"\[\s*\{", reply)):
+        items: list[Any] = []
+        at = start + 1
+        while (head := re.compile(r"[\s,]*(?=\{)").match(reply, at)) is not None:
+            try:
+                item, at = decoder.raw_decode(reply, head.end())
+            except json.JSONDecodeError:
+                break
+            items.append(item)
+        if len(items) > len(best):
+            best = items
+    return best
+
+
 def apply_reply(feed: FeedState, reply: str) -> tuple[FeedState, int]:
     """Apply the rows of a reply; return the feed and the number of rows used."""
-    found = re.search(r"\[.*\]", reply, re.S)
-    try:
-        items = json.loads(found.group()) if found else []
-    except json.JSONDecodeError:
-        return feed, 0
+    items = rows_of(reply)
     used = 0
     by_file: dict[str, dict[int, str]] = {}
     for item in items:
@@ -139,6 +155,8 @@ def bare(path: Path, work: Path, report: Report, ask: Asker) -> Row:
         "errors_left": after.error_total,
         "trips_lost": len(before - kept),
         "rows_used": used,
+        "stop_reason": reply["stop_reason"],
+        "reply_start": text[:600],
         "steps": "export rows, paste, copy reply, apply rows, zip, validate",
         "seconds": round(time.monotonic() - started, 1),
         "dollars": round(ask.dollars, 4),
@@ -149,8 +167,10 @@ def product_row(path: Path, work: Path, sha256: str) -> Row:
     """The product on the same feed."""
     started = time.monotonic()
     graph, result = repair(str(path), work / "product", sha256)
-    del graph
+    ledger = graph.nodes.ledger
+    rows = ledger.db.checkpoints(graph.job.job_id) if isinstance(ledger, LocalLedger) else []
     return {
+        "dollars": round(sum(row["dollars"] for row in rows), 4),
         "errors_left": sum(result.errors_after.values()),
         "trips_lost": result.trips[0] - result.trips[1],
         "steps": "paste the URL",
@@ -178,7 +198,9 @@ def main() -> int:
             report = validate(path, work / "before")
             row: Row = {"feed_id": item["feed_id"], "errors_before": report.error_total}
             try:
-                row["bare"] = bare(path, work, report, Asker(LiveCaller(), ledger, "bare"))
+                row["bare"] = bare(
+                    path, work, report, Asker(LiveCaller(BARE_TIMEOUT_S), ledger, "bare")
+                )
             except GtfsRepairError as exc:
                 row["bare"] = {"errors_left": None, "note": exc.code}
             row["product"] = product_row(path, work, item["sha256"])

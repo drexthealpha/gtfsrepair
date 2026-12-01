@@ -3,14 +3,17 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["web/**", "tools/**", "rules/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "src/**", "prompts/**", "tools/**", "rules/**", "eval/**", "scan/results/**", ".github/workflows/pages.yml", ".github/workflows/ci.yml"]
 permissions:
   actions: read
   contents: read
   pages: write
   id-token: write
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
     concurrency:
       group: pages

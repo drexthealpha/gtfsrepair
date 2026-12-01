@@ -3,12 +3,30 @@
  "host": "GitHub runner, 4 vCPU 16 GB",
  "summary": {
   "inputs": 24,
-  "successes": 24,
+  "jobs_ended": 24,
   "failures": 0,
-  "first_output_mean_s": 4.2,
-  "first_output_p99_s": 8.3,
-  "total_mean_s": 8.1,
-  "total_p99_s": 20.9,
+  "classes": [
+   {
+    "class": "under 40 MB",
+    "inputs": 20,
+    "jobs_ended": 20,
+    "first_output_p99_s": 8.3,
+    "total_mean_s": 8.1,
+    "total_p99_s": 20.9,
+    "errors_before": 57957,
+    "errors_after": 12961
+   },
+   {
+    "class": "40 MB and over",
+    "inputs": 4,
+    "jobs_ended": 4,
+    "first_output_p99_s": 110.7,
+    "total_mean_s": 767.3,
+    "total_p99_s": 1213.2,
+    "errors_before": 38280,
+    "errors_after": 18494
+   }
+  ],
   "peak_memory_mb": 11292,
   "dollars": 0.0
  },

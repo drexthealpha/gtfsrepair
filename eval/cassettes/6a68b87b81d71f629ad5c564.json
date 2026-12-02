@@ -1,0 +1,82 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Cedar Ave & Hayden St (S)' is at 0, 0. Which place is its own?\n0: 48.038374, -122.771423\n1: 48.037226, -122.771665"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_015fSW5hiWuXRi6FextsijK9",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The facts give no way to tell the two candidates apart. Both coordinates are in the same area, and the stop's name gives no clue about which one is the south side of Hayden St. Choice 1 is further south, which might suit \"(S)\", but that is a guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   631,
+   173
+  ],
+  "request_id": "req_011ChbyMigXu829gUwG2jTg5"
+ }
+}

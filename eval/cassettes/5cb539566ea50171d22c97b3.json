@@ -1,0 +1,88 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "trips.txt route_id names a row that does not exist. Which row is meant?\n0: 98-KEL\n1: 19-KEL\n2: 18-KEL"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The problem names no facts that separate the three candidates. I don't have the route_id value that is broken, the contents of routes.txt, or any details about the trips. The candidates 98-KEL, 19-KEL and 18-KEL give me nothing to rank, so I'll answer with low confidence and leave the choice to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01MeSS5evCi2m443VpsAmoys",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 2,
+     "reason": "No facts are given about the broken route_id or the routes table, so the candidates cannot be told apart. This pick is arbitrary and the agency should decide.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   620,
+   245
+  ],
+  "request_id": "req_011ChbyJJUfFHXGZkhUdvuE5"
+ }
+}

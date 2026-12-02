@@ -118,6 +118,14 @@ Labels come from the agencies: dataset N fails, the same feed's next dataset doe
 | single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.094 |
 | facts_prompt | 13 of 30 | 13 | 4 | 0 of 0 | 0 | 30 | 0.188 |
 | free_write | 1 of 30 | 28 | 1 | 0 of 0 | 1 | 30 | 0.100 |
+
+| mutated_heldout (30 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| product | 21 of 30 | 5 | 4 | 0 of 0 | 0 | 30 | 0.155 |
+| tools_only | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 0 | 0.000 |
+| single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.101 |
+| facts_prompt | 11 of 30 | 15 | 4 | 0 of 0 | 0 | 30 | 0.182 |
+| free_write | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.091 |
 <!-- /numbers -->
 
 ```sh

@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Brentwood Rd at Applewood Rd' is at 0, 0. Which place is its own?\n0: 49.861370, -119.572590\n1: 49.861270, -119.569260"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell the two candidates apart from the facts given, so I'm marking low confidence. The stop is recorded at 0, 0, which is a placeholder and gives no location to compare against. Nothing in the problem, such as an intersection location, a neighboring stop, or a route, favors one coordinate pair over the other. Both are near each other in the same area (about 49.861, -119.57). I'm picking index 0 as a placeholder, and the agency will need to decide.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_015QpCPScKbNrcTTUjY1ukZC",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Stop is at 0,0 (null island), so no reference location exists to compare. Both candidates are in the same area, and nothing distinguishes them. The agency must decide.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   631,
+   298
+  ],
+  "request_id": "req_011ChbyJYaESLGEpT8594KTH"
+ }
+}

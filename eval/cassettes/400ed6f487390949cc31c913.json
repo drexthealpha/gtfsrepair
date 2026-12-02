@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop '矢野目' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"16_01\", \"stop_name\": \"矢野目\"}, \"candidates\": [{\"choice\": 0, \"label\": \"38.356759, 140.350471\", \"evidence\": \"the place of stop 16_02, which has the same name\"}, {\"choice\": 1, \"label\": \"38.356250, 140.353764\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Stop 16_01 is called 矢野目 and sits at 0,0. Its sibling stop 16_02 has the same name and is at 38.356759, 140.350471. Stops with the same name are usually the two sides of one road, or the two directions of one route. Their coordinates are normally within a few tens of meters of each other.\n\nCandidate 1 is 38.356250, 140.353764, found by interpolating between the neighboring stops by scheduled time. That point is about 290 m from candidate 0. It is a rough estimate and could easily fall off the road.\n\nCandidate 0 is a real coordinate for the same named place. The opposite-direction stop is the closest available proxy, so it is the better choice. Confidence is medium because the two directions could sit at slightly different positions.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01Pn8UUYozbDMgiKxHhxPtj2",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Same-name paired stop 16_02 gives a real nearby location; the interpolated point is only a rough estimate.",
+     "confidence": "medium"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1130,
+   381
+  ],
+  "request_id": "req_011ChbyVbsyqx2fbHAR1Th2Q"
+ }
+}

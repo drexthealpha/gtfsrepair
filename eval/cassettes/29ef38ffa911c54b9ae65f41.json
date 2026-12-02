@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '昼間橋' is at 0, 0. Which place is its own?\n0: 34.041124, 133.861619\n1: 34.040427, 133.861240"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The stop is listed at 0, 0, which is a placeholder and not a real location. Nothing in the problem tells the two candidates apart. The name '昼間橋' (Hiruma Bridge) doesn't give me coordinates, and I can't verify which point sits at a bridge. The two points are about 80 m apart, so both are plausible. I'm choosing with low confidence so the agency decides.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_015xNiXMzpXgVWMmajuLBc8U",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop is at the 0,0 placeholder and the facts don't distinguish the two candidates, which are about 80 m apart. This pick is arbitrary and the agency should confirm it.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   619,
+   282
+  ],
+  "request_id": "req_011ChbyNq81QpNDd958tZsyx"
+ }
+}

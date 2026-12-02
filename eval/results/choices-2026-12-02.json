@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T00:26Z",
+ "at": "2026-12-02T00:47Z",
  "mode": "cassettes",
  "tables": [
   {
@@ -175,6 +175,93 @@
      "schema_valid_rate": 1.0,
      "claude_calls": 30,
      "dollars": 0.0995
+    }
+   },
+   "mutated_heldout": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 21,
+     "accuracy": 0.7,
+     "accuracy_when_answered": 0.84,
+     "agency_decisions": 5,
+     "agency_rate": 0.1667,
+     "silent_wrong": 4,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 1.0,
+     "claude_calls": 30,
+     "dollars": 0.1549
+    },
+    "tools_only": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 0,
+     "accuracy": 0.0,
+     "accuracy_when_answered": null,
+     "agency_decisions": 30,
+     "agency_rate": 1.0,
+     "silent_wrong": 0,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": null,
+     "claude_calls": 0,
+     "dollars": 0.0
+    },
+    "single_prompt": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 0,
+     "accuracy": 0.0,
+     "accuracy_when_answered": null,
+     "agency_decisions": 30,
+     "agency_rate": 1.0,
+     "silent_wrong": 0,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 1.0,
+     "claude_calls": 30,
+     "dollars": 0.1005
+    },
+    "facts_prompt": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 11,
+     "accuracy": 0.3667,
+     "accuracy_when_answered": 0.7333,
+     "agency_decisions": 15,
+     "agency_rate": 0.5,
+     "silent_wrong": 4,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 1.0,
+     "claude_calls": 30,
+     "dollars": 0.1819
+    },
+    "free_write": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 0,
+     "accuracy": 0.0,
+     "accuracy_when_answered": null,
+     "agency_decisions": 30,
+     "agency_rate": 1.0,
+     "silent_wrong": 0,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 1.0,
+     "claude_calls": 30,
+     "dollars": 0.0915
     }
    }
   }

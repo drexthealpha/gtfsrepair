@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop '丸亀南' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"28_02\", \"stop_name\": \"丸亀南\"}, \"candidates\": [{\"choice\": 0, \"label\": \"34.221947, 133.824105\", \"evidence\": \"the place of stop 28_01, which has the same name\"}, {\"choice\": 1, \"label\": \"34.224588, 133.822476\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Both candidates are plausible, and the facts don't clearly favor one.\n\nStop 28_02 and stop 28_01 share the name 丸亀南. They are probably the two directions of the same stop, one on each side of the road. In that case their coordinates would be close but not identical. Candidate 0 is exactly 28_01's location, so it would put both stops at the same point. That is acceptable but imprecise.\n\nCandidate 1 is a point between the neighbouring stops on the route. It is about 300 m from candidate 0, which is a bit far for opposite-side platforms. It is an interpolation, so it is less exact than a real location.\n\nThe two candidates differ by about 0.0026 degrees of latitude and 0.0016 degrees of longitude, roughly 330 m. Opposite-direction stops are usually within 50 m of each other. A same-name stop that is 330 m away suggests the stops may not be paired, or that one of them is wrong.\n\nThe sequence-based candidate comes from the stop's own position on its trip. That makes it the better indicator of where this particular stop sits on its route. The same-name candidate could belong to a stop on a different route, or to the opposite direction on a different street.\n\nI lean toward candidate 1 but with low confidence, since either could be right.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01H87k4ciKrd681iLMbnzzyb",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Candidate 1 is placed between the neighbouring stops on this stop's own trips. Candidate 0 copies the location of the same-name stop 28_01, which may be on the opposite side or a different street. The two points are about 330 m apart, so the evidence does not clearly separate them.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1132,
+   593
+  ],
+  "request_id": "req_011ChbyVAU1WXXGLPNzk43V6"
+ }
+}

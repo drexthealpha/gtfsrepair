@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop 'PHS' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"ashiwi_64\", \"stop_name\": \"PHS\"}, \"candidates\": [{\"choice\": 0, \"label\": \"35.081450, -108.802900\", \"evidence\": \"the place of stop ashiwi_66, which has the same name\"}, {\"choice\": 1, \"label\": \"35.082414, -108.794910\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell these two apart, so I'm marking low confidence.\n\nCandidate 0 copies the coordinates of ashiwi_66, which has the same name \"PHS\". Candidate 1 interpolates a position between the stops before and after it, using scheduled times.\n\nStop ashiwi_64 and stop ashiwi_66 are different stops with different IDs. They could be the two sides of a street or an inbound and outbound pair. They could also be a loop that serves the same place twice. In that case, copying the coordinates would be right.\n\nThe interpolated point is about 0.008 degrees of longitude away. That is roughly 700 m, which is far for a stop with the same name. The time-based interpolation is only a rough estimate, though. A same-name stop is usually a better guide to the real location than a point between two neighbours.\n\nI lean toward candidate 0, but the evidence doesn't settle it, so the agency should decide.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01DujkNypBiphAFezZc8NgWw",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "A same-name stop (ashiwi_66) is likely the paired stop at the same place, so copying its coordinates is the better guess. The interpolated point is only a rough estimate. The evidence doesn't clearly separate the two.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1136,
+   461
+  ],
+  "request_id": "req_011ChbyUXfwFyZXduHWgdrpa"
+ }
+}

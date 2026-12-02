@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop 'Cedar Ave & Hayden St (S)' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"014\", \"stop_name\": \"Cedar Ave & Hayden St (S)\"}, \"candidates\": [{\"choice\": 0, \"label\": \"48.038374, -122.771423\", \"evidence\": \"the place of stop 011, which has the same name\"}, {\"choice\": 1, \"label\": \"48.037226, -122.771665\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two candidates are close together, about 130 m apart. Stop 014 is named \"(S)\", which marks the southbound or south-side stop. Stop 011 has the same name. That could mean 011 is the opposite-direction stop, or a duplicate or variant at the same intersection. If both were named \"(S)\", they would be the same place, but they have different IDs. Giving 014 the same coordinates as 011 would put two stops at exactly one point. That may be wrong, because stops with the same name are usually on opposite sides of the street or at different points.\n\nThe second candidate is based on the stop sequence and scheduled times. It places the stop between its neighbors on the route, which is direct evidence of where this stop sits along the trip. It is also not an exact copy of another stop's location.\n\nI choose the second candidate, but with medium confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_019TWzVkJq7wkmhDnffkiuQQ",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The position between the previous and next stops by scheduled time is specific to this stop's place in the trip. Stop 011 shares the name but has a different ID, so it may be a different physical stop, such as a different trip pattern or the opposite side of the street.",
+     "confidence": "medium"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1151,
+   434
+  ],
+  "request_id": "req_011ChbyWDx9M7M1SWtZjS6LM"
+ }
+}

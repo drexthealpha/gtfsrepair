@@ -1,0 +1,91 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"foreign_key_violation\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule\", \"text\": \"Wrong foreign key.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies a route.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"route_id Foreign ID referencing routes.route_id Required\"}], \"question\": \"trips.txt route_id names a row that does not exist. Which row is meant?\", \"file\": \"trips.txt\", \"field\": \"route_id\", \"wrong_value\": \"UGGO_13C\", \"rows_with_it\": 1, \"facts\": {\"rows_using_it\": \"1\", \"parent_file\": \"routes.txt\"}, \"candidates\": [{\"choice\": 0, \"label\": \"UGGO_193\", \"evidence\": \"text similarity 0.88\"}, {\"choice\": 1, \"label\": \"UGGO_133\", \"evidence\": \"text similarity 0.88\"}, {\"choice\": 2, \"label\": \"UGGO_132\", \"evidence\": \"text similarity 0.88\"}, {\"choice\": 3, \"label\": \"UGGO_131\", \"evidence\": \"text similarity 0.88\"}, {\"choice\": 4, \"label\": \"UGGO_130\", \"evidence\": \"text similarity 0.88\"}, {\"choice\": 5, \"label\": \"UGGO_103\", \"evidence\": \"text similarity 0.88\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The wrong value is \"UGGO_13C\". All six candidates have the same text similarity of 0.88, and nothing else in the facts separates them. \"C\" could be a typo for \"3\", since C and 3 look alike in some fonts, which would make UGGO_133 the most plausible. But UGGO_132, UGGO_131 and UGGO_130 are equally consistent with the evidence given. Because the facts don't tell the candidates apart, I'll choose UGGO_133 with low confidence and leave the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01LxRxtaMF3YFWSQG7M3KF4b",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "All candidates tie on similarity; the facts don't distinguish them. UGGO_133 is a slight guess, since 'C' can be a mistyped '3'.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1088,
+   315
+  ],
+  "request_id": "req_011ChbyPiRDWQNWYUdPDXVjr"
+ }
+}

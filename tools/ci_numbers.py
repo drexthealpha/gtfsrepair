@@ -45,6 +45,17 @@ def gates(select: list[str]) -> dict[str, int]:
     }
 
 
+def per_file(cases: list[tuple[str, str]], bad: re.Pattern[str]) -> dict[str, list[int]]:
+    """Return [tests, passed] for each test file."""
+    out: dict[str, list[int]] = {}
+    for name, body in cases:
+        path = name.rsplit(".", 1)[0] if name.split(".")[-1][:1].isupper() else name
+        entry = out.setdefault(path.replace(".", "/") + ".py", [0, 0])
+        entry[0] += 1
+        entry[1] += not bad.search(body or "")
+    return dict(sorted(out.items()))
+
+
 def main() -> int:
     """Write the file."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -73,6 +84,7 @@ def main() -> int:
         "docs_tests": docs[0],
         "docs_tests_passed": docs[1],
         **gates(lint["tool"]["ruff"]["lint"]["select"]),
+        "files": per_file(cases, bad),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")

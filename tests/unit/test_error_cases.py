@@ -38,7 +38,7 @@ def app(tmp_path: Path) -> TestClient:
     return TestClient(make_app(here), raise_server_exceptions=False)
 
 
-def shape(reply: httpx.Response, status: int, code: str) -> dict[str, Any]:
+def shape(reply: Any, status: int, code: str) -> dict[str, Any]:
     assert reply.status_code == status
     error: dict[str, Any] = reply.json()["error"]
     assert (error["status"], error["code"]) == (status, code)
@@ -143,7 +143,7 @@ def test_a_failure_in_the_middle_of_a_job_keeps_finished_steps(
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     with app(tmp_path) as client:
         service: Service = client.app.state.service  # type: ignore[attr-defined]
-        service.limits.take = lambda _owner: None  # type: ignore[method-assign]
+        setattr(service.limits, "take", lambda _owner: None)  # noqa: B010 - stub a method
         feed = make_feed(tmp_path / "feed.zip", **BROKEN)
         with feed.open("rb") as body:
             job_id = client.post("/api/uploads", files={"feed": ("f.zip", body)}).json()["job_id"]

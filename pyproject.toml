@@ -42,6 +42,7 @@ select = ["E", "W", "F", "I", "B", "BLE", "S", "UP", "N", "SIM", "RUF", "PL", "T
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+"tools/line_sources.py" = ["E501"]
 
 [tool.ruff.lint.pylint]
 allow-magic-value-types = ["str", "bytes", "int", "float"]

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from gtfsrepair.protocol import Candidate
 from gtfsrepair.repairs.base import WHOLE_ROW, Cell, ChoiceCase, Outcome, RepairContext
 from gtfsrepair.repairs.rules import primary_key
-from gtfsrepair.validator.stream import Row, read_rows
+from gtfsrepair.validator.stream import Row, read_rows, select
 
 CODE = "duplicate_key"
 MAX_KIN = 8
@@ -76,18 +76,18 @@ def _repair_file(context: RepairContext, outcome: Outcome, table: Table) -> None
 
 
 def _repeated(context: RepairContext, table: Table) -> dict[tuple[str, ...], list[Row]]:
-    """Return the rows of every repeated key, with two streaming passes."""
+    """Return the rows of every repeated key: the key columns first, whole rows only on a repeat."""
     path = context.feed.path(table.file)
     seen: set[int] = set()
     repeated: set[tuple[str, ...]] = set()
-    rows = read_rows(path)
-    next(rows, None)
-    for row in rows:
-        key = table.key(row)
+    for _, values in select(path, table.columns):
+        key = tuple(values)
         mark = hash(key)
         if mark in seen:
             repeated.add(key)
         seen.add(mark)
+    if not repeated:
+        return {}
     groups: dict[tuple[str, ...], list[Row]] = {}
     rows = read_rows(path)
     next(rows, None)

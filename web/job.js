@@ -196,7 +196,7 @@ async function poll() {
     show(error);
     return;
   }
-  setTimeout(poll, 700);
+  setTimeout(poll, 200);
 }
 
 /** @param {any} page */

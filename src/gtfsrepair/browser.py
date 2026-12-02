@@ -59,13 +59,16 @@ class BrowserJob:
         self.db.add_event(self.job_id, "queue", "Running in this browser tab.")
 
     def _check(self, feed: FeedState, _limits: ValidatorLimits) -> Report:
-        """Return a stored report, or ask the page for it."""
+        """Return a stored report, or ask the page for it.
+
+        Each feed version has its own zip: the early families ask on a thread of their own.
+        """
         body = json.dumps(sorted(feed.files.items()))
         key = hashlib.sha256(body.encode()).hexdigest()
         path = self.reports / f"{key}.json"
         if path.exists():
             return read_report(path)
-        target = self.root / "validate.zip"
+        target = self.root / f"validate-{key[:16]}.zip"
         feed.write_zip(target)
         raise NeedsReportError(key, target)
 

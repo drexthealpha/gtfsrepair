@@ -1,0 +1,37 @@
+duplicates: key pass by column reader vs whole rows (HEAD f175fcd), exact compare of edits, changes, cases and decisions
+bbb.zip same changes 17 old 2.51 s new 0.87 s
+jbda-kuroishicity-kuroishi.zip same changes 0 old 0.05 s new 0.03 s
+jbda-nagahamacity-nishiazaiodekakewagon.zip same changes 0 old 0.05 s new 0.01 s
+jbda-nikkocity-nikkocity.zip same changes 0 old 0.66 s new 0.08 s
+jbda-sankobus-sankobus.zip same changes 0 old 33.15 s new 9.60 s
+mdb-1331.zip same changes 0 old 1.07 s new 0.28 s
+mdb-2441.zip same changes 0 old 0.26 s new 0.05 s
+mdb-2448.zip same changes 0 old 0.92 s new 0.21 s
+mdb-2932.zip same changes 0 old 0.40 s new 0.09 s
+mdb-3400.zip same changes 11931 old 1.01 s new 0.88 s
+mdb-3470.zip same changes 394 old 0.04 s new 0.02 s
+ntd-50209.zip same changes 0 old 0.17 s new 0.04 s
+ntd-50282.zip same changes 0 old 0.01 s new 0.01 s
+ntd-50386.zip same changes 0 old 0.02 s new 0.01 s
+ntd-90091.zip same changes 0 old 0.72 s new 0.12 s
+ntd-90217.zip same changes 0 old 0.01 s new 0.01 s
+tdg-79831.zip same changes 0 old 4.30 s new 0.89 s
+tdg-82291.zip same changes 0 old 1.08 s new 0.25 s
+tdg-82583.zip same changes 0 old 0.10 s new 0.02 s
+tdg-83787.zip same changes 0 old 0.08 s new 0.02 s
+tdg-83821.zip same changes 0 old 0.04 s new 0.01 s
+tdg-84245.zip same changes 0 old 0.01 s new 0.00 s
+tld-6756.zip same changes 0 old 0.10 s new 0.03 s
+tld-6985.zip same changes 0 old 0.53 s new 0.19 s
+tld-7002.zip same changes 0 old 0.27 s new 0.08 s
+tld-7877.zip same changes 0 old 0.01 s new 0.00 s
+mdb-3700.zip same changes 0 old 0.02 s new 0.01 s
+mdb-546.zip same changes 0 old 0.05 s new 0.01 s
+tdg-80471.zip same changes 0 old 0.03 s new 0.01 s
+tdg-81535.zip same changes 0 old 0.03 s new 0.01 s
+tdg-82350.zip same changes 0 old 5.70 s new 1.72 s
+tdg-83383.zip same changes 0 old 0.02 s new 0.01 s
+tld-6966.zip same changes 0 old 3.08 s new 0.91 s
+tld-7005.zip same changes 0 old 0.05 s new 0.02 s
+mdb-29.zip same changes 0 old 37.17 s new 8.59 s
+feeds 35 different 0

@@ -156,6 +156,7 @@ class Graph:
             first = _background(partial(self._validate, progress.files, size))
         work = first.result if first else partial(self._validate, progress.files, size)
         before = job.run(0, "validate", work)
+        job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         early = None
         if ahead is not None:
             needed = set(before["errors"]) & EARLY_CODES
@@ -164,7 +165,6 @@ class Graph:
                 early = ahead.result()
             else:
                 ahead.stop()
-        job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
         report, kept = before, progress
         if planned["families"]:

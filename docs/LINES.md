@@ -105,7 +105,7 @@ One section per rule line, word for word. Each gives the world number 1 with its
 
 - World number 1: [MobilityData validator 9.0.0, in vLLM's benchmark fields](https://docs.vllm.ai/en/latest/benchmarking/cli/)
 - Its number: 213 ERRORs left in 5 feeds; mean 4.13 s, p99 13.12 s; on our runner, in our result file ([`measure/world/13-world.txt`](../measure/world/13-world.txt))
-- Ours: ERRORs left 0 (validator alone 213 in 5 feeds); mean 2.8 s against 3.12 s, p99 12.23 s against 8.63 s, same runner ([`bench/results/line13-2026-12-02.json`](../bench/results/line13-2026-12-02.json))
+- Ours: ERRORs left 0 (validator alone 213 in 5 feeds); mean 1.8 s against 2.05 s, p99 8.02 s against 5.75 s, same runner ([`bench/results/line13-2026-12-02.json`](../bench/results/line13-2026-12-02.json))
 - Command: `python -m bench.line13 --lock eval/bench61/feeds.lock.json --url http://127.0.0.1:8080 --container app --out out/line13.json`
 - Verdict: does not beat yet
 

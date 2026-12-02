@@ -1,47 +1,47 @@
 {
  "date": "2026-12-02",
- "commit": "8a849623176a973a496d046fb1323518ab3dc72b",
- "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46907666663",
+ "commit": "d592aa6af7df0cda5eb62816a50bdd3d354d8bc8",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46916939564",
  "machine": "GitHub Actions ubuntu-latest; both sides in the deploy image; one at a time",
  "method": "Line 13: the validator alone against the product, on the 61 feeds of BEAT-rev7, same machine.",
  "feeds": 61,
  "validator": {
   "successful_requests": 61,
   "failed_requests": 0,
-  "benchmark_duration_s": 190.3,
-  "mean_first_output_s": 3.12,
-  "p99_first_output_s": 8.63,
-  "mean_total_s": 3.12,
-  "p99_total_s": 8.63,
-  "max_total_s": 11.84,
+  "benchmark_duration_s": 125.0,
+  "mean_first_output_s": 2.05,
+  "p99_first_output_s": 5.75,
+  "mean_total_s": 2.05,
+  "p99_total_s": 5.75,
+  "max_total_s": 7.62,
   "errors_left": 213,
   "feeds_with_errors_left": 5
  },
  "product": {
   "successful_requests": 61,
   "failed_requests": 0,
-  "benchmark_duration_s": 170.6,
-  "mean_first_output_s": 2.56,
-  "p99_first_output_s": 10.04,
-  "mean_total_s": 2.8,
-  "p99_total_s": 12.23,
-  "max_total_s": 14.44,
+  "benchmark_duration_s": 109.8,
+  "mean_first_output_s": 1.69,
+  "p99_first_output_s": 7.99,
+  "mean_total_s": 1.8,
+  "p99_total_s": 8.02,
+  "max_total_s": 8.67,
   "errors_left": 0,
   "feeds_with_errors_left": 0
  },
  "rows": [
   {
    "controls_s": {
-    "alone, 768m heap": 5.11,
-    "alone, 768m heap, C1, serial GC, class archive": 4.76,
-    "alone, 2g heap, class archive": 5.4,
-    "alone, 2g heap, class archive, 4 threads": 5.56
+    "alone, 768m heap": 3.67,
+    "alone, 768m heap, C1, serial GC, class archive": 3.15,
+    "alone, 2g heap, class archive": 3.61,
+    "alone, 2g heap, class archive, 4 threads": 3.75
    },
    "feed": "mdb-101",
    "bytes": 5519471,
    "validator": {
     "exit": 0,
-    "seconds": 5.26,
+    "seconds": 3.55,
     "errors": {}
    },
    "product": {
@@ -52,15 +52,15 @@
      ],
      [
       "unpack_guard",
-      178
+      147
      ],
      [
       "profile",
-      359
+      212
      ],
      [
       "validate",
-      5726
+      3810
      ],
      [
       "plan",
@@ -68,7 +68,7 @@
      ],
      [
       "certify",
-      6
+      5
      ],
      [
       "deliver",
@@ -79,11 +79,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 6.64,
-    "first_output_s": 6.64,
+    "seconds": 4.4,
+    "first_output_s": 4.4,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -92,21 +93,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_5acb47686d2f"
+    "job_id": "j_49bcf60a5c4a"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.13,
-    "alone, 768m heap, C1, serial GC, class archive": 1.1,
-    "alone, 2g heap, class archive": 1.67,
-    "alone, 2g heap, class archive, 4 threads": 1.6
+    "alone, 768m heap": 1.41,
+    "alone, 768m heap, C1, serial GC, class archive": 0.71,
+    "alone, 2g heap, class archive": 1.05,
+    "alone, 2g heap, class archive, 4 threads": 1.07
    },
    "feed": "mdb-104",
    "bytes": 128973,
    "validator": {
     "exit": 0,
-    "seconds": 2.1,
+    "seconds": 1.45,
     "errors": {}
    },
    "product": {
@@ -117,15 +118,15 @@
      ],
      [
       "unpack_guard",
-      10
+      7
      ],
      [
       "profile",
-      3
+      2
      ],
      [
       "validate",
-      1109
+      752
      ],
      [
       "plan",
@@ -144,11 +145,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.39,
-    "first_output_s": 1.39,
+    "seconds": 0.98,
+    "first_output_s": 0.98,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -157,21 +159,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_f7edae4e21e1"
+    "job_id": "j_2522dcebfb3e"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.14,
-    "alone, 768m heap, C1, serial GC, class archive": 1.08,
-    "alone, 2g heap, class archive": 1.64,
-    "alone, 2g heap, class archive, 4 threads": 1.63
+    "alone, 768m heap": 1.47,
+    "alone, 768m heap, C1, serial GC, class archive": 0.72,
+    "alone, 2g heap, class archive": 1.06,
+    "alone, 2g heap, class archive, 4 threads": 1.07
    },
    "feed": "mdb-106",
    "bytes": 217856,
    "validator": {
     "exit": 0,
-    "seconds": 2.17,
+    "seconds": 1.41,
     "errors": {}
    },
    "product": {
@@ -182,15 +184,15 @@
      ],
      [
       "unpack_guard",
-      11
+      7
      ],
      [
       "profile",
-      3
+      2
      ],
      [
       "validate",
-      1112
+      752
      ],
      [
       "plan",
@@ -198,7 +200,7 @@
      ],
      [
       "certify",
-      2
+      1
      ],
      [
       "deliver",
@@ -209,11 +211,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.39,
-    "first_output_s": 1.38,
+    "seconds": 0.93,
+    "first_output_s": 0.93,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -222,21 +225,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_1880e113c587"
+    "job_id": "j_57f0d1c9accc"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.36,
-    "alone, 768m heap, C1, serial GC, class archive": 1.2,
-    "alone, 2g heap, class archive": 1.9,
-    "alone, 2g heap, class archive, 4 threads": 1.85
+    "alone, 768m heap": 1.6,
+    "alone, 768m heap, C1, serial GC, class archive": 0.81,
+    "alone, 2g heap, class archive": 1.21,
+    "alone, 2g heap, class archive, 4 threads": 1.24
    },
    "feed": "mdb-107",
    "bytes": 551090,
    "validator": {
     "exit": 0,
-    "seconds": 2.32,
+    "seconds": 1.52,
     "errors": {}
    },
    "product": {
@@ -251,76 +254,11 @@
      ],
      [
       "profile",
-      6
-     ],
-     [
-      "validate",
-      1251
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.57,
-    "first_output_s": 1.57,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     181,
-     181
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_0c0847bd93f7"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 1.74,
-    "alone, 768m heap, C1, serial GC, class archive": 0.96,
-    "alone, 2g heap, class archive": 1.3,
-    "alone, 2g heap, class archive, 4 threads": 1.34
-   },
-   "feed": "mdb-109",
-   "bytes": 30324,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.72,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      5
-     ],
-     [
-      "profile",
       2
      ],
      [
       "validate",
-      1015
+      842
      ],
      [
       "plan",
@@ -339,11 +277,78 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.33,
-    "first_output_s": 1.32,
+    "seconds": 1.05,
+    "first_output_s": 1.05,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     181,
+     181
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_08eacf304194"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.09,
+    "alone, 768m heap, C1, serial GC, class archive": 0.61,
+    "alone, 2g heap, class archive": 0.82,
+    "alone, 2g heap, class archive, 4 threads": 0.81
+   },
+   "feed": "mdb-109",
+   "bytes": 30324,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.13,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      2
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      653
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.87,
+    "first_output_s": 0.87,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -352,21 +357,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_5ba57668bac5"
+    "job_id": "j_ac9567a361ba"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 3.77,
-    "alone, 768m heap, C1, serial GC, class archive": 2.6,
-    "alone, 2g heap, class archive": 3.33,
-    "alone, 2g heap, class archive, 4 threads": 3.26
+    "alone, 768m heap": 2.43,
+    "alone, 768m heap, C1, serial GC, class archive": 1.6,
+    "alone, 2g heap, class archive": 2.11,
+    "alone, 2g heap, class archive, 4 threads": 2.21
    },
    "feed": "mdb-11",
    "bytes": 18644283,
    "validator": {
     "exit": 0,
-    "seconds": 3.8,
+    "seconds": 2.37,
     "errors": {}
    },
    "product": {
@@ -377,15 +382,15 @@
      ],
      [
       "unpack_guard",
-      31
+      30
      ],
      [
       "profile",
-      9
+      5
      ],
      [
       "validate",
-      3387
+      2097
      ],
      [
       "plan",
@@ -393,7 +398,7 @@
      ],
      [
       "certify",
-      15
+      14
      ],
      [
       "deliver",
@@ -404,11 +409,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 3.77,
-    "first_output_s": 3.77,
+    "seconds": 2.37,
+    "first_output_s": 2.37,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -417,21 +423,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_fcbf3aaba311"
+    "job_id": "j_2112662633ee"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 6.12,
-    "alone, 768m heap, C1, serial GC, class archive": 5.22,
-    "alone, 2g heap, class archive": 5.48,
-    "alone, 2g heap, class archive, 4 threads": 5.7
+    "alone, 768m heap": 3.94,
+    "alone, 768m heap, C1, serial GC, class archive": 3.38,
+    "alone, 2g heap, class archive": 3.56,
+    "alone, 2g heap, class archive, 4 threads": 3.78
    },
    "feed": "mdb-13",
    "bytes": 5033488,
    "validator": {
     "exit": 0,
-    "seconds": 5.96,
+    "seconds": 3.98,
     "errors": {}
    },
    "product": {
@@ -442,15 +448,15 @@
      ],
      [
       "unpack_guard",
-      179
+      142
      ],
      [
       "profile",
-      295
+      208
      ],
      [
       "validate",
-      5826
+      3562
      ],
      [
       "plan",
@@ -458,7 +464,7 @@
      ],
      [
       "certify",
-      6
+      5
      ],
      [
       "deliver",
@@ -469,11 +475,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 6.63,
-    "first_output_s": 6.63,
+    "seconds": 4.14,
+    "first_output_s": 4.14,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -482,21 +489,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_b87557847b0a"
+    "job_id": "j_d66cd4f635d3"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 5.57,
-    "alone, 768m heap, C1, serial GC, class archive": 4.06,
-    "alone, 2g heap, class archive": 5.26,
-    "alone, 2g heap, class archive, 4 threads": 5.04
+    "alone, 768m heap": 3.71,
+    "alone, 768m heap, C1, serial GC, class archive": 2.5,
+    "alone, 2g heap, class archive": 3.2,
+    "alone, 2g heap, class archive, 4 threads": 3.28
    },
    "feed": "mdb-15",
    "bytes": 4204158,
    "validator": {
     "exit": 0,
-    "seconds": 5.57,
+    "seconds": 3.61,
     "errors": {
      "decreasing_or_equal_stop_time_distance": 159
     }
@@ -509,15 +516,15 @@
      ],
      [
       "unpack_guard",
-      125
+      97
      ],
      [
       "profile",
-      518
+      241
      ],
      [
       "validate",
-      4232
+      2565
      ],
      [
       "plan",
@@ -573,7 +580,7 @@
      ],
      [
       "certify",
-      880
+      685
      ],
      [
       "deliver",
@@ -581,14 +588,17 @@
      ],
      [
       "claude_explain",
-      1
+      0
      ]
+    ],
+    "early": [
+     "families 3.05 s, output validated 7.68 s"
     ],
     "rounds": 1,
     "model_calls": 0,
     "ok": true,
-    "seconds": 14.44,
-    "first_output_s": 10.04,
+    "seconds": 8.67,
+    "first_output_s": 7.99,
     "errors_before": {
      "decreasing_or_equal_stop_time_distance": 159
     },
@@ -599,21 +609,21 @@
     ],
     "changes": 159,
     "verdict": "repaired",
-    "job_id": "j_895f5f684c5e"
+    "job_id": "j_9cf93964a29c"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.37,
-    "alone, 768m heap, C1, serial GC, class archive": 1.18,
-    "alone, 2g heap, class archive": 1.84,
-    "alone, 2g heap, class archive, 4 threads": 1.88
+    "alone, 768m heap": 1.46,
+    "alone, 768m heap, C1, serial GC, class archive": 0.74,
+    "alone, 2g heap, class archive": 1.12,
+    "alone, 2g heap, class archive, 4 threads": 1.16
    },
    "feed": "mdb-16",
    "bytes": 139753,
    "validator": {
     "exit": 0,
-    "seconds": 2.32,
+    "seconds": 1.5,
     "errors": {}
    },
    "product": {
@@ -624,15 +634,15 @@
      ],
      [
       "unpack_guard",
-      8
+      6
      ],
      [
       "profile",
-      7
+      5
      ],
      [
       "validate",
-      1261
+      801
      ],
      [
       "plan",
@@ -651,11 +661,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.56,
-    "first_output_s": 1.55,
+    "seconds": 0.99,
+    "first_output_s": 0.98,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -664,21 +675,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_266b3437d36d"
+    "job_id": "j_a53ac8869df6"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.42,
-    "alone, 768m heap, C1, serial GC, class archive": 1.3,
-    "alone, 2g heap, class archive": 1.82,
-    "alone, 2g heap, class archive, 4 threads": 1.86
+    "alone, 768m heap": 1.52,
+    "alone, 768m heap, C1, serial GC, class archive": 0.88,
+    "alone, 2g heap, class archive": 1.17,
+    "alone, 2g heap, class archive, 4 threads": 1.15
    },
    "feed": "mdb-17",
    "bytes": 104114,
    "validator": {
     "exit": 0,
-    "seconds": 2.43,
+    "seconds": 1.52,
     "errors": {}
    },
    "product": {
@@ -689,15 +700,15 @@
      ],
      [
       "unpack_guard",
-      5
+      3
      ],
      [
       "profile",
-      6
+      3
      ],
      [
       "validate",
-      1369
+      904
      ],
      [
       "plan",
@@ -705,7 +716,7 @@
      ],
      [
       "certify",
-      2
+      1
      ],
      [
       "deliver",
@@ -716,11 +727,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.66,
-    "first_output_s": 1.66,
+    "seconds": 1.09,
+    "first_output_s": 1.09,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -729,21 +741,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_a4eb2352284f"
+    "job_id": "j_f981a39d9390"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.21,
-    "alone, 768m heap, C1, serial GC, class archive": 1.17,
-    "alone, 2g heap, class archive": 1.74,
-    "alone, 2g heap, class archive, 4 threads": 1.72
+    "alone, 768m heap": 1.45,
+    "alone, 768m heap, C1, serial GC, class archive": 0.75,
+    "alone, 2g heap, class archive": 1.06,
+    "alone, 2g heap, class archive, 4 threads": 1.05
    },
    "feed": "mdb-21",
    "bytes": 205897,
    "validator": {
     "exit": 0,
-    "seconds": 2.21,
+    "seconds": 1.43,
     "errors": {}
    },
    "product": {
@@ -754,15 +766,15 @@
      ],
      [
       "unpack_guard",
-      14
+      6
      ],
      [
       "profile",
-      3
+      1
      ],
      [
       "validate",
-      1371
+      752
      ],
      [
       "plan",
@@ -770,7 +782,7 @@
      ],
      [
       "certify",
-      2
+      1
      ],
      [
       "deliver",
@@ -781,11 +793,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.67,
-    "first_output_s": 1.66,
+    "seconds": 0.98,
+    "first_output_s": 0.98,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -794,21 +807,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_e283c442318b"
+    "job_id": "j_8b90f121e73b"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.03,
-    "alone, 768m heap, C1, serial GC, class archive": 1.09,
-    "alone, 2g heap, class archive": 1.49,
-    "alone, 2g heap, class archive, 4 threads": 1.43
+    "alone, 768m heap": 1.29,
+    "alone, 768m heap, C1, serial GC, class archive": 0.69,
+    "alone, 2g heap, class archive": 0.93,
+    "alone, 2g heap, class archive, 4 threads": 0.92
    },
    "feed": "mdb-22",
    "bytes": 167646,
    "validator": {
     "exit": 0,
-    "seconds": 2.04,
+    "seconds": 1.29,
     "errors": {}
    },
    "product": {
@@ -819,15 +832,15 @@
      ],
      [
       "unpack_guard",
-      11
+      6
      ],
      [
       "profile",
-      2
+      1
      ],
      [
       "validate",
-      1117
+      701
      ],
      [
       "plan",
@@ -846,11 +859,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.4,
-    "first_output_s": 1.4,
+    "seconds": 0.93,
+    "first_output_s": 0.92,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -859,411 +873,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_750b0ac4125d"
+    "job_id": "j_908e0dd3a859"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.29,
-    "alone, 768m heap, C1, serial GC, class archive": 1.19,
-    "alone, 2g heap, class archive": 1.73,
-    "alone, 2g heap, class archive, 4 threads": 1.75
+    "alone, 768m heap": 1.41,
+    "alone, 768m heap, C1, serial GC, class archive": 0.73,
+    "alone, 2g heap, class archive": 1.08,
+    "alone, 2g heap, class archive, 4 threads": 1.08
    },
    "feed": "mdb-23",
    "bytes": 585009,
    "validator": {
     "exit": 0,
-    "seconds": 2.28,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      17
-     ],
-     [
-      "profile",
-      5
-     ],
-     [
-      "validate",
-      1260
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.57,
-    "first_output_s": 1.57,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     60,
-     60
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_5f468db3a26c"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 1.88,
-    "alone, 768m heap, C1, serial GC, class archive": 1.01,
-    "alone, 2g heap, class archive": 1.31,
-    "alone, 2g heap, class archive, 4 threads": 1.33
-   },
-   "feed": "mdb-24",
-   "bytes": 12831,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.86,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      4
-     ],
-     [
-      "profile",
-      2
-     ],
-     [
-      "validate",
-      1006
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      1
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.32,
-    "first_output_s": 1.32,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     30,
-     30
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_0159d781cef2"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.57,
-    "alone, 768m heap, C1, serial GC, class archive": 1.28,
-    "alone, 2g heap, class archive": 2.05,
-    "alone, 2g heap, class archive, 4 threads": 1.95
-   },
-   "feed": "mdb-25",
-   "bytes": 379569,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.61,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      15
-     ],
-     [
-      "profile",
-      5
-     ],
-     [
-      "validate",
-      1314
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.61,
-    "first_output_s": 1.61,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     204,
-     204
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_99eab24c47f7"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.7,
-    "alone, 768m heap, C1, serial GC, class archive": 1.38,
-    "alone, 2g heap, class archive": 2.27,
-    "alone, 2g heap, class archive, 4 threads": 2.4
-   },
-   "feed": "mdb-28",
-   "bytes": 475900,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.79,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      19
-     ],
-     [
-      "profile",
-      17
-     ],
-     [
-      "validate",
-      1454
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.78,
-    "first_output_s": 1.78,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     902,
-     902
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_447909846f6f"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 11.28,
-    "alone, 768m heap, C1, serial GC, class archive": 15.93,
-    "alone, 2g heap, class archive": 11.18,
-    "alone, 2g heap, class archive, 4 threads": 11.47
-   },
-   "feed": "mdb-29",
-   "bytes": 22245087,
-   "validator": {
-    "exit": 0,
-    "seconds": 11.84,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      1038
-     ],
-     [
-      "profile",
-      2637
-     ],
-     [
-      "validate",
-      8208
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      18
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 12.23,
-    "first_output_s": 12.23,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     33614,
-     33614
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_803dc2cd3bd1"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.68,
-    "alone, 768m heap, C1, serial GC, class archive": 2.24,
-    "alone, 2g heap, class archive": 2.95,
-    "alone, 2g heap, class archive, 4 threads": 3.43
-   },
-   "feed": "mdb-30",
-   "bytes": 1585825,
-   "validator": {
-    "exit": 0,
-    "seconds": 3.73,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      73
-     ],
-     [
-      "profile",
-      180
-     ],
-     [
-      "validate",
-      2255
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      3
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 2.78,
-    "first_output_s": 2.78,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     9883,
-     9883
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_4037487eb10e"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.41,
-    "alone, 768m heap, C1, serial GC, class archive": 1.28,
-    "alone, 2g heap, class archive": 1.97,
-    "alone, 2g heap, class archive, 4 threads": 1.98
-   },
-   "feed": "mdb-35",
-   "bytes": 698023,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.35,
+    "seconds": 1.41,
     "errors": {}
    },
    "product": {
@@ -1278,11 +902,11 @@
      ],
      [
       "profile",
-      3
+      2
      ],
      [
       "validate",
-      1356
+      793
      ],
      [
       "plan",
@@ -1301,34 +925,35 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.68,
-    "first_output_s": 1.62,
+    "seconds": 1.03,
+    "first_output_s": 0.98,
     "errors_before": {},
     "errors_left": {},
     "trips": [
-     149,
-     149
+     60,
+     60
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_e757a1d2b9fc"
+    "job_id": "j_8d7da700b31e"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 1.65,
-    "alone, 768m heap, C1, serial GC, class archive": 0.91,
-    "alone, 2g heap, class archive": 1.3,
-    "alone, 2g heap, class archive, 4 threads": 1.26
+    "alone, 768m heap": 1.18,
+    "alone, 768m heap, C1, serial GC, class archive": 0.61,
+    "alone, 2g heap, class archive": 0.84,
+    "alone, 2g heap, class archive, 4 threads": 0.79
    },
-   "feed": "mdb-36",
-   "bytes": 22257,
+   "feed": "mdb-24",
+   "bytes": 12831,
    "validator": {
     "exit": 0,
-    "seconds": 1.6,
+    "seconds": 1.18,
     "errors": {}
    },
    "product": {
@@ -1339,7 +964,73 @@
      ],
      [
       "unpack_guard",
-      4
+      2
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      653
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.87,
+    "first_output_s": 0.87,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     30,
+     30
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_4ea0ed46d84a"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.66,
+    "alone, 768m heap, C1, serial GC, class archive": 0.78,
+    "alone, 2g heap, class archive": 1.26,
+    "alone, 2g heap, class archive, 4 threads": 1.27
+   },
+   "feed": "mdb-25",
+   "bytes": 379569,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.59,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      12
      ],
      [
       "profile",
@@ -1347,7 +1038,205 @@
      ],
      [
       "validate",
-      955
+      852
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.09,
+    "first_output_s": 1.09,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     204,
+     204
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_a6a01f90b498"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.76,
+    "alone, 768m heap, C1, serial GC, class archive": 0.87,
+    "alone, 2g heap, class archive": 1.41,
+    "alone, 2g heap, class archive, 4 threads": 1.36
+   },
+   "feed": "mdb-28",
+   "bytes": 475900,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.79,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      14
+     ],
+     [
+      "profile",
+      10
+     ],
+     [
+      "validate",
+      945
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.14,
+    "first_output_s": 1.14,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     902,
+     902
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_edd30ef890ac"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 7.7,
+    "alone, 768m heap, C1, serial GC, class archive": 10.53,
+    "alone, 2g heap, class archive": 7.33,
+    "alone, 2g heap, class archive, 4 threads": 7.39
+   },
+   "feed": "mdb-29",
+   "bytes": 22245087,
+   "validator": {
+    "exit": 0,
+    "seconds": 7.62,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      847
+     ],
+     [
+      "profile",
+      1675
+     ],
+     [
+      "validate",
+      5260
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      16
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 8.02,
+    "first_output_s": 8.02,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     33614,
+     33614
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_22b7f5d7ae87"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.41,
+    "alone, 768m heap, C1, serial GC, class archive": 1.48,
+    "alone, 2g heap, class archive": 2.05,
+    "alone, 2g heap, class archive, 4 threads": 1.96
+   },
+   "feed": "mdb-30",
+   "bytes": 1585825,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.29,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      59
+     ],
+     [
+      "profile",
+      110
+     ],
+     [
+      "validate",
+      1405
      ],
      [
       "plan",
@@ -1366,11 +1255,144 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.26,
-    "first_output_s": 1.21,
+    "seconds": 1.8,
+    "first_output_s": 1.75,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     9883,
+     9883
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_dab76c893e97"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.6,
+    "alone, 768m heap, C1, serial GC, class archive": 0.81,
+    "alone, 2g heap, class archive": 1.22,
+    "alone, 2g heap, class archive, 4 threads": 1.21
+   },
+   "feed": "mdb-35",
+   "bytes": 698023,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.61,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      14
+     ],
+     [
+      "profile",
+      2
+     ],
+     [
+      "validate",
+      850
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.05,
+    "first_output_s": 1.05,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     149,
+     149
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_2e156d4ba74e"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.11,
+    "alone, 768m heap, C1, serial GC, class archive": 0.6,
+    "alone, 2g heap, class archive": 0.8,
+    "alone, 2g heap, class archive, 4 threads": 0.81
+   },
+   "feed": "mdb-36",
+   "bytes": 22257,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.08,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      3
+     ],
+     [
+      "profile",
+      2
+     ],
+     [
+      "validate",
+      601
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.82,
+    "first_output_s": 0.82,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -1379,21 +1401,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_5e22f6113141"
+    "job_id": "j_31665e0cc7ed"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 4.47,
-    "alone, 768m heap, C1, serial GC, class archive": 2.63,
-    "alone, 2g heap, class archive": 3.73,
-    "alone, 2g heap, class archive, 4 threads": 3.48
+    "alone, 768m heap": 2.72,
+    "alone, 768m heap, C1, serial GC, class archive": 1.63,
+    "alone, 2g heap, class archive": 2.4,
+    "alone, 2g heap, class archive, 4 threads": 2.33
    },
    "feed": "mdb-37",
    "bytes": 2047588,
    "validator": {
     "exit": 0,
-    "seconds": 4.28,
+    "seconds": 2.76,
     "errors": {
      "duplicate_key": 34
     }
@@ -1406,15 +1428,15 @@
      ],
      [
       "unpack_guard",
-      57
+      56
      ],
      [
       "profile",
-      132
+      62
      ],
      [
       "validate",
-      2660
+      1719
      ],
      [
       "plan",
@@ -1422,23 +1444,23 @@
      ],
      [
       "repair(duplicates)",
-      3
+      2
      ],
      [
       "apply(duplicates)",
-      1
+      0
      ],
      [
       "invariants",
-      466
+      283
      ],
      [
       "revalidate",
-      2617
+      1611
      ],
      [
       "certify",
-      503
+      383
      ],
      [
       "deliver",
@@ -1449,11 +1471,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 1,
     "model_calls": 0,
     "ok": true,
-    "seconds": 6.74,
-    "first_output_s": 3.11,
+    "seconds": 4.35,
+    "first_output_s": 2.04,
     "errors_before": {
      "duplicate_key": 34
     },
@@ -1464,21 +1487,21 @@
     ],
     "changes": 34,
     "verdict": "repaired",
-    "job_id": "j_d8aa488a8d6b"
+    "job_id": "j_e6f282b9197d"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 3.52,
-    "alone, 768m heap, C1, serial GC, class archive": 1.97,
-    "alone, 2g heap, class archive": 3.13,
-    "alone, 2g heap, class archive, 4 threads": 3.01
+    "alone, 768m heap": 2.21,
+    "alone, 768m heap, C1, serial GC, class archive": 1.24,
+    "alone, 2g heap, class archive": 1.86,
+    "alone, 2g heap, class archive, 4 threads": 1.95
    },
    "feed": "mdb-37-202608110149",
    "bytes": 1043108,
    "validator": {
     "exit": 0,
-    "seconds": 3.5,
+    "seconds": 2.32,
     "errors": {
      "duplicate_key": 17
     }
@@ -1491,15 +1514,15 @@
      ],
      [
       "unpack_guard",
-      29
+      23
      ],
      [
       "profile",
-      57
+      22
      ],
      [
       "validate",
-      2127
+      1294
      ],
      [
       "plan",
@@ -1507,23 +1530,23 @@
      ],
      [
       "repair(duplicates)",
-      3
+      2
      ],
      [
       "apply(duplicates)",
-      1
+      0
      ],
      [
       "invariants",
-      260
+      155
      ],
      [
       "revalidate",
-      1969
+      1208
      ],
      [
       "certify",
-      255
+      196
      ],
      [
       "deliver",
@@ -1534,11 +1557,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 1,
     "model_calls": 0,
     "ok": true,
-    "seconds": 4.97,
-    "first_output_s": 2.47,
+    "seconds": 3.1,
+    "first_output_s": 1.53,
     "errors_before": {
      "duplicate_key": 17
     },
@@ -1549,21 +1573,21 @@
     ],
     "changes": 17,
     "verdict": "repaired",
-    "job_id": "j_ba959c9e3a71"
+    "job_id": "j_50fb46ce719d"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.17,
-    "alone, 768m heap, C1, serial GC, class archive": 1.15,
-    "alone, 2g heap, class archive": 1.66,
-    "alone, 2g heap, class archive, 4 threads": 1.69
+    "alone, 768m heap": 1.43,
+    "alone, 768m heap, C1, serial GC, class archive": 0.75,
+    "alone, 2g heap, class archive": 1.09,
+    "alone, 2g heap, class archive, 4 threads": 1.03
    },
    "feed": "mdb-40",
    "bytes": 94324,
    "validator": {
     "exit": 0,
-    "seconds": 2.15,
+    "seconds": 1.44,
     "errors": {
      "missing_required_column": 1
     }
@@ -1576,15 +1600,15 @@
      ],
      [
       "unpack_guard",
-      11
+      6
      ],
      [
       "profile",
-      3
+      2
      ],
      [
       "validate",
-      1157
+      751
      ],
      [
       "plan",
@@ -1592,7 +1616,7 @@
      ],
      [
       "repair(required)",
-      2
+      1
      ],
      [
       "apply(required)",
@@ -1600,15 +1624,15 @@
      ],
      [
       "invariants",
-      8
+      4
      ],
      [
       "revalidate",
-      1115
+      762
      ],
      [
       "certify",
-      17
+      11
      ],
      [
       "deliver",
@@ -1619,11 +1643,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 1,
     "model_calls": 0,
     "ok": true,
-    "seconds": 2.61,
-    "first_output_s": 1.44,
+    "seconds": 1.72,
+    "first_output_s": 0.93,
     "errors_before": {
      "missing_required_column": 1
     },
@@ -1634,21 +1659,21 @@
     ],
     "changes": 6,
     "verdict": "repaired",
-    "job_id": "j_fb8f9ac71802"
+    "job_id": "j_b062ae5b6496"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.71,
-    "alone, 768m heap, C1, serial GC, class archive": 1.41,
-    "alone, 2g heap, class archive": 2.09,
-    "alone, 2g heap, class archive, 4 threads": 2.19
+    "alone, 768m heap": 1.62,
+    "alone, 768m heap, C1, serial GC, class archive": 0.85,
+    "alone, 2g heap, class archive": 1.3,
+    "alone, 2g heap, class archive, 4 threads": 1.35
    },
    "feed": "mdb-41",
    "bytes": 315217,
    "validator": {
     "exit": 0,
-    "seconds": 2.65,
+    "seconds": 1.67,
     "errors": {}
    },
    "product": {
@@ -1659,15 +1684,15 @@
      ],
      [
       "unpack_guard",
-      17
+      9
      ],
      [
       "profile",
-      40
+      15
      ],
      [
       "validate",
-      1517
+      900
      ],
      [
       "plan",
@@ -1675,7 +1700,7 @@
      ],
      [
       "certify",
-      2
+      1
      ],
      [
       "deliver",
@@ -1686,11 +1711,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.88,
-    "first_output_s": 1.88,
+    "seconds": 1.1,
+    "first_output_s": 1.09,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -1699,216 +1725,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_3f16110ea071"
+    "job_id": "j_c281a43d7c01"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.42,
-    "alone, 768m heap, C1, serial GC, class archive": 1.19,
-    "alone, 2g heap, class archive": 1.91,
-    "alone, 2g heap, class archive, 4 threads": 1.81
+    "alone, 768m heap": 1.57,
+    "alone, 768m heap, C1, serial GC, class archive": 0.73,
+    "alone, 2g heap, class archive": 1.14,
+    "alone, 2g heap, class archive, 4 threads": 1.13
    },
    "feed": "mdb-43",
    "bytes": 339668,
    "validator": {
     "exit": 0,
-    "seconds": 2.33,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      11
-     ],
-     [
-      "profile",
-      9
-     ],
-     [
-      "validate",
-      1163
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.44,
-    "first_output_s": 1.44,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     404,
-     404
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_b61a0d61ae5f"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.43,
-    "alone, 768m heap, C1, serial GC, class archive": 1.92,
-    "alone, 2g heap, class archive": 3.04,
-    "alone, 2g heap, class archive, 4 threads": 2.9
-   },
-   "feed": "mdb-46",
-   "bytes": 1263134,
-   "validator": {
-    "exit": 0,
-    "seconds": 3.44,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      30
-     ],
-     [
-      "profile",
-      66
-     ],
-     [
-      "validate",
-      2075
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      3
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 2.46,
-    "first_output_s": 2.46,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     4201,
-     4201
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_ecc0becde525"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.39,
-    "alone, 768m heap, C1, serial GC, class archive": 1.21,
-    "alone, 2g heap, class archive": 1.85,
-    "alone, 2g heap, class archive, 4 threads": 1.91
-   },
-   "feed": "mdb-47",
-   "bytes": 762231,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.35,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      21
-     ],
-     [
-      "profile",
-      4
-     ],
-     [
-      "validate",
-      1360
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.68,
-    "first_output_s": 1.68,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     154,
-     154
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_0763923448cd"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 1.96,
-    "alone, 768m heap, C1, serial GC, class archive": 1.06,
-    "alone, 2g heap, class archive": 1.44,
-    "alone, 2g heap, class archive, 4 threads": 1.53
-   },
-   "feed": "mdb-51",
-   "bytes": 46612,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.98,
+    "seconds": 1.52,
     "errors": {}
    },
    "product": {
@@ -1923,11 +1754,77 @@
      ],
      [
       "profile",
-      3
+      6
      ],
      [
       "validate",
-      1169
+      748
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.97,
+    "first_output_s": 0.97,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     404,
+     404
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_7b565916fe76"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.27,
+    "alone, 768m heap, C1, serial GC, class archive": 1.2,
+    "alone, 2g heap, class archive": 1.86,
+    "alone, 2g heap, class archive, 4 threads": 1.86
+   },
+   "feed": "mdb-46",
+   "bytes": 1263134,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.3,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      24
+     ],
+     [
+      "profile",
+      31
+     ],
+     [
+      "validate",
+      1334
      ],
      [
       "plan",
@@ -1946,11 +1843,144 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
+    "seconds": 1.58,
+    "first_output_s": 1.58,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     4201,
+     4201
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_866c2ff24748"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.54,
+    "alone, 768m heap, C1, serial GC, class archive": 0.76,
+    "alone, 2g heap, class archive": 1.2,
+    "alone, 2g heap, class archive, 4 threads": 1.19
+   },
+   "feed": "mdb-47",
+   "bytes": 762231,
+   "validator": {
+    "exit": 0,
     "seconds": 1.51,
-    "first_output_s": 1.45,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      15
+     ],
+     [
+      "profile",
+      2
+     ],
+     [
+      "validate",
+      795
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.99,
+    "first_output_s": 0.99,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     154,
+     154
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_c13b483a6796"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.37,
+    "alone, 768m heap, C1, serial GC, class archive": 0.68,
+    "alone, 2g heap, class archive": 0.93,
+    "alone, 2g heap, class archive, 4 threads": 0.94
+   },
+   "feed": "mdb-51",
+   "bytes": 46612,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.34,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      4
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      700
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.92,
+    "first_output_s": 0.92,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -1959,21 +1989,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_5ec7329fb81c"
+    "job_id": "j_c8e5d138680e"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 3.17,
-    "alone, 768m heap, C1, serial GC, class archive": 1.84,
-    "alone, 2g heap, class archive": 2.8,
-    "alone, 2g heap, class archive, 4 threads": 2.85
+    "alone, 768m heap": 2.19,
+    "alone, 768m heap, C1, serial GC, class archive": 1.06,
+    "alone, 2g heap, class archive": 1.69,
+    "alone, 2g heap, class archive, 4 threads": 1.71
    },
    "feed": "mdb-53",
    "bytes": 1048189,
    "validator": {
     "exit": 0,
-    "seconds": 3.3,
+    "seconds": 2.12,
     "errors": {
      "missing_required_column": 2
     }
@@ -1986,15 +2016,15 @@
      ],
      [
       "unpack_guard",
-      29
+      23
      ],
      [
       "profile",
-      50
+      30
      ],
      [
       "validate",
-      1872
+      1086
      ],
      [
       "plan",
@@ -2006,19 +2036,19 @@
      ],
      [
       "apply(required)",
-      1
+      0
      ],
      [
       "invariants",
-      186
+      111
      ],
      [
       "revalidate",
-      1767
+      1108
      ],
      [
       "certify",
-      195
+      147
      ],
      [
       "deliver",
@@ -2029,11 +2059,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 1,
     "model_calls": 0,
     "ok": true,
-    "seconds": 4.42,
-    "first_output_s": 2.25,
+    "seconds": 2.72,
+    "first_output_s": 1.36,
     "errors_before": {
      "missing_required_column": 2
     },
@@ -2044,21 +2075,417 @@
     ],
     "changes": 8,
     "verdict": "repaired",
-    "job_id": "j_9f14b39a15ef"
+    "job_id": "j_afe54a88e5ef"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.17,
-    "alone, 768m heap, C1, serial GC, class archive": 1.12,
-    "alone, 2g heap, class archive": 1.65,
-    "alone, 2g heap, class archive, 4 threads": 1.7
+    "alone, 768m heap": 1.43,
+    "alone, 768m heap, C1, serial GC, class archive": 0.72,
+    "alone, 2g heap, class archive": 1.04,
+    "alone, 2g heap, class archive, 4 threads": 1.01
    },
    "feed": "mdb-54",
    "bytes": 173654,
    "validator": {
     "exit": 0,
-    "seconds": 2.14,
+    "seconds": 1.4,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      7
+     ],
+     [
+      "profile",
+      3
+     ],
+     [
+      "validate",
+      749
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.97,
+    "first_output_s": 0.97,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     257,
+     257
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_6ccb6a738228"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.97,
+    "alone, 768m heap, C1, serial GC, class archive": 1.08,
+    "alone, 2g heap, class archive": 1.79,
+    "alone, 2g heap, class archive, 4 threads": 1.74
+   },
+   "feed": "mdb-56",
+   "bytes": 1097554,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.02,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      25
+     ],
+     [
+      "profile",
+      31
+     ],
+     [
+      "validate",
+      1183
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      2
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.44,
+    "first_output_s": 1.43,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     5572,
+     5572
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_59d2b547dcb6"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 3.28,
+    "alone, 768m heap, C1, serial GC, class archive": 2.28,
+    "alone, 2g heap, class archive": 3.12,
+    "alone, 2g heap, class archive, 4 threads": 3.19
+   },
+   "feed": "mdb-57",
+   "bytes": 4704248,
+   "validator": {
+    "exit": 0,
+    "seconds": 3.47,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      111
+     ],
+     [
+      "profile",
+      104
+     ],
+     [
+      "validate",
+      2416
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      4
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 2.85,
+    "first_output_s": 2.85,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     8620,
+     8620
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_bc09a4024ce8"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.2,
+    "alone, 768m heap, C1, serial GC, class archive": 0.62,
+    "alone, 2g heap, class archive": 0.87,
+    "alone, 2g heap, class archive, 4 threads": 0.89
+   },
+   "feed": "mdb-58",
+   "bytes": 98651,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.22,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      3
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      654
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.87,
+    "first_output_s": 0.87,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     48,
+     48
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_bceb3791529e"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.43,
+    "alone, 768m heap, C1, serial GC, class archive": 0.71,
+    "alone, 2g heap, class archive": 1.06,
+    "alone, 2g heap, class archive, 4 threads": 1.09
+   },
+   "feed": "mdb-59",
+   "bytes": 138685,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.45,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      6
+     ],
+     [
+      "profile",
+      4
+     ],
+     [
+      "validate",
+      751
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.97,
+    "first_output_s": 0.97,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     493,
+     493
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_fb45c40ff14d"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.49,
+    "alone, 768m heap, C1, serial GC, class archive": 0.75,
+    "alone, 2g heap, class archive": 1.16,
+    "alone, 2g heap, class archive, 4 threads": 1.15
+   },
+   "feed": "mdb-61",
+   "bytes": 480265,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.53,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      12
+     ],
+     [
+      "profile",
+      2
+     ],
+     [
+      "validate",
+      798
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.99,
+    "first_output_s": 0.99,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     249,
+     249
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_2a33e256a780"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.76,
+    "alone, 768m heap, C1, serial GC, class archive": 0.81,
+    "alone, 2g heap, class archive": 1.38,
+    "alone, 2g heap, class archive, 4 threads": 1.32
+   },
+   "feed": "mdb-67",
+   "bytes": 524724,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.7,
     "errors": {}
    },
    "product": {
@@ -2077,202 +2504,7 @@
      ],
      [
       "validate",
-      1210
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.52,
-    "first_output_s": 1.51,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     257,
-     257
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_a6d83dde2442"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.23,
-    "alone, 768m heap, C1, serial GC, class archive": 1.7,
-    "alone, 2g heap, class archive": 2.76,
-    "alone, 2g heap, class archive, 4 threads": 2.72
-   },
-   "feed": "mdb-56",
-   "bytes": 1097554,
-   "validator": {
-    "exit": 0,
-    "seconds": 3.18,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      31
-     ],
-     [
-      "profile",
-      85
-     ],
-     [
-      "validate",
-      1874
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      3
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 2.31,
-    "first_output_s": 2.25,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     5572,
-     5572
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_17dbb0b6b9b5"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 5.11,
-    "alone, 768m heap, C1, serial GC, class archive": 3.65,
-    "alone, 2g heap, class archive": 4.69,
-    "alone, 2g heap, class archive, 4 threads": 4.93
-   },
-   "feed": "mdb-57",
-   "bytes": 4704248,
-   "validator": {
-    "exit": 0,
-    "seconds": 5.13,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      121
-     ],
-     [
-      "profile",
-      159
-     ],
-     [
-      "validate",
-      4071
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      6
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 4.66,
-    "first_output_s": 4.66,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     8620,
-     8620
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_1046fac829b5"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 1.91,
-    "alone, 768m heap, C1, serial GC, class archive": 1.0,
-    "alone, 2g heap, class archive": 1.39,
-    "alone, 2g heap, class archive, 4 threads": 1.39
-   },
-   "feed": "mdb-58",
-   "bytes": 98651,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.91,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      6
-     ],
-     [
-      "profile",
-      3
-     ],
-     [
-      "validate",
-      1067
+      852
      ],
      [
       "plan",
@@ -2291,206 +2523,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.35,
-    "first_output_s": 1.34,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     48,
-     48
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_b1142ea63d4f"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.24,
-    "alone, 768m heap, C1, serial GC, class archive": 1.16,
-    "alone, 2g heap, class archive": 1.73,
-    "alone, 2g heap, class archive, 4 threads": 1.72
-   },
-   "feed": "mdb-59",
-   "bytes": 138685,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.25,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      8
-     ],
-     [
-      "profile",
-      7
-     ],
-     [
-      "validate",
-      1215
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.51,
-    "first_output_s": 1.51,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     493,
-     493
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_2c5a5921c206"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.43,
-    "alone, 768m heap, C1, serial GC, class archive": 1.21,
-    "alone, 2g heap, class archive": 1.9,
-    "alone, 2g heap, class archive, 4 threads": 1.91
-   },
-   "feed": "mdb-61",
-   "bytes": 480265,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.47,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      17
-     ],
-     [
-      "profile",
-      5
-     ],
-     [
-      "validate",
-      1260
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.55,
-    "first_output_s": 1.55,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     249,
-     249
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_764daf7d7fff"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.6,
-    "alone, 768m heap, C1, serial GC, class archive": 1.31,
-    "alone, 2g heap, class archive": 2.09,
-    "alone, 2g heap, class archive, 4 threads": 2.17
-   },
-   "feed": "mdb-67",
-   "bytes": 524724,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.61,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      17
-     ],
-     [
-      "profile",
-      10
-     ],
-     [
-      "validate",
-      1354
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.67,
-    "first_output_s": 1.67,
+    "seconds": 1.04,
+    "first_output_s": 1.04,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -2499,21 +2537,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_afbd4d3d2442"
+    "job_id": "j_dd8a66d29ee4"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.36,
-    "alone, 768m heap, C1, serial GC, class archive": 1.18,
-    "alone, 2g heap, class archive": 1.87,
-    "alone, 2g heap, class archive, 4 threads": 2.03
+    "alone, 768m heap": 1.56,
+    "alone, 768m heap, C1, serial GC, class archive": 0.74,
+    "alone, 2g heap, class archive": 1.14,
+    "alone, 2g heap, class archive, 4 threads": 1.15
    },
    "feed": "mdb-68",
    "bytes": 442915,
    "validator": {
     "exit": 0,
-    "seconds": 2.36,
+    "seconds": 1.55,
     "errors": {}
    },
    "product": {
@@ -2524,15 +2562,15 @@
      ],
      [
       "unpack_guard",
-      16
+      10
      ],
      [
       "profile",
-      4
+      2
      ],
      [
       "validate",
-      1362
+      799
      ],
      [
       "plan",
@@ -2540,7 +2578,7 @@
      ],
      [
       "certify",
-      2
+      1
      ],
      [
       "deliver",
@@ -2551,11 +2589,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.71,
-    "first_output_s": 1.71,
+    "seconds": 1.04,
+    "first_output_s": 0.98,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -2564,21 +2603,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_ca45030ce50c"
+    "job_id": "j_fdb5f8718f50"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.79,
-    "alone, 768m heap, C1, serial GC, class archive": 1.46,
-    "alone, 2g heap, class archive": 2.23,
-    "alone, 2g heap, class archive, 4 threads": 2.29
+    "alone, 768m heap": 1.69,
+    "alone, 768m heap, C1, serial GC, class archive": 0.9,
+    "alone, 2g heap, class archive": 1.39,
+    "alone, 2g heap, class archive, 4 threads": 1.42
    },
    "feed": "mdb-69",
    "bytes": 1682479,
    "validator": {
     "exit": 0,
-    "seconds": 2.67,
+    "seconds": 1.71,
     "errors": {}
    },
    "product": {
@@ -2589,15 +2628,15 @@
      ],
      [
       "unpack_guard",
-      43
+      27
      ],
      [
       "profile",
-      6
+      3
      ],
      [
       "validate",
-      1613
+      1031
      ],
      [
       "plan",
@@ -2605,7 +2644,7 @@
      ],
      [
       "certify",
-      3
+      2
      ],
      [
       "deliver",
@@ -2616,11 +2655,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.97,
-    "first_output_s": 1.97,
+    "seconds": 1.24,
+    "first_output_s": 1.24,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -2629,21 +2669,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_8c3eda3ec13e"
+    "job_id": "j_7a385b358b0f"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.19,
-    "alone, 768m heap, C1, serial GC, class archive": 1.13,
-    "alone, 2g heap, class archive": 1.65,
-    "alone, 2g heap, class archive, 4 threads": 1.66
+    "alone, 768m heap": 1.41,
+    "alone, 768m heap, C1, serial GC, class archive": 0.71,
+    "alone, 2g heap, class archive": 1.01,
+    "alone, 2g heap, class archive, 4 threads": 1.03
    },
    "feed": "mdb-74",
    "bytes": 272055,
    "validator": {
     "exit": 0,
-    "seconds": 2.13,
+    "seconds": 1.38,
     "errors": {}
    },
    "product": {
@@ -2654,15 +2694,15 @@
      ],
      [
       "unpack_guard",
-      9
+      6
      ],
      [
       "profile",
-      2
+      1
      ],
      [
       "validate",
-      1212
+      753
      ],
      [
       "plan",
@@ -2670,7 +2710,7 @@
      ],
      [
       "certify",
-      2
+      1
      ],
      [
       "deliver",
@@ -2681,11 +2721,12 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 1.51,
-    "first_output_s": 1.51,
+    "seconds": 0.98,
+    "first_output_s": 0.98,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -2694,1321 +2735,21 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_e69b165329d1"
+    "job_id": "j_0ef1f7512deb"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 2.45,
-    "alone, 768m heap, C1, serial GC, class archive": 1.28,
-    "alone, 2g heap, class archive": 1.91,
-    "alone, 2g heap, class archive, 4 threads": 1.84
+    "alone, 768m heap": 1.54,
+    "alone, 768m heap, C1, serial GC, class archive": 0.79,
+    "alone, 2g heap, class archive": 1.17,
+    "alone, 2g heap, class archive, 4 threads": 1.23
    },
    "feed": "mdb-75",
    "bytes": 688183,
    "validator": {
     "exit": 0,
-    "seconds": 2.42,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      20
-     ],
-     [
-      "profile",
-      3
-     ],
-     [
-      "validate",
-      1351
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.68,
-    "first_output_s": 1.68,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     135,
-     135
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_98632a716baf"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.63,
-    "alone, 768m heap, C1, serial GC, class archive": 1.26,
-    "alone, 2g heap, class archive": 2.01,
-    "alone, 2g heap, class archive, 4 threads": 1.98
-   },
-   "feed": "mdb-78",
-   "bytes": 381841,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.51,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      15
-     ],
-     [
-      "profile",
-      7
-     ],
-     [
-      "validate",
-      1311
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.61,
-    "first_output_s": 1.61,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     486,
-     486
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_2d48e84abe70"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.44,
-    "alone, 768m heap, C1, serial GC, class archive": 1.21,
-    "alone, 2g heap, class archive": 2.02,
-    "alone, 2g heap, class archive, 4 threads": 2.0
-   },
-   "feed": "mdb-79",
-   "bytes": 346465,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.43,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      17
-     ],
-     [
-      "profile",
-      8
-     ],
-     [
-      "validate",
-      1263
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.58,
-    "first_output_s": 1.58,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     374,
-     374
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_ec003014cccf"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.39,
-    "alone, 768m heap, C1, serial GC, class archive": 1.89,
-    "alone, 2g heap, class archive": 2.91,
-    "alone, 2g heap, class archive, 4 threads": 2.78
-   },
-   "feed": "mdb-80",
-   "bytes": 1336207,
-   "validator": {
-    "exit": 0,
-    "seconds": 3.34,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      46
-     ],
-     [
-      "profile",
-      198
-     ],
-     [
-      "validate",
-      2007
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      3
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 2.54,
-    "first_output_s": 2.54,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     6405,
-     6405
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_efced88d1df8"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.94,
-    "alone, 768m heap, C1, serial GC, class archive": 1.58,
-    "alone, 2g heap, class archive": 2.64,
-    "alone, 2g heap, class archive, 4 threads": 2.53
-   },
-   "feed": "mdb-82",
-   "bytes": 411707,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.96,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      16
-     ],
-     [
-      "profile",
-      26
-     ],
-     [
-      "validate",
-      1708
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 2.01,
-    "first_output_s": 2.01,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     6671,
-     6671
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_692e29dd7d19"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.07,
-    "alone, 768m heap, C1, serial GC, class archive": 1.06,
-    "alone, 2g heap, class archive": 1.44,
-    "alone, 2g heap, class archive, 4 threads": 1.46
-   },
-   "feed": "mdb-83",
-   "bytes": 27784,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.1,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      4
-     ],
-     [
-      "profile",
-      2
-     ],
-     [
-      "validate",
-      1053
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      1
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.32,
-    "first_output_s": 1.31,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     34,
-     34
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_0a7c76a4261d"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 1.9,
-    "alone, 768m heap, C1, serial GC, class archive": 1.01,
-    "alone, 2g heap, class archive": 1.46,
-    "alone, 2g heap, class archive, 4 threads": 1.41
-   },
-   "feed": "mdb-85",
-   "bytes": 44752,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.89,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      7
-     ],
-     [
-      "profile",
-      2
-     ],
-     [
-      "validate",
-      1055
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.38,
-    "first_output_s": 1.32,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     40,
-     40
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_488bf06e7f48"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.01,
-    "alone, 768m heap, C1, serial GC, class archive": 1.06,
-    "alone, 2g heap, class archive": 1.65,
-    "alone, 2g heap, class archive, 4 threads": 1.62
-   },
-   "feed": "mdb-92",
-   "bytes": 122367,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.99,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      11
-     ],
-     [
-      "profile",
-      2
-     ],
-     [
-      "validate",
-      1065
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      1
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.33,
-    "first_output_s": 1.33,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     22,
-     22
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_5256e2a32aad"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.04,
-    "alone, 768m heap, C1, serial GC, class archive": 1.07,
-    "alone, 2g heap, class archive": 1.53,
-    "alone, 2g heap, class archive, 4 threads": 1.5
-   },
-   "feed": "mdb-93",
-   "bytes": 131427,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.02,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      11
-     ],
-     [
-      "profile",
-      2
-     ],
-     [
-      "validate",
-      1106
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.37,
-    "first_output_s": 1.37,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     36,
-     36
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_d175b151222b"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.35,
-    "alone, 768m heap, C1, serial GC, class archive": 1.2,
-    "alone, 2g heap, class archive": 1.89,
-    "alone, 2g heap, class archive, 4 threads": 1.94
-   },
-   "feed": "mdb-94",
-   "bytes": 510727,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.36,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      16
-     ],
-     [
-      "profile",
-      3
-     ],
-     [
-      "validate",
-      1316
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.61,
-    "first_output_s": 1.61,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     135,
-     135
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_1c0743cbc055"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.18,
-    "alone, 768m heap, C1, serial GC, class archive": 1.12,
-    "alone, 2g heap, class archive": 1.63,
-    "alone, 2g heap, class archive, 4 threads": 1.68
-   },
-   "feed": "mdb-96",
-   "bytes": 438768,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.15,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      14
-     ],
-     [
-      "profile",
-      7
-     ],
-     [
-      "validate",
-      1151
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      2
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.45,
-    "first_output_s": 1.45,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     317,
-     317
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_05bb17d960d0"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.95,
-    "alone, 768m heap, C1, serial GC, class archive": 2.23,
-    "alone, 2g heap, class archive": 3.37,
-    "alone, 2g heap, class archive, 4 threads": 3.2
-   },
-   "feed": "mdb-97",
-   "bytes": 1644894,
-   "validator": {
-    "exit": 0,
-    "seconds": 4.01,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      51
-     ],
-     [
-      "profile",
-      59
-     ],
-     [
-      "validate",
-      2322
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      3
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 2.73,
-    "first_output_s": 2.72,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     3442,
-     3442
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_4ef3ab09cf5a"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 4.97,
-    "alone, 768m heap, C1, serial GC, class archive": 3.59,
-    "alone, 2g heap, class archive": 4.24,
-    "alone, 2g heap, class archive, 4 threads": 4.34
-   },
-   "feed": "mdb-98",
-   "bytes": 4335474,
-   "validator": {
-    "exit": 0,
-    "seconds": 4.92,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      127
-     ],
-     [
-      "profile",
-      352
-     ],
-     [
-      "validate",
-      3917
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      5
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 4.71,
-    "first_output_s": 4.71,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     9324,
-     9324
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_096dc38283b2"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.0,
-    "alone, 768m heap, C1, serial GC, class archive": 1.05,
-    "alone, 2g heap, class archive": 1.54,
-    "alone, 2g heap, class archive, 4 threads": 1.55
-   },
-   "feed": "ntd-23",
-   "bytes": 30187,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.97,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      5
-     ],
-     [
-      "profile",
-      5
-     ],
-     [
-      "validate",
-      1110
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      1
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.4,
-    "first_output_s": 1.39,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     2010,
-     2010
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_3b0c409f1686"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 4.77,
-    "alone, 768m heap, C1, serial GC, class archive": 3.49,
-    "alone, 2g heap, class archive": 4.1,
-    "alone, 2g heap, class archive, 4 threads": 4.27
-   },
-   "feed": "ntd-40-1",
-   "bytes": 4678329,
-   "validator": {
-    "exit": 0,
-    "seconds": 4.87,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      164
-     ],
-     [
-      "profile",
-      456
-     ],
-     [
-      "validate",
-      3686
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      5
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 4.6,
-    "first_output_s": 4.6,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     14810,
-     14810
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_41ca5d64e56d"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.84,
-    "alone, 768m heap, C1, serial GC, class archive": 2.29,
-    "alone, 2g heap, class archive": 3.39,
-    "alone, 2g heap, class archive, 4 threads": 3.27
-   },
-   "feed": "ntd-40-2",
-   "bytes": 4138066,
-   "validator": {
-    "exit": 0,
-    "seconds": 4.16,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      99
-     ],
-     [
-      "profile",
-      145
-     ],
-     [
-      "validate",
-      2615
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      5
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 3.2,
-    "first_output_s": 3.2,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     4199,
-     4199
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_7059ff02d424"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 4.81,
-    "alone, 768m heap, C1, serial GC, class archive": 3.44,
-    "alone, 2g heap, class archive": 4.12,
-    "alone, 2g heap, class archive, 4 threads": 4.01
-   },
-   "feed": "ntd-40-3",
-   "bytes": 3154345,
-   "validator": {
-    "exit": 0,
-    "seconds": 4.72,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      133
-     ],
-     [
-      "profile",
-      320
-     ],
-     [
-      "validate",
-      3517
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      5
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 4.27,
-    "first_output_s": 4.27,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     15905,
-     15905
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_e312211ee91a"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 8.78,
-    "alone, 768m heap, C1, serial GC, class archive": 9.35,
-    "alone, 2g heap, class archive": 7.94,
-    "alone, 2g heap, class archive, 4 threads": 8.1
-   },
-   "feed": "ntd-40-4",
-   "bytes": 10790867,
-   "validator": {
-    "exit": 0,
-    "seconds": 8.63,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      271
-     ],
-     [
-      "profile",
-      1424
-     ],
-     [
-      "validate",
-      6737
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      9
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 8.73,
-    "first_output_s": 8.73,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     31454,
-     31454
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_3e3129741434"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 1.92,
-    "alone, 768m heap, C1, serial GC, class archive": 1.03,
-    "alone, 2g heap, class archive": 1.39,
-    "alone, 2g heap, class archive, 4 threads": 1.44
-   },
-   "feed": "tld-61",
-   "bytes": 25708,
-   "validator": {
-    "exit": 0,
-    "seconds": 1.94,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      3
-     ],
-     [
-      "profile",
-      2
-     ],
-     [
-      "validate",
-      1059
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      1
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.33,
-    "first_output_s": 1.33,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     32,
-     32
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_48f8e2a7ddaa"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 2.22,
-    "alone, 768m heap, C1, serial GC, class archive": 1.14,
-    "alone, 2g heap, class archive": 1.72,
-    "alone, 2g heap, class archive, 4 threads": 1.71
-   },
-   "feed": "tld-77",
-   "bytes": 91587,
-   "validator": {
-    "exit": 0,
-    "seconds": 2.2,
-    "errors": {}
-   },
-   "product": {
-    "node_ms": [
-     [
-      "fetch",
-      0
-     ],
-     [
-      "unpack_guard",
-      5
-     ],
-     [
-      "profile",
-      4
-     ],
-     [
-      "validate",
-      1170
-     ],
-     [
-      "plan",
-      0
-     ],
-     [
-      "certify",
-      1
-     ],
-     [
-      "deliver",
-      0
-     ],
-     [
-      "claude_explain",
-      0
-     ]
-    ],
-    "rounds": 0,
-    "model_calls": 0,
-    "ok": true,
-    "seconds": 1.48,
-    "first_output_s": 1.48,
-    "errors_before": {},
-    "errors_left": {},
-    "trips": [
-     109,
-     109
-    ],
-    "changes": 0,
-    "verdict": "already_valid",
-    "job_id": "j_93bbc7e19aa1"
-   }
-  },
-  {
-   "controls_s": {
-    "alone, 768m heap": 3.27,
-    "alone, 768m heap, C1, serial GC, class archive": 1.55,
-    "alone, 2g heap, class archive": 2.56,
-    "alone, 2g heap, class archive, 4 threads": 2.6
-   },
-   "feed": "tld-89",
-   "bytes": 602972,
-   "validator": {
-    "exit": 0,
-    "seconds": 3.06,
+    "seconds": 1.52,
     "errors": {}
    },
    "product": {
@@ -4023,11 +2764,209 @@
      ],
      [
       "profile",
-      33
+      2
      ],
      [
       "validate",
-      1751
+      842
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.06,
+    "first_output_s": 1.06,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     135,
+     135
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_6a9799be8676"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.6,
+    "alone, 768m heap, C1, serial GC, class archive": 0.79,
+    "alone, 2g heap, class archive": 1.22,
+    "alone, 2g heap, class archive, 4 threads": 1.3
+   },
+   "feed": "mdb-78",
+   "bytes": 381841,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.63,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      13
+     ],
+     [
+      "profile",
+      4
+     ],
+     [
+      "validate",
+      845
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.05,
+    "first_output_s": 1.05,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     486,
+     486
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_7e3c4115ded5"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.61,
+    "alone, 768m heap, C1, serial GC, class archive": 0.78,
+    "alone, 2g heap, class archive": 1.19,
+    "alone, 2g heap, class archive, 4 threads": 1.27
+   },
+   "feed": "mdb-79",
+   "bytes": 346465,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.61,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      14
+     ],
+     [
+      "profile",
+      4
+     ],
+     [
+      "validate",
+      844
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.04,
+    "first_output_s": 1.04,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     374,
+     374
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_c375e8044246"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.17,
+    "alone, 768m heap, C1, serial GC, class archive": 1.17,
+    "alone, 2g heap, class archive": 1.77,
+    "alone, 2g heap, class archive, 4 threads": 1.82
+   },
+   "feed": "mdb-80",
+   "bytes": 1336207,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.2,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      40
+     ],
+     [
+      "profile",
+      108
+     ],
+     [
+      "validate",
+      1237
      ],
      [
       "plan",
@@ -4046,34 +2985,35 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 2.07,
-    "first_output_s": 2.07,
+    "seconds": 1.58,
+    "first_output_s": 1.58,
     "errors_before": {},
     "errors_left": {},
     "trips": [
-     1808,
-     1808
+     6405,
+     6405
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_b2f7f2686744"
+    "job_id": "j_10b2dac89fe8"
    }
   },
   {
    "controls_s": {
-    "alone, 768m heap": 4.02,
-    "alone, 768m heap, C1, serial GC, class archive": 2.23,
-    "alone, 2g heap, class archive": 3.56,
-    "alone, 2g heap, class archive, 4 threads": 3.48
+    "alone, 768m heap": 1.98,
+    "alone, 768m heap, C1, serial GC, class archive": 1.02,
+    "alone, 2g heap, class archive": 1.69,
+    "alone, 2g heap, class archive, 4 threads": 1.61
    },
-   "feed": "tld-98",
-   "bytes": 2905225,
+   "feed": "mdb-82",
+   "bytes": 411707,
    "validator": {
     "exit": 0,
-    "seconds": 3.83,
+    "seconds": 2.04,
     "errors": {}
    },
    "product": {
@@ -4084,15 +3024,543 @@
      ],
      [
       "unpack_guard",
-      71
+      17
      ],
      [
       "profile",
-      129
+      17
      ],
      [
       "validate",
-      2526
+      1045
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.28,
+    "first_output_s": 1.28,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     6671,
+     6671
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_ca480cfa54df"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.37,
+    "alone, 768m heap, C1, serial GC, class archive": 0.69,
+    "alone, 2g heap, class archive": 1.01,
+    "alone, 2g heap, class archive, 4 threads": 1.0
+   },
+   "feed": "mdb-83",
+   "bytes": 27784,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.33,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      2
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      705
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.93,
+    "first_output_s": 0.93,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     34,
+     34
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_cdae5f3f798d"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.3,
+    "alone, 768m heap, C1, serial GC, class archive": 0.67,
+    "alone, 2g heap, class archive": 0.93,
+    "alone, 2g heap, class archive, 4 threads": 0.97
+   },
+   "feed": "mdb-85",
+   "bytes": 44752,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.33,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      3
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      706
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.93,
+    "first_output_s": 0.88,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     40,
+     40
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_68e2fcbffe05"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.37,
+    "alone, 768m heap, C1, serial GC, class archive": 0.72,
+    "alone, 2g heap, class archive": 1.01,
+    "alone, 2g heap, class archive, 4 threads": 0.99
+   },
+   "feed": "mdb-92",
+   "bytes": 122367,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.38,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      7
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      752
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.94,
+    "first_output_s": 0.93,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     22,
+     22
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_31cc898d77df"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.4,
+    "alone, 768m heap, C1, serial GC, class archive": 0.72,
+    "alone, 2g heap, class archive": 1.0,
+    "alone, 2g heap, class archive, 4 threads": 1.01
+   },
+   "feed": "mdb-93",
+   "bytes": 131427,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.37,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      5
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      755
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.94,
+    "first_output_s": 0.94,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     36,
+     36
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_96d0d6dc2fa2"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.61,
+    "alone, 768m heap, C1, serial GC, class archive": 0.79,
+    "alone, 2g heap, class archive": 1.21,
+    "alone, 2g heap, class archive, 4 threads": 1.23
+   },
+   "feed": "mdb-94",
+   "bytes": 510727,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.6,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      14
+     ],
+     [
+      "profile",
+      2
+     ],
+     [
+      "validate",
+      845
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.06,
+    "first_output_s": 1.06,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     135,
+     135
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_d7382ac9bc12"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.4,
+    "alone, 768m heap, C1, serial GC, class archive": 0.75,
+    "alone, 2g heap, class archive": 1.06,
+    "alone, 2g heap, class archive, 4 threads": 1.08
+   },
+   "feed": "mdb-96",
+   "bytes": 438768,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.43,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      10
+     ],
+     [
+      "profile",
+      4
+     ],
+     [
+      "validate",
+      747
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.95,
+    "first_output_s": 0.95,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     317,
+     317
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_ffe178f189fc"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.57,
+    "alone, 768m heap, C1, serial GC, class archive": 1.47,
+    "alone, 2g heap, class archive": 2.33,
+    "alone, 2g heap, class archive, 4 threads": 2.21
+   },
+   "feed": "mdb-97",
+   "bytes": 1644894,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.61,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      42
+     ],
+     [
+      "profile",
+      37
+     ],
+     [
+      "validate",
+      1496
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      2
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.79,
+    "first_output_s": 1.79,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     3442,
+     3442
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_21abdee16a29"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 3.38,
+    "alone, 768m heap, C1, serial GC, class archive": 2.34,
+    "alone, 2g heap, class archive": 3.0,
+    "alone, 2g heap, class archive, 4 threads": 3.0
+   },
+   "feed": "mdb-98",
+   "bytes": 4335474,
+   "validator": {
+    "exit": 0,
+    "seconds": 3.44,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      116
+     ],
+     [
+      "profile",
+      233
+     ],
+     [
+      "validate",
+      2414
      ],
      [
       "plan",
@@ -4111,11 +3579,606 @@
       0
      ]
     ],
+    "early": [],
     "rounds": 0,
     "model_calls": 0,
     "ok": true,
-    "seconds": 3.0,
-    "first_output_s": 3.0,
+    "seconds": 2.96,
+    "first_output_s": 2.96,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     9324,
+     9324
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_81b5f004ccdf"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.4,
+    "alone, 768m heap, C1, serial GC, class archive": 0.71,
+    "alone, 2g heap, class archive": 1.01,
+    "alone, 2g heap, class archive, 4 threads": 1.01
+   },
+   "feed": "ntd-23",
+   "bytes": 30187,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.33,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      3
+     ],
+     [
+      "profile",
+      3
+     ],
+     [
+      "validate",
+      706
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.93,
+    "first_output_s": 0.93,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     2010,
+     2010
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_888196c99d21"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 3.15,
+    "alone, 768m heap, C1, serial GC, class archive": 2.41,
+    "alone, 2g heap, class archive": 2.92,
+    "alone, 2g heap, class archive, 4 threads": 2.93
+   },
+   "feed": "ntd-40-1",
+   "bytes": 4678329,
+   "validator": {
+    "exit": 0,
+    "seconds": 3.35,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      129
+     ],
+     [
+      "profile",
+      308
+     ],
+     [
+      "validate",
+      2359
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      4
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 3.03,
+    "first_output_s": 3.03,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     14810,
+     14810
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_e8c921011010"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.67,
+    "alone, 768m heap, C1, serial GC, class archive": 1.54,
+    "alone, 2g heap, class archive": 2.2,
+    "alone, 2g heap, class archive, 4 threads": 2.24
+   },
+   "feed": "ntd-40-2",
+   "bytes": 4138066,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.58,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      88
+     ],
+     [
+      "profile",
+      59
+     ],
+     [
+      "validate",
+      1614
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      5
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.97,
+    "first_output_s": 1.97,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     4199,
+     4199
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_13f3d1ef8308"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 3.17,
+    "alone, 768m heap, C1, serial GC, class archive": 2.22,
+    "alone, 2g heap, class archive": 2.69,
+    "alone, 2g heap, class archive, 4 threads": 2.7
+   },
+   "feed": "ntd-40-3",
+   "bytes": 3154345,
+   "validator": {
+    "exit": 0,
+    "seconds": 3.1,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      114
+     ],
+     [
+      "profile",
+      156
+     ],
+     [
+      "validate",
+      2362
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      4
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 2.83,
+    "first_output_s": 2.83,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     15905,
+     15905
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_cafd7927339e"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 5.64,
+    "alone, 768m heap, C1, serial GC, class archive": 5.96,
+    "alone, 2g heap, class archive": 5.42,
+    "alone, 2g heap, class archive, 4 threads": 5.62
+   },
+   "feed": "ntd-40-4",
+   "bytes": 10790867,
+   "validator": {
+    "exit": 0,
+    "seconds": 5.75,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      246
+     ],
+     [
+      "profile",
+      806
+     ],
+     [
+      "validate",
+      4918
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      8
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 6.22,
+    "first_output_s": 6.22,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     31454,
+     31454
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_2a4d3245175a"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.32,
+    "alone, 768m heap, C1, serial GC, class archive": 0.68,
+    "alone, 2g heap, class archive": 0.96,
+    "alone, 2g heap, class archive, 4 threads": 0.97
+   },
+   "feed": "tld-61",
+   "bytes": 25708,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.3,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      2
+     ],
+     [
+      "profile",
+      1
+     ],
+     [
+      "validate",
+      705
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.93,
+    "first_output_s": 0.93,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     32,
+     32
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_62356609d857"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 1.52,
+    "alone, 768m heap, C1, serial GC, class archive": 0.74,
+    "alone, 2g heap, class archive": 1.11,
+    "alone, 2g heap, class archive, 4 threads": 1.13
+   },
+   "feed": "tld-77",
+   "bytes": 91587,
+   "validator": {
+    "exit": 0,
+    "seconds": 1.45,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      3
+     ],
+     [
+      "profile",
+      2
+     ],
+     [
+      "validate",
+      756
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 0.95,
+    "first_output_s": 0.94,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     109,
+     109
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_c4ba1896f8eb"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.04,
+    "alone, 768m heap, C1, serial GC, class archive": 1.04,
+    "alone, 2g heap, class archive": 1.61,
+    "alone, 2g heap, class archive, 4 threads": 1.71
+   },
+   "feed": "tld-89",
+   "bytes": 602972,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.11,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      15
+     ],
+     [
+      "profile",
+      24
+     ],
+     [
+      "validate",
+      1143
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      1
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 1.4,
+    "first_output_s": 1.4,
+    "errors_before": {},
+    "errors_left": {},
+    "trips": [
+     1808,
+     1808
+    ],
+    "changes": 0,
+    "verdict": "already_valid",
+    "job_id": "j_3aa96e697938"
+   }
+  },
+  {
+   "controls_s": {
+    "alone, 768m heap": 2.65,
+    "alone, 768m heap, C1, serial GC, class archive": 1.48,
+    "alone, 2g heap, class archive": 2.4,
+    "alone, 2g heap, class archive, 4 threads": 2.19
+   },
+   "feed": "tld-98",
+   "bytes": 2905225,
+   "validator": {
+    "exit": 0,
+    "seconds": 2.77,
+    "errors": {}
+   },
+   "product": {
+    "node_ms": [
+     [
+      "fetch",
+      0
+     ],
+     [
+      "unpack_guard",
+      69
+     ],
+     [
+      "profile",
+      66
+     ],
+     [
+      "validate",
+      1649
+     ],
+     [
+      "plan",
+      0
+     ],
+     [
+      "certify",
+      4
+     ],
+     [
+      "deliver",
+      0
+     ],
+     [
+      "claude_explain",
+      0
+     ]
+    ],
+    "early": [],
+    "rounds": 0,
+    "model_calls": 0,
+    "ok": true,
+    "seconds": 2.0,
+    "first_output_s": 1.99,
     "errors_before": {},
     "errors_left": {},
     "trips": [
@@ -4124,7 +4187,7 @@
     ],
     "changes": 0,
     "verdict": "already_valid",
-    "job_id": "j_47d431d2d106"
+    "job_id": "j_e0b30ea936a0"
    }
   }
  ]

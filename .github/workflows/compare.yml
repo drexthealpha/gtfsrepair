@@ -5,6 +5,9 @@ on:
       lock:
         description: lock file
         default: eval/national/feeds.lock
+      shares:
+        description: the caps are split by this number in each job
+        default: "20"
 permissions:
   contents: read
 jobs:
@@ -50,7 +53,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "20"
+          CLAUDE_CAP_SHARES: ${{ inputs.shares }}
         run: python -m eval.compare --lock "$LOCK" --only "$FEED" --out "out/$FEED.json"
       - uses: actions/upload-artifact@v4
         if: always()

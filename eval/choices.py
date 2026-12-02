@@ -19,7 +19,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from gtfsrepair.agent.caller import Caller, classify_claude
+from gtfsrepair.agent.caller import Caller, CassetteCaller, classify_claude, request_key
 from gtfsrepair.agent.claude import SONNET, choose_request, read_choice
 from gtfsrepair.agent.spend import SpendLedger, price
 from gtfsrepair.errors import GtfsRepairError
@@ -56,15 +56,20 @@ class Asker:
     def send(self, request: dict[str, Any]) -> dict[str, Any]:
         """Send one request and count its cost."""
 
+        recorded = (
+            isinstance(self.caller, CassetteCaller)
+            and (self.caller.folder / f"{request_key(request)}.json").exists()
+        )
+
         def attempt() -> dict[str, Any]:
-            if self.ledger is not None:
+            if self.ledger is not None and not recorded:
                 self.ledger.allow(request["model"], len(json.dumps(request)), request["max_tokens"])
             return self.caller.send(request)
 
         reply = call_with_retries(attempt, classify_claude)
         cost = price(request["model"], *reply["usage"])
         self.dollars += cost
-        if self.ledger is not None:
+        if self.ledger is not None and not recorded:
             self.ledger.add(self.job, request["model"], tuple(reply["usage"]), reply["request_id"])
         return reply
 

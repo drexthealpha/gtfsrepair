@@ -63,11 +63,13 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes c
 Claude cost over the 20 eval feeds: $0.02. The catalog repair run of 2026-12-01 was made before the Claude key was set, so every choice in it was left to the agency and counts as an error left.
 <!-- /numbers -->
 
-Every feed that is not at 0 errors is listed with its reasons in [`eval/results/`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).
+Every feed of the run, with its errors before and after, is a line of [`eval/results/repair-<date>.jsonl`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).
 
 ## Try it
 
 Open the live app and press **Big Blue Bus, 17 errors**. The job runs in your own tab: Python runs the state machine, Java runs the unmodified official validator JAR. Nothing is uploaded. Press **Kill worker**, then **Resume**: finished steps are skipped. Press **Verify this certificate**.
+
+Press **Dk Bus, 1 choice**: a stop is at 0, 0 and the feed holds 2 places for it. Claude's reply, recorded with the key, is replayed in your tab; add `?fault=429` to the address to see the fallback said in words.
 
 On your machine (Python 3.12 or newer, Java 17 or newer):
 

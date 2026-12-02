@@ -187,18 +187,23 @@ def creative() -> Result:
 
 def prompts() -> Result:
     data = newest("eval/results", "choices")
-    if data is None or "facts_prompt" not in data["tables"][0]["real"]:
+    if data is None or "mutated_heldout" not in data["tables"][0]:
         return "not measured", None
-    real = data["tables"][0]["real"]
-    ours, base = real["product"], real["single_prompt"]
-    facts = real["facts_prompt"]
-    gain = 100 * (ours["right"] - facts["right"]) / max(facts["right"], 1)
+    tables = data["tables"][0]
+
+    def gain(name: str) -> tuple[Any, Any, float]:
+        ours, facts = tables[name]["product"], tables[name]["facts_prompt"]
+        return ours, facts, 100 * (ours["right"] - facts["right"]) / max(facts["right"], 1)
+
+    held, held_facts, held_gain = gain("mutated_heldout")
+    real, real_facts, real_gain = gain("real")
     return (
-        f"{ours['value_labels']} real cases: right {ours['right']} against {facts['right']} for "
-        f"one prompt with the same facts and tool (+{gain:.0f}%) and {base['right']} for one "
-        f"prompt with the options only; wrong {ours['silent_wrong']} against "
-        f"{facts['silent_wrong']}",
-        gain > 90.2 and ours["silent_wrong"] <= facts["silent_wrong"],
+        f"{held['value_labels']} cases drawn after the code freeze: right {held['right']} against "
+        f"{held_facts['right']} for one prompt with the same facts and tool (+{held_gain:.1f}%), "
+        f"wrong {held['silent_wrong']} against {held_facts['silent_wrong']}; "
+        f"{real['value_labels']} real cases, seen while tuning: {real['right']} against "
+        f"{real_facts['right']} (+{real_gain:.0f}%)",
+        held_gain > 90.2 and held["silent_wrong"] <= held_facts["silent_wrong"],
     )
 
 
@@ -507,7 +512,8 @@ RULES = (
     "more than 5 times fewer errors, 0 trips lost, certificate verifies",
     "more than 1.37 times the feeds of the bare model",
     "more feeds than the best other tool",
-    "more than 90.2% over one prompt with the same facts, and no more wrong",
+    "more than 90.2% over one prompt with the same facts on cases drawn after the freeze, "
+    "and no more wrong",
     "more feeds at 0, fewer errors, less time",
     "20 or more real inputs, 0 failures",
     "no goal missed",

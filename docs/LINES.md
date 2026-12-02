@@ -339,7 +339,7 @@ World-best: [Excalidraw](https://excalidraw.com). Read 2026-12-02: ""test:code":
 World-best: [Kubernetes Components page](https://kubernetes.io/docs/concepts/overview/components/). Read 2026-12-02: "This page provides a high-level overview of the essential components"
 
 - Its number: 300 words, 7 component types in its diagram (counted 2026-12-02)
-- Ours, measured: 269 words, 8 component types, each linked to its folder; a sequence diagram of one job
+- Ours, measured: 276 words, 8 component types, each linked to its folder; a sequence diagram of one job
 - Beats when: 300 words or fewer, its count, with every component linked to its folder
 - Verdict: beats
 - Reproduce: `pytest tests/docs/test_architecture_paths.py`

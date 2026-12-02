@@ -16,6 +16,7 @@ import signal
 import sys
 import tempfile
 import threading
+import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import asdict, dataclass, field
@@ -104,6 +105,7 @@ class Early:
     moved: list[str]
     after: NodeOutput = field(default_factory=lambda: NodeOutput({}))
     checked: NodeOutput = field(default_factory=lambda: NodeOutput({}))
+    seconds: tuple[float, float] = (0.0, 0.0)
 
 
 def run_validator(feed: FeedState, limits: ValidatorLimits) -> Report:
@@ -291,10 +293,13 @@ class Graph:
         self, progress: Progress, size: int, told: Told = lambda: None
     ) -> Early | None:
         """Run the early families, then validate their output at once: None when nothing moved."""
+        started = time.monotonic()
         early = self._early(progress, told)
         if not early.moved:
             return None
+        repaired = time.monotonic() - started
         early.after = self._validate(early.progress.files, size)
+        early.seconds = (round(repaired, 2), round(time.monotonic() - started, 2))
         return early
 
     def _early_fits(self, early: Early, report: dict[str, Any], profile: dict[str, Any]) -> bool:
@@ -346,6 +351,9 @@ class Graph:
         again = partial(self._validate, current.files, size)
         after = self.nodes.run(1, "revalidate", partial(_same, early.after) if early else again)
         self.nodes.say("revalidate", f"round 1: {_total(after):,} errors")
+        if early is not None:
+            repaired, checked = early.seconds
+            self.nodes.say("early", f"families {repaired} s, output validated {checked} s")
         return current, after
 
     def _validate(self, files: dict[str, str], size: int) -> NodeOutput:

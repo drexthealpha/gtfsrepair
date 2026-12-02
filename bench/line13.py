@@ -112,6 +112,11 @@ def product(client: httpx.Client, path: Path, owner: int) -> Row:
             nodes = [item["node"] for item in trace]
             return {
                 "node_ms": [[item["node"], item["ms"]] for item in trace],
+                "early": [
+                    item["text"]
+                    for item in client.get(f"/api/jobs/{job}/events").json()
+                    if item["node"] == "early"
+                ],
                 "rounds": nodes.count("revalidate"),
                 "model_calls": sum(node.startswith("claude_choose") for node in nodes),
                 "ok": found["status"] == "done",

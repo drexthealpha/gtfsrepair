@@ -1,0 +1,30 @@
+name: live
+# BEAT-rev7 rows 8, 18 and 21 against a running copy of the app (a Codespace with a public port).
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: public address of the running app
+        required: true
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - env: { URL: "${{ inputs.url }}" }
+        run: |
+          mkdir -p out
+          curl -fs "$URL/health/readiness"
+          python measure/live_page.py "$URL" time out > out/08-ours.txt
+          python measure/live_page.py "$URL" walk out > out/18-ours.txt
+          python measure/live_page.py "$URL" demo out > out/21-ours.txt
+          cat out/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live, path: out }

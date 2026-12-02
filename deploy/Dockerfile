@@ -8,6 +8,7 @@ COPY src src
 COPY rules rules
 COPY prompts prompts
 COPY tools/verify_certificate.py tools/verify_certificate.py
+# web/ holds the built pages (npm run build, from ui/), committed, so no node stage is needed.
 COPY web web
 RUN pip install --no-cache-dir -e . \
   && mkdir -p /opt/validator \

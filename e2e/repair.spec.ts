@@ -16,6 +16,7 @@ test("Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verif
     "3,277 of 3,277 trips kept",
   );
 
+  await page.getByRole("tab", { name: "Certificate" }).click();
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "output.zip" }).click();
   const path = await (await download).path();
@@ -26,6 +27,8 @@ test("Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verif
   await expect(page.locator("#verify-output")).toContainText("PASS", {
     timeout: 400_000,
   });
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: /Changes/ }).click();
 
   const change = page.locator(".change").first();
   await expect(change.locator("q")).not.toBeEmpty();
@@ -52,6 +55,7 @@ test("a killed job resumes and skips its finished steps", async ({
     timeout: 400_000,
   });
   await page.getByRole("button", { name: "Kill worker" }).click();
+  await page.getByRole("button", { name: "Kill", exact: true }).click();
   await page
     .getByRole("button", { name: "Resume" })
     .click({ timeout: 120_000 });
@@ -90,6 +94,7 @@ test("a finished job replays from an earlier checkpoint id", async ({
   await row
     .getByRole("button", { name: "Replay from here" })
     .click({ timeout: 120_000 });
+  await page.getByRole("button", { name: "Start replay" }).click();
   await page.waitForURL(
     (url) =>
       url.toString() !== first &&

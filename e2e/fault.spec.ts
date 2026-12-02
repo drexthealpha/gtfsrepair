@@ -50,6 +50,7 @@ test("a job killed after its Claude choice resumes without asking again", async 
   });
   await expect(page.locator("#after")).not.toHaveText("0");
   await page.getByRole("button", { name: "Kill worker" }).click();
+  await page.getByRole("button", { name: "Kill", exact: true }).click();
   await page
     .getByRole("button", { name: "Resume" })
     .click({ timeout: 120_000 });

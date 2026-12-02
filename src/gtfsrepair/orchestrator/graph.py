@@ -45,7 +45,13 @@ from gtfsrepair.repairs.families import FAMILIES, detect, plan
 from gtfsrepair.repairs.scope import IN_SCOPE
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
-from gtfsrepair.validator.invariants import FeedFacts, feed_facts, no_loss, same_service
+from gtfsrepair.validator.invariants import (
+    FeedFacts,
+    feed_counts,
+    feed_facts,
+    no_loss,
+    same_service,
+)
 from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, validate
 
 MAX_FEED_BYTES = 1_400_000_000
@@ -135,8 +141,6 @@ class Graph:
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
         ahead = self._ahead(progress, size) if fresh else None
-        if fresh:
-            _yield_cpu()
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
         if fresh and first is None:
             first = _background(partial(self._validate, progress.files, size))
@@ -197,7 +201,16 @@ class Graph:
         return NodeOutput({"files": feed.files}, sorted(set(feed.files.values())))
 
     def _profile(self, files: dict[str, str]) -> NodeOutput:
-        return NodeOutput({"facts": asdict(self._facts(files))})
+        """Count the input. Service seconds wait until a change needs them (see _before)."""
+        feed = FeedState(self.blobs, files)
+        found = feed_counts(lambda name: feed.path(name) if feed.has(name) else None)
+        return NodeOutput({"facts": asdict(found)})
+
+    def _before(self, profile: dict[str, Any], files: dict[str, str]) -> FeedFacts:
+        """The facts of the input: the counts of the profile while nothing changed, else all."""
+        if files == self.original:
+            return FeedFacts(**profile["facts"])
+        return self._facts(self.original)
 
     def _facts(self, files: dict[str, str]) -> FeedFacts:
         """Count a feed version once; the same four files give the same facts."""
@@ -454,7 +467,7 @@ class Graph:
 
     def _check(self, files: dict[str, str], gone: int, profile: dict[str, Any]) -> NodeOutput:
         facts = self._facts(files)
-        before = FeedFacts(**profile["facts"])
+        before = self._before(profile, files)
         loss = no_loss(before, facts, gone)
         if not loss["pass"]:
             raise InvariantBrokenError(json.dumps(loss))
@@ -468,7 +481,8 @@ class Graph:
         profile: dict[str, Any],
     ) -> NodeOutput:
         changes = all_changes(progress, self.blobs, self.original)
-        before, after = FeedFacts(**profile["facts"]), self._facts(progress.files)
+        before = self._before(profile, progress.files)
+        after = before if progress.files == self.original else self._facts(progress.files)
         moved = any(c.field == "service_id" or c.file.startswith("calendar") for c in changes)
         timed = any(c.field in {"arrival_time", "departure_time"} for c in changes)
         checks = {
@@ -648,10 +662,3 @@ def _early_child(
         return heard[0] if heard else None
 
     pipe.send(graph._early_checked(Progress.from_json(files), size, told))
-
-
-def _yield_cpu() -> None:
-    """Lower this thread's priority on Linux, so the validator keeps the CPU while the feed is
-    counted; the counts are needed only once the validator is done."""
-    with contextlib.suppress(AttributeError, OSError):
-        os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), 10)

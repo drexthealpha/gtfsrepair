@@ -48,12 +48,38 @@ def clock(text: str) -> int | None:
         return None
 
 
-def feed_facts(path_of: PathOf) -> FeedFacts:
-    """Read the facts of a feed. Duplicate rows of one id count once."""
+def count_records(path: Path) -> int:
+    """Count the records after the header as select reads them, without reading their cells."""
+    header, found = False, 0
+    with path.open("rb") as handle:
+        for line in handle:
+            if b'"' in line:
+                return sum(1 for _ in select(path, ()))
+            if line.strip():
+                found += header
+                header = True
+    return found
+
+
+def feed_counts(path_of: PathOf) -> FeedFacts:
+    """The counts only, for a feed version that no change touches; no service seconds."""
+    sizes = _sizes(path_of)
+    times = path_of("stop_times.txt")
+    rows = count_records(times) if times else 0
+    return FeedFacts(sizes["trips"], sizes["stops"], sizes["routes"], rows, {})
+
+
+def _sizes(path_of: PathOf) -> dict[str, int]:
     sizes: dict[str, int] = {}
     for name, (file, key) in KEYS.items():
         path = path_of(file)
         sizes[name] = len({v for _, (v,) in select(path, (key,)) if v}) if path else 0
+    return sizes
+
+
+def feed_facts(path_of: PathOf) -> FeedFacts:
+    """Read the facts of a feed. Duplicate rows of one id count once."""
+    sizes = _sizes(path_of)
     services: dict[str, str] = {}
     trips = path_of("trips.txt")
     if trips:

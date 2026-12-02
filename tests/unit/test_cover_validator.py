@@ -27,7 +27,14 @@ from gtfsrepair.store import feed
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState, _check_size
 from gtfsrepair.validator import runner
-from gtfsrepair.validator.invariants import FeedFacts, clock, feed_facts, no_loss
+from gtfsrepair.validator.invariants import (
+    FeedFacts,
+    clock,
+    count_records,
+    feed_counts,
+    feed_facts,
+    no_loss,
+)
 from gtfsrepair.validator.runner import (
     OOM_TEXT,
     Report,
@@ -294,3 +301,13 @@ def test_a_feed_between_20_and_40_mb_starts_the_jvm_as_usual(
     monkeypatch.delenv("GTFSREPAIR_HEAP", raising=False)
     assert limits_for(30_000_000) == ValidatorLimits("2g", threads=runner.THREADS)
     assert limits_for(1_000_000).fast_start
+
+
+def test_records_are_counted_as_select_reads_them(tmp_path: Path) -> None:
+    plain = tmp_path / "plain.txt"
+    plain.write_text("\na,b\n1,2\n\n3,4\n", encoding="utf-8")
+    quoted = tmp_path / "quoted.txt"
+    quoted.write_text('a,b\n"x\ny",2\n3,4\n', encoding="utf-8")
+    for path in (plain, quoted):
+        assert count_records(path) == sum(1 for _ in select(path, ()))
+    assert feed_counts(lambda _name: None) == FeedFacts(0, 0, 0, 0, {})

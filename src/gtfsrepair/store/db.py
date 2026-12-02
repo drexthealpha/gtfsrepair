@@ -67,6 +67,7 @@ class Database:
     def __init__(self, path: Path, *, durable: bool = True) -> None:
         self.path = path
         self.sync = "FULL" if durable else "NORMAL"
+        self.checkpoint_pages = 1000 if durable else 10_000
         self._local = threading.local()
         self.broken = ""
         self.setup()
@@ -93,6 +94,7 @@ class Database:
             found.row_factory = sqlite3.Row
             found.execute("PRAGMA journal_mode=WAL")
             found.execute(f"PRAGMA synchronous={self.sync}")
+            found.execute(f"PRAGMA wal_autocheckpoint={self.checkpoint_pages}")
             self._local.connection = found
         return found
 

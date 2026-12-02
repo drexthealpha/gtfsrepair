@@ -6,8 +6,8 @@ from pathlib import Path
 from bench.load import goals
 from gtfsrepair.api.app import MAX_UPLOAD
 from gtfsrepair.api.limits import WINDOWS
-from gtfsrepair.http.client import TIMEOUT_S
 from gtfsrepair.config import Settings
+from gtfsrepair.http.client import TIMEOUT_S
 from gtfsrepair.orchestrator.graph import MAX_CASES, MAX_FEED_BYTES
 from gtfsrepair.orchestrator.queue import (
     BOX_BYTES,

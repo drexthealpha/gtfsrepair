@@ -16,9 +16,10 @@ fmt:
     ruff check --fix .
     ruff format .
 
-# all Python tests with coverage
+# all Python tests with coverage; the gate is FastAPI's: coverage report --fail-under=100
 test:
-    pytest --cov --cov-report=term --cov-report=xml --junitxml=junit.xml --cov-fail-under=85
+    pytest --cov --cov-report=xml --junitxml=junit.xml
+    coverage report --fail-under=100 --show-missing --skip-covered
 
 # the invariant tests, one PASS line per test
 test-invariants:
@@ -55,9 +56,9 @@ numbers-check:
 faults:
     python -m scripts.faults
 
-# 12 odd inputs against a running app
-edge-cases URL:
-    python -m eval.edge_cases.run --url {{ trim_start_match(URL, "URL=") }}
+# one test per error case of OpenRouter's errors page
+error-cases:
+    pytest tests/unit/test_error_cases.py -v -rA
 
 # the choice step on recorded replies; LIVE=1 RUNS=3 calls Claude with your key
 eval LIVE="" RUNS="1":

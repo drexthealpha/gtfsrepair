@@ -9,7 +9,7 @@
 | `CLAUDE_DAILY_CAP_USD` | dollars per day; unset refuses all calls |
 | `CLAUDE_CAP_SHARES` | number of parallel runners that split the two caps; default 1 |
 | `GITHUB_DISPATCH_TOKEN` | fine-grained token with Actions write, to start runners |
-| `WORKER_SECRET` | secret shared by the box and the runners, for one token per job |
+| `WORKER_SECRET` | secret shared by the box and the runners, to sign each job's challenge |
 | `AGENT37_PUBLIC_URL` | public address of the live app, given to runners |
 | `GTFSREPAIR_REPO` | owner/name of the repository whose runners take large jobs |
 | `GTFSREPAIR_DATA` | folder for the database and the blobs; default data |

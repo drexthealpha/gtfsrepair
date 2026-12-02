@@ -1,17 +1,25 @@
 name: bench
+# Every eval feed through the app (vLLM's benchmark fields), then the search for the highest
+# concurrency inside the time limit. Every 4 hours and on every merge to main.
 on:
   workflow_dispatch:
     inputs:
       large:
         description: also run the national feeds
-        default: "true"
+        default: "false"
       url:
         description: address of a running app; empty starts one on the runner
         default: ""
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: "0 */4 * * *"
+  push:
+    branches: [main]
+    paths: ["src/**", "prompts/**", "rules/**"]
 permissions:
   contents: read
+concurrency:
+  group: bench
+  cancel-in-progress: false
 jobs:
   bench:
     runs-on: ubuntu-latest
@@ -27,22 +35,34 @@ jobs:
       - run: pip install -q -e .
       - name: free disk
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && df -h /
+      - name: pinned feeds for the load search
+        run: |
+          curl -fsSL -o big-blue-bus.zip https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip
+          echo "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf  big-blue-bus.zip" | sha256sum -c
+          curl -fsSL -o dk-bus-dunkerque.zip https://files.mobilitydatabase.org/tdg-82683/tdg-82683-202602180023/tdg-82683-202602180023.zip
+          echo "c09f147810845db6103c1df991c2b3cc3757b6c75071a275944f8051c6aeaa6a  dk-bus-dunkerque.zip" | sha256sum -c
       - env:
-          LARGE: ${{ inputs.large || 'true' }}
+          LARGE: ${{ inputs.large || 'false' }}
           URL: ${{ inputs.url }}
           BENCH_HOST: ${{ inputs.url && 'Agent37, 4 vCPU 8 GB' || 'GitHub runner, 4 vCPU 16 GB' }}
           BENCH_HEAP: 12g
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "20"
+          CLAUDE_CAP_SHARES: "8"
+          # recorded replies are replayed and only new requests reach Claude, so 6 runs a day stay
+          # inside the daily cap
+          GTFSREPAIR_CASSETTES: ${{ github.workspace }}/eval/cassettes
         run: |
           if [ -z "$URL" ]; then
             URL=http://127.0.0.1:8080
             python -m gtfsrepair.api.app > app.log &
             for i in $(seq 60); do curl -fs $URL/health/readiness && break; sleep 1; done
           fi
-          python -m bench.bench --url "$URL" --out out/bench.json $([ "$LARGE" = true ] && echo --large)
+          mkdir -p out
+          python -m bench.bench --url "$URL" --out out/bench.json $([ "$LARGE" = true ] && echo --large) || echo "bench failed" >> out/failed.txt
+          python -m bench.load --url "$URL" --feed big-blue-bus.zip dk-bus-dunkerque.zip --out out/load.json || echo "load missed an SLO" >> out/failed.txt
+          ! cat out/failed.txt 2>/dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bench, path: out }

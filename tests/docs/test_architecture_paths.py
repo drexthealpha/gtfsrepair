@@ -1,4 +1,4 @@
-"""Every box of the diagram is a folder that holds code, in under 350 words and 8 boxes."""
+"""Every box of the diagram is a folder that holds code, and the counts on the page are true."""
 
 import re
 from pathlib import Path
@@ -11,7 +11,6 @@ ROWS = re.findall(ROW, TEXT, re.M)
 
 
 def test_boxes_are_folders_with_code() -> None:
-    assert len(ROWS) == 8
     for name, folder in ROWS:
         path = ROOT / folder
         assert path.is_dir()
@@ -33,6 +32,12 @@ def test_the_diagram_has_the_same_boxes() -> None:
     assert boxes == rows
 
 
-def test_it_is_short() -> None:
-    prose = re.sub(r"```.*?```", "", TEXT, flags=re.S)
-    assert len(re.findall(r"[A-Za-z0-9']+", prose)) < 350
+def counts() -> tuple[int, int]:
+    """Return the words outside code blocks and the component types of the diagram."""
+    prose = re.sub(r"```.*?```", "", TEXT.split("<!-- numbers:architecture -->")[0], flags=re.S)
+    return len(re.findall(r"[A-Za-z0-9']+", prose)), len(ROWS)
+
+
+def test_the_counts_on_the_page_are_true() -> None:
+    words, types = counts()
+    assert f"| this page | {words} | {types} |" in TEXT

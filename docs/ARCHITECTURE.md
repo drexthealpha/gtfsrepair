@@ -16,7 +16,7 @@ flowchart LR
     workflows["workflows (optional)"]
   end
   orchestrator -- "dispatch, cancel" --> workflows
-  workflows -- "checkpoints and files, one HMAC token per job" --> store
+  workflows -- "checkpoints and files, signed challenge per job" --> store
   orchestrator -- "results on GitHub Pages (optional)" --> web
 ```
 
@@ -36,3 +36,36 @@ flowchart LR
 - **Trust:** feed text is data. It reaches Claude only as quoted JSON, pages only as text, and files only after the unpack guard.
 - **Operations:** start `python -m gtfsrepair.api.app`; restart by the host; JSON logs on stdout; rollback by template revision.
 - **What must always be true:** I1 to I8, each with its test, in [INVARIANTS.md](INVARIANTS.md).
+
+One job on a server, with a runner for a large feed:
+
+```mermaid
+sequenceDiagram
+  participant U as user
+  participant A as api
+  participant O as orchestrator
+  participant R as runner
+  participant C as Claude
+  U->>A: POST /api/jobs, Idempotency-Key
+  A->>O: queue the job, or the same job for a known key
+  O->>R: dispatch (large feed)
+  R->>A: POST hello
+  A-->>R: challenge nonce
+  R->>A: claim, signed with the nonce
+  loop each node: fetch, validate, repair, choose, revalidate
+    R->>C: one closed-list choice
+    C-->>R: index of a candidate
+    R->>A: checkpoint and files by sha256, signed
+  end
+  R->>A: finish, signed; the challenge ends
+  U->>A: GET /api/jobs/{job_id}, then files and certificate
+```
+
+<!-- numbers:architecture -->
+| page | words outside diagrams | component types in the diagram |
+|---|---:|---:|
+| this page | 269 | 8 |
+| [Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/), read 2026-12-02 | 300 | 7 |
+
+Words are counted as runs of letters and digits; the Kubernetes count includes its headings, figure caption and notice.
+<!-- /numbers -->

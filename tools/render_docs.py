@@ -18,7 +18,14 @@ from gtfsrepair.repairs.scope import IN_SCOPE
 from tools import lines
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("README.md", "docs/LIMITS.md", "docs/METHOD.md", "docs/LINES.md", "docs/PRODUCTION.md")
+PAGES = (
+    "README.md",
+    "docs/LIMITS.md",
+    "docs/METHOD.md",
+    "docs/PRODUCTION.md",
+    "docs/ARCHITECTURE.md",
+    "docs/LINES.md",
+)
 BLOCK = re.compile(r"(<!-- numbers:([a-z_0-9]+) -->\n).*?(<!-- /numbers -->)", re.S)
 Data = dict[str, Any]
 
@@ -486,7 +493,30 @@ def national_runs() -> str:
     return table(["run", "#seconds", "#errors left"], body) + note
 
 
+def architecture() -> str:
+    """Our counts beside the Kubernetes Components page, counted the same way."""
+    text = Path("docs/ARCHITECTURE.md").read_text(encoding="utf-8")
+    prose = re.sub(r"```.*?```", "", text.split("<!-- numbers:architecture -->")[0], flags=re.S)
+    words = len(re.findall(r"[A-Za-z0-9']+", prose))
+    types = len(re.findall(r"^\| \w+(?: \(optional\))? \| .+? \| \[`", text, re.M))
+    rows = [
+        ["this page", words, types],
+        [
+            "[Kubernetes Components](https://kubernetes.io/docs/concepts/overview/components/), "
+            "read 2026-12-02",
+            300,
+            7,
+        ],
+    ]
+    return (
+        table(["page", "#words outside diagrams", "#component types in the diagram"], rows)
+        + "\n\nWords are counted as runs of letters and digits; the Kubernetes count includes its"
+        " headings, figure caption and notice."
+    )
+
+
 BLOCKS = {
+    "architecture": architecture,
     "slos": slos,
     "national_runs": national_runs,
     "videos": videos,

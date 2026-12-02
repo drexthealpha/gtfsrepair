@@ -38,7 +38,7 @@ jobs:
           GTFSREPAIR_HEAP: 26g
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "60"
+          CLAUDE_CAP_SHARES: "100"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m scan.repair_shard --scan "$SCAN" --only "$FEED" --out "out/large-$FEED.jsonl"
       - uses: actions/upload-artifact@v4

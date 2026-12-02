@@ -1,0 +1,71 @@
+{
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46784446560",
+ "url": "https://drexthealpha.github.io/gtfsrepair/",
+ "tests": 10,
+ "passed": 10,
+ "resume_passed": true,
+ "finished_steps_run_again": 0,
+ "skipped": [
+  "a Claude choice on ./ (phone)",
+  "a Claude choice on ./?fault=429 (phone)",
+  "a fault is refused on any other feed (laptop)",
+  "a fault is refused on any other feed (phone)",
+  "a killed job resumes and skips its finished steps (phone)",
+  "the host is ready (phone)"
+ ],
+ "missing": [],
+ "phone_repair": true,
+ "fault_passed": true,
+ "journeys": [
+  {
+   "name": "a Claude choice on ./ (laptop)",
+   "passed": true,
+   "seconds": 184.688
+  },
+  {
+   "name": "a Claude choice on ./?fault=429 (laptop)",
+   "passed": true,
+   "seconds": 184.564
+  },
+  {
+   "name": "Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verifies (laptop)",
+   "passed": true,
+   "seconds": 183.817
+  },
+  {
+   "name": "Big Blue Bus: 17 errors to 0, trips kept, zip downloads, certificate verifies (phone)",
+   "passed": true,
+   "seconds": 177.203
+  },
+  {
+   "name": "a killed job resumes and skips its finished steps (laptop)",
+   "passed": true,
+   "seconds": 81.264
+  },
+  {
+   "name": "a bad address gets one plain sentence (laptop)",
+   "passed": true,
+   "seconds": 0.537
+  },
+  {
+   "name": "a bad address gets one plain sentence (phone)",
+   "passed": true,
+   "seconds": 0.382
+  },
+  {
+   "name": "the front page fits the screen (laptop)",
+   "passed": true,
+   "seconds": 0.208
+  },
+  {
+   "name": "the front page fits the screen (phone)",
+   "passed": true,
+   "seconds": 0.239
+  },
+  {
+   "name": "the host is ready (laptop)",
+   "passed": true,
+   "seconds": 5.807
+  }
+ ]
+}

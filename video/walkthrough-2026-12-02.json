@@ -1,0 +1,88 @@
+{
+ "site": "https://drexthealpha.github.io/gtfsrepair/",
+ "seconds": 77.7,
+ "tasks": 3,
+ "numbers": 40,
+ "mismatches": 0,
+ "steps": [
+  {
+   "at": 0,
+   "step": "site"
+  },
+  {
+   "at": 2.1,
+   "step": "paste",
+   "feed": "https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip"
+  },
+  {
+   "at": 3.3,
+   "step": "repair"
+  },
+  {
+   "at": 4.4,
+   "step": "job page"
+  },
+  {
+   "at": 41.8,
+   "step": "before",
+   "errors": "17"
+  },
+  {
+   "at": 79.2,
+   "step": "after",
+   "errors": "0",
+   "trips": "3,277 of 3,277 trips kept \u00b7 17 changes"
+  },
+  {
+   "at": 82.2,
+   "step": "verify"
+  },
+  {
+   "at": 120.8,
+   "step": "verified",
+   "output": "hashes match\n17 changes replayed, each cited\ntrips 3,277 to 3,277\nvalidator 9.0.0: 0 errors\nPASS"
+  },
+  {
+   "at": 124.7,
+   "step": "choice run",
+   "name": "Dk Bus, 1 choice",
+   "start": "A stop at 0, 0 with 2 possible places. Claude's recorded reply is replayed in this tab",
+   "caption": "Claude picks 50.952636, 2.204897. The agency's own next dataset has 50.952645, 2.204817, 6 m away."
+  },
+  {
+   "at": 204.3,
+   "step": "before",
+   "errors": "1"
+  },
+  {
+   "at": 259.7,
+   "step": "after",
+   "errors": "0",
+   "trips": "6,851 of 6,851 trips kept \u00b7 2 changes"
+  },
+  {
+   "at": 261.7,
+   "step": "choice",
+   "name": "Dk Bus, 1 choice",
+   "start": "A stop at 0, 0 with 2 possible places. Claude's recorded reply is replayed in this tab",
+   "caption": "Claude picks 50.952636, 2.204897. The agency's own next dataset has 50.952645, 2.204817, 6 m away."
+  },
+  {
+   "at": 268.3,
+   "step": "national"
+  },
+  {
+   "at": 268.4,
+   "step": "national numbers",
+   "before": "19,809",
+   "after": "6",
+   "trips": "1,161,859 of 1,161,859 trips kept \u00b7 42,207 changes",
+   "agency": "6 for the agency to decide"
+  },
+  {
+   "at": 276.4,
+   "step": "end"
+  }
+ ],
+ "fastest": 5
+}

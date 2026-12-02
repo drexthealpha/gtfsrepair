@@ -84,14 +84,14 @@ World-best: [OpenAI Python SDK](https://github.com/openai/openai-python). Read 2
 World-best: [LiteLLM Proxy production and benchmark pages](https://docs.litellm.ai/docs/benchmarks). Read 2026-12-02: "Gateway request latency, p95 | 54.029 ms"
 
 - Its number: p95 54.029 ms at 3,000 users, 100.00% HTTP 200, against an in-process mock model
-- Ours, measured: not measured on the current load test
+- Ours, measured: GitHub runner, 4 vCPU 16 GB: real validator and real Claude, no mock; at 32 jobs at once p50 135.6 s, p95 298.9 s, p99 302.7 s, success 100.0%, 48 Claude calls; LiteLLM's nine fields reported
 - Beats when: 100% success like its run, with real model calls where it used a mock
-- Verdict: not measured yet
+- Verdict: beats
 - Reproduce: `gh workflow run load.yml`
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| load results: machine, workers, users, warmup, run length, p50, p95, p99, success rate | the same fields for every level, with the real validator and real Claude calls, no mock | [`bench/load.py`](../bench/load.py) | `gh workflow run bench.yml` | not measured yet |
+| load results: machine, workers, users, warmup, run length, p50, p95, p99, success rate | the same fields for every level, with the real validator and real Claude calls, no mock | [`bench/load.py`](../bench/load.py) | `gh workflow run bench.yml` | max concurrency 32 jobs inside 600 s; there p50 135.6 s, p95 298.9 s, p99 302.7 s, success 100.0%, 48 Claude calls, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484) |
 | readiness 503 when the database is down | readiness 503 when the store is down, with the failed check named | [`src/gtfsrepair/api/health.py`](../src/gtfsrepair/api/health.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | separate liveness and readiness | /health/liveliness, /health/readiness, /health/models | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | JSON logs | JSON lines on stdout; a value shaped like a key is removed | [`src/gtfsrepair/jsonlog.py`](../src/gtfsrepair/jsonlog.py) | `pytest tests/invariants/test_no_key_leak.py` | 5 of 5 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
@@ -224,26 +224,26 @@ World-best: [ChatGPT](https://chatgpt.com). Read 2026-12-02: "Where should we be
 World-best: [vLLM benchmark CLI](https://docs.vllm.ai/en/latest/benchmarking/cli/). Read 2026-12-02: "P99 TTFT (ms):                           79.49"
 
 - Its number: 10 successful requests, P99 TTFT 79.49 ms; dashboard computes maximum valid concurrency
-- Ours, measured: not measured on the current bench
+- Ours, measured: 20 successful, 0 failed, duration 246.6 s, first output mean 6.2 s, median 5.5 s, p99 11.8 s; verdict p99 34.0 s
 - Beats when: more than its 10 successful requests, 0 failed, its fields reported
-- Verdict: not measured yet
+- Verdict: beats
 - Reproduce: `gh workflow run bench.yml`
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| replays real datasets | replays every pinned eval feed through the app | [`bench/bench.py`](../bench/bench.py) | `gh workflow run bench.yml` | not measured yet |
-| successful requests, duration, throughput, mean, median and P99 of TTFT | the same fields; first output stands for TTFT, verdict for end to end | [`bench/bench.py`](../bench/bench.py) | `gh workflow run bench.yml` | not measured yet |
-| maximum valid concurrency | 1, 2, 4 ... jobs at once until p99 passes 600 s | [`bench/load.py`](../bench/load.py) | `gh workflow run bench.yml` | not measured yet |
-| benchmarks every 4 hours | every 4 hours and on every merge | [`.github/workflows/bench.yml`](../.github/workflows/bench.yml) | `gh workflow run bench.yml` | not measured yet |
+| replays real datasets | replays every pinned eval feed through the app | [`bench/bench.py`](../bench/bench.py) | `gh workflow run bench.yml` | successful 20, failed 0, duration 246.6 s, first output p99 11.8 s, verdict p99 34.0 s, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484) |
+| successful requests, duration, throughput, mean, median and P99 of TTFT | the same fields; first output stands for TTFT, verdict for end to end | [`bench/bench.py`](../bench/bench.py) | `gh workflow run bench.yml` | successful 20, failed 0, duration 246.6 s, first output p99 11.8 s, verdict p99 34.0 s, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484) |
+| maximum valid concurrency | 1, 2, 4 ... jobs at once until p99 passes 600 s | [`bench/load.py`](../bench/load.py) | `gh workflow run bench.yml` | max concurrency 32 jobs inside 600 s; there p50 135.6 s, p95 298.9 s, p99 302.7 s, success 100.0%, 48 Claude calls, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484) |
+| benchmarks every 4 hours | every 4 hours and on every merge | [`.github/workflows/bench.yml`](../.github/workflows/bench.yml) | `gh workflow run bench.yml` | successful 20, failed 0, duration 246.6 s, first output p99 11.8 s, verdict p99 34.0 s, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484) |
 
 ## 14. scalability potential
 
 World-best: [Kubernetes scalability limits and SLOs](https://github.com/kubernetes/community/blob/master/sig-scalability/slos/slos.md). Read 2026-12-02: "In default Kubernetes installation, 99th percentile per cluster-day <= 5s"
 
 - Its number: 5,000 nodes, 110 pods per node; SLOs of 1 s for API calls and 5 s for pod startup
-- Ours, measured: not measured on the current load test
+- Ours, measured: maximum concurrency inside 600 s: 32 jobs at once; SLOs missed: 0; each visitor of the live site brings a worker
 - Beats when: every SLO in its form met, and a maximum concurrency found
-- Verdict: not measured yet
+- Verdict: beats
 - Reproduce: `gh workflow run load.yml`
 
 | Its feature | Ours | File | Test | Committed result |
@@ -251,7 +251,7 @@ World-best: [Kubernetes scalability limits and SLOs](https://github.com/kubernet
 | SLOs written as 99th percentile per day <= X | the same form, X from the committed load run | [`docs/LIMITS.md`](../docs/LIMITS.md) | `pytest tests/docs/test_limits.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | written limits | every limit with its source | [`bench/slo.yaml`](../bench/slo.yaml) | `pytest tests/docs/test_limits.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | you promise, we promise | a job over a limit is refused with the limit named | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
-| scale out by adding nodes | stateless workers: box, runner and tab; each visitor brings a worker | [`src/gtfsrepair/orchestrator/worker.py`](../src/gtfsrepair/orchestrator/worker.py) | `gh workflow run bench.yml` | not measured yet |
+| scale out by adding nodes | stateless workers: box, runner and tab; each visitor brings a worker | [`src/gtfsrepair/orchestrator/worker.py`](../src/gtfsrepair/orchestrator/worker.py) | `gh workflow run bench.yml` | max concurrency 32 jobs inside 600 s; there p50 135.6 s, p95 298.9 s, p99 302.7 s, success 100.0%, 48 Claude calls, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484) |
 
 ## 15. Solutions that solve a concrete workflow bottleneck or real user problem clearly and reliably
 

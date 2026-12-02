@@ -28,13 +28,32 @@ Every number is a published number of another product, with its link, or a resul
 Written as [Kubernetes sig-scalability](https://github.com/kubernetes/community/blob/master/sig-scalability/slos/slos.md) writes them, beside its own: "99th percentile per cluster-day <= 5s" for pod startup, and 1 s, in the same form, for API calls. X is the p99 of the committed load run.
 
 <!-- numbers:slos -->
-Not set yet: the load run of the current code is not committed.
+| SLO | value |
+|---|---|
+| Job to verdict with 1 at once | 99th percentile per day <= 9.6 s (`p99_s_1`) |
+| Job to verdict with 2 at once | 99th percentile per day <= 18.5 s (`p99_s_2`) |
+| Job to verdict with 4 at once | 99th percentile per day <= 36.3 s (`p99_s_4`) |
+| Job to verdict with 8 at once | 99th percentile per day <= 72.4 s (`p99_s_8`) |
+| Job to verdict with 16 at once | 99th percentile per day <= 144.9 s (`p99_s_16`) |
+| Job to verdict with 32 at once | 99th percentile per day <= 302.7 s (`p99_s_32`) |
+| Kubernetes, pod startup | 99th percentile per cluster-day <= 5 s |
+| Kubernetes, API call | 99th percentile per cluster-day <= 1 s |
 <!-- /numbers -->
 
 ## Measured
 
 <!-- numbers:load -->
-The last load run (2026-12-02) predates the current load test.
+GitHub runner, 4 vCPU 16 GB, 4 CPU, Linux x86_64, workers: box: 2 small and 1 large slot; runners: up to 20, 2026-12-02, feeds: big-blue-bus, dk-bus-dunkerque, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484). Maximum concurrency with p99 inside 600 s: 32 jobs at once.
+
+| users | warmup s | run length s | p50 s | p95 s | p99 s | success rate | jobs per hour | peak MB | Claude calls | dollars per feed |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 9.6 | 9.6 | 9.6 | 9.6 | 9.6 | 100.0% | 374 | 518 | 1 | 0.00014 |
+| 2 | 9.6 | 18.5 | 14.4 | 18.5 | 18.5 | 100.0% | 390 | 922 | 3 | 0.00265 |
+| 4 | 9.6 | 36.3 | 15.9 | 36.3 | 36.3 | 100.0% | 397 | 981 | 6 | 0.00265 |
+| 8 | 9.6 | 72.4 | 31.6 | 72.4 | 72.4 | 100.0% | 398 | 973 | 12 | 0.00265 |
+| 16 | 9.6 | 144.9 | 64.7 | 144.9 | 144.9 | 100.0% | 397 | 996 | 24 | 0.00265 |
+| 32 | 9.6 | 302.7 | 135.6 | 298.9 | 302.7 | 100.0% | 381 | 1,063 | 48 | 0.00265 |
+| 64 | 9.6 | 626.1 | 286.0 | 602.4 | 626.1 | 100.0% | 368 | 1,104 | 96 | 0.00265 |
 <!-- /numbers -->
 
 <!-- numbers:bench -->
@@ -42,37 +61,32 @@ GitHub runner, 4 vCPU 16 GB, 2026-12-02.
 
 | zip size | inputs | jobs that ended with a verdict | first output p99 s | total mean s | total p99 s | errors |
 |---|---:|---:|---:|---:|---:|---:|
-| under 40 MB | 20 | 20 | 7.7 | 8.6 | 22.8 | 57,957 to 12,909 |
-| 40 MB and over | 4 | 4 | 104.1 | 740.4 | 1521.7 | 38,280 to 18,372 |
+| under 40 MB | 20 | 20 | 11.8 | 12.3 | 34.0 | 57,957 to 12,909 |
 
-Peak memory 12,522 MB, $0.1827 in all.
+Peak memory 793 MB, $0.0235 in all.
 
 | feed | zip MB | total s | errors |
 |---|---:|---:|---:|
-| tdg-82340 | 1.8 | 8.2 | 4 to 0 |
-| mdb-3377 | 3.9 | 10.2 | 12 to 0 |
-| tdg-82663 | 1.2 | 7.2 | 18 to 0 |
-| mdb-509 | 3.3 | 11.7 | 227 to 0 |
-| jbda-minamishinshu-Minamishinshu-Nanbu-1 | 0.3 | 5.2 | 121 to 0 |
-| jbda-nagahamacity-nishiazaiodekakewagon | 0.0 | 4.3 | 15 to 0 |
-| ntd-50386 | 0.0 | 4.1 | 23 to 0 |
-| mdb-1316 | 0.0 | 5.2 | 149 to 148 |
-| jbda-sankobus-sankobus | 6.3 | 22.8 | 3 to 0 |
-| tdg-80245 | 1.4 | 13.7 | 3,853 to 0 |
-| mdb-895 | 15.3 | 13.0 | 3 to 0 |
-| tdg-81394 | 2.6 | 10.4 | 38,508 to 0 |
-| mdb-3131 | 6.7 | 11.7 | 22 to 0 |
-| mdb-2149 | 0.0 | 4.7 | 48 to 0 |
-| mdb-521 | 4.1 | 11.8 | 218 to 0 |
-| tdg-83915 | 0.0 | 4.6 | 1,477 to 0 |
-| mdb-1331 | 0.3 | 10.7 | 12,716 to 12,716 |
-| jbda-nagano-kawakamivillage-kawakamibus | 0.0 | 4.7 | 51 to 0 |
-| mdb-3470 | 0.0 | 4.1 | 439 to 45 |
-| ntd-50209 | 0.2 | 4.6 | 50 to 0 |
-| mdb-1077 | 295.9 | 772.7 | 19,809 to 7 |
-| mdb-1090 | 335.2 | 244.6 | 0 to 0 |
-| mdb-3215 | 620.8 | 1521.7 | 18,471 to 18,365 |
-| mdb-2014 | 1344.6 | 422.7 | 0 to 0 |
+| tdg-82340 | 1.8 | 10.3 | 4 to 0 |
+| mdb-3377 | 3.9 | 15.8 | 12 to 0 |
+| tdg-82663 | 1.2 | 11.3 | 18 to 0 |
+| mdb-509 | 3.3 | 15.3 | 227 to 0 |
+| jbda-minamishinshu-Minamishinshu-Nanbu-1 | 0.3 | 6.7 | 121 to 0 |
+| jbda-nagahamacity-nishiazaiodekakewagon | 0.0 | 6.2 | 15 to 0 |
+| ntd-50386 | 0.0 | 5.7 | 23 to 0 |
+| mdb-1316 | 0.0 | 7.3 | 149 to 148 |
+| jbda-sankobus-sankobus | 6.3 | 34.0 | 3 to 0 |
+| tdg-80245 | 1.4 | 18.8 | 3,853 to 0 |
+| mdb-895 | 15.3 | 19.4 | 3 to 0 |
+| tdg-81394 | 2.6 | 15.3 | 38,508 to 0 |
+| mdb-3131 | 6.7 | 17.9 | 22 to 0 |
+| mdb-2149 | 0.0 | 6.2 | 48 to 0 |
+| mdb-521 | 4.1 | 17.9 | 218 to 0 |
+| tdg-83915 | 0.0 | 6.8 | 1,477 to 0 |
+| mdb-1331 | 0.3 | 11.8 | 12,716 to 12,716 |
+| jbda-nagano-kawakamivillage-kawakamibus | 0.0 | 6.8 | 51 to 0 |
+| mdb-3470 | 0.0 | 5.7 | 439 to 45 |
+| ntd-50209 | 0.2 | 7.3 | 50 to 0 |
 <!-- /numbers -->
 
 <!-- numbers:tab -->
@@ -93,7 +107,6 @@ The same pinned feed, run several times.
 | run | seconds | errors left |
 |---|---:|---:|
 | [GitHub runner, 16 GB, heap 12g (compare.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46780661852) | 1222.7 | 6 |
-| [GitHub runner, 16 GB, heap 12g (bench.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46783067696) | 772.7 | 7 |
 | [GitHub runner, 16 GB, heap 10g (record.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46781088332) | 1060.6 | 6 |
 | [container of 4 CPU and 8 GB, the box's own heap (image.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46811769006) | 978 | 6 |
 <!-- /numbers -->

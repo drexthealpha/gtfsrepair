@@ -15,3 +15,10 @@ overflow_after: 0
 time_limit_s: 600
 max_runners: 20
 max_rounds: 16
+# SLOs: 99th percentile per day of job to verdict, from https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484
+p99_s_1: 9.6
+p99_s_2: 18.5
+p99_s_4: 36.3
+p99_s_8: 72.4
+p99_s_16: 144.9
+p99_s_32: 302.7

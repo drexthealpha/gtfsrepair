@@ -64,7 +64,17 @@ Three caps: a spend limit on the Anthropic workspace, the monthly and daily caps
 ## 7. Load, measured
 
 <!-- numbers:load -->
-The last load run (2026-12-02) predates the current load test.
+GitHub runner, 4 vCPU 16 GB, 4 CPU, Linux x86_64, workers: box: 2 small and 1 large slot; runners: up to 20, 2026-12-02, feeds: big-blue-bus, dk-bus-dunkerque, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484). Maximum concurrency with p99 inside 600 s: 32 jobs at once.
+
+| users | warmup s | run length s | p50 s | p95 s | p99 s | success rate | jobs per hour | peak MB | Claude calls | dollars per feed |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 9.6 | 9.6 | 9.6 | 9.6 | 9.6 | 100.0% | 374 | 518 | 1 | 0.00014 |
+| 2 | 9.6 | 18.5 | 14.4 | 18.5 | 18.5 | 100.0% | 390 | 922 | 3 | 0.00265 |
+| 4 | 9.6 | 36.3 | 15.9 | 36.3 | 36.3 | 100.0% | 397 | 981 | 6 | 0.00265 |
+| 8 | 9.6 | 72.4 | 31.6 | 72.4 | 72.4 | 100.0% | 398 | 973 | 12 | 0.00265 |
+| 16 | 9.6 | 144.9 | 64.7 | 144.9 | 144.9 | 100.0% | 397 | 996 | 24 | 0.00265 |
+| 32 | 9.6 | 302.7 | 135.6 | 298.9 | 302.7 | 100.0% | 381 | 1,063 | 48 | 0.00265 |
+| 64 | 9.6 | 626.1 | 286.0 | 602.4 | 626.1 | 100.0% | 368 | 1,104 | 96 | 0.00265 |
 <!-- /numbers -->
 
 These runs call no mock: the official validator, the real repair tools and the real store run for every job. Dollars are what the ledger recorded.

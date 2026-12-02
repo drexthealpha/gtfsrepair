@@ -333,7 +333,7 @@ def slos() -> str:
     rows = [
         [
             f"Job to verdict with {row['users']} at once",
-            f"99th percentile per day <= {row['p99_s']} s",
+            f"99th percentile per day <= {row['p99_s']} s (`p99_s_{row['users']}`)",
         ]
         for row in data["levels"]
         if not row["errors"] and row["p99_s"] <= data["time_limit_s"]

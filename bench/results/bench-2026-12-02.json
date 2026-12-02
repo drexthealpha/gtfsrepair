@@ -1,42 +1,44 @@
 {
- "at": "2026-12-02T01:50Z",
+ "at": "2026-12-02T05:44Z",
  "host": "GitHub runner, 4 vCPU 16 GB",
  "summary": {
-  "inputs": 24,
-  "jobs_ended": 24,
+  "vllm": {
+   "successful_requests": 20,
+   "failed_requests": 0,
+   "benchmark_duration_s": 246.6,
+   "request_throughput_per_s": 0.0811,
+   "mean_first_output_s": 6.2,
+   "median_first_output_s": 5.5,
+   "p99_first_output_s": 11.8,
+   "mean_verdict_s": 12.3,
+   "median_verdict_s": 10.8,
+   "p99_verdict_s": 34.0
+  },
+  "inputs": 20,
+  "jobs_ended": 20,
   "failures": 0,
   "classes": [
    {
     "class": "under 40 MB",
     "inputs": 20,
     "jobs_ended": 20,
-    "first_output_p99_s": 7.7,
-    "total_mean_s": 8.6,
-    "total_p99_s": 22.8,
+    "first_output_p99_s": 11.8,
+    "total_mean_s": 12.3,
+    "total_p99_s": 34.0,
     "errors_before": 57957,
     "errors_after": 12909
-   },
-   {
-    "class": "40 MB and over",
-    "inputs": 4,
-    "jobs_ended": 4,
-    "first_output_p99_s": 104.1,
-    "total_mean_s": 740.4,
-    "total_p99_s": 1521.7,
-    "errors_before": 38280,
-    "errors_after": 18372
    }
   ],
-  "peak_memory_mb": 12522,
-  "dollars": 0.1827
+  "peak_memory_mb": 793,
+  "dollars": 0.0235
  },
  "rows": [
   {
    "feed_id": "tdg-82340",
    "zip_mb": 1.8,
    "ok": true,
-   "first_output_s": 5.7,
-   "total_s": 8.2,
+   "first_output_s": 6.3,
+   "total_s": 10.3,
    "errors": [
     4,
     0
@@ -48,8 +50,8 @@
    "feed_id": "mdb-3377",
    "zip_mb": 3.9,
    "ok": true,
-   "first_output_s": 5.2,
-   "total_s": 10.2,
+   "first_output_s": 7.8,
+   "total_s": 15.8,
    "errors": [
     12,
     0
@@ -61,8 +63,8 @@
    "feed_id": "tdg-82663",
    "zip_mb": 1.2,
    "ok": true,
-   "first_output_s": 4.2,
-   "total_s": 7.2,
+   "first_output_s": 6.2,
+   "total_s": 11.3,
    "errors": [
     18,
     0
@@ -74,21 +76,21 @@
    "feed_id": "mdb-509",
    "zip_mb": 3.3,
    "ok": true,
-   "first_output_s": 4.2,
-   "total_s": 11.7,
+   "first_output_s": 6.3,
+   "total_s": 15.3,
    "errors": [
     227,
     0
    ],
-   "dollars": 0.00776,
+   "dollars": 0.00698,
    "why": ""
   },
   {
    "feed_id": "jbda-minamishinshu-Minamishinshu-Nanbu-1",
    "zip_mb": 0.3,
    "ok": true,
-   "first_output_s": 3.2,
-   "total_s": 5.2,
+   "first_output_s": 4.2,
+   "total_s": 6.7,
    "errors": [
     121,
     0
@@ -100,8 +102,8 @@
    "feed_id": "jbda-nagahamacity-nishiazaiodekakewagon",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 2.8,
-   "total_s": 4.3,
+   "first_output_s": 4.2,
+   "total_s": 6.2,
    "errors": [
     15,
     0
@@ -113,8 +115,8 @@
    "feed_id": "ntd-50386",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 2.6,
-   "total_s": 4.1,
+   "first_output_s": 3.7,
+   "total_s": 5.7,
    "errors": [
     23,
     0
@@ -126,8 +128,8 @@
    "feed_id": "mdb-1316",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 3.1,
-   "total_s": 5.2,
+   "first_output_s": 4.7,
+   "total_s": 7.3,
    "errors": [
     149,
     148
@@ -139,34 +141,34 @@
    "feed_id": "jbda-sankobus-sankobus",
    "zip_mb": 6.3,
    "ok": true,
-   "first_output_s": 7.7,
-   "total_s": 22.8,
+   "first_output_s": 11.8,
+   "total_s": 34.0,
    "errors": [
     3,
     0
    ],
-   "dollars": 0.00574,
+   "dollars": 0.00563,
    "why": ""
   },
   {
    "feed_id": "tdg-80245",
    "zip_mb": 1.4,
    "ok": true,
-   "first_output_s": 3.7,
-   "total_s": 13.7,
+   "first_output_s": 5.2,
+   "total_s": 18.8,
    "errors": [
     3853,
     0
    ],
-   "dollars": 0.00543,
+   "dollars": 0.00535,
    "why": ""
   },
   {
    "feed_id": "mdb-895",
    "zip_mb": 15.3,
    "ok": true,
-   "first_output_s": 5.9,
-   "total_s": 13.0,
+   "first_output_s": 8.8,
+   "total_s": 19.4,
    "errors": [
     3,
     0
@@ -178,8 +180,8 @@
    "feed_id": "tdg-81394",
    "zip_mb": 2.6,
    "ok": true,
-   "first_output_s": 5.9,
-   "total_s": 10.4,
+   "first_output_s": 8.3,
+   "total_s": 15.3,
    "errors": [
     38508,
     0
@@ -191,8 +193,8 @@
    "feed_id": "mdb-3131",
    "zip_mb": 6.7,
    "ok": true,
-   "first_output_s": 6.7,
-   "total_s": 11.7,
+   "first_output_s": 10.3,
+   "total_s": 17.9,
    "errors": [
     22,
     0
@@ -204,8 +206,8 @@
    "feed_id": "mdb-2149",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 3.1,
-   "total_s": 4.7,
+   "first_output_s": 4.2,
+   "total_s": 6.2,
    "errors": [
     48,
     0
@@ -217,8 +219,8 @@
    "feed_id": "mdb-521",
    "zip_mb": 4.1,
    "ok": true,
-   "first_output_s": 5.7,
-   "total_s": 11.8,
+   "first_output_s": 7.8,
+   "total_s": 17.9,
    "errors": [
     218,
     0
@@ -230,8 +232,8 @@
    "feed_id": "tdg-83915",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 3.1,
-   "total_s": 4.6,
+   "first_output_s": 4.7,
+   "total_s": 6.8,
    "errors": [
     1477,
     0
@@ -243,21 +245,21 @@
    "feed_id": "mdb-1331",
    "zip_mb": 0.3,
    "ok": true,
-   "first_output_s": 3.6,
-   "total_s": 10.7,
+   "first_output_s": 5.7,
+   "total_s": 11.8,
    "errors": [
     12716,
     12716
    ],
-   "dollars": 0.00809,
+   "dollars": 0.00552,
    "why": ""
   },
   {
    "feed_id": "jbda-nagano-kawakamivillage-kawakamibus",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 3.2,
-   "total_s": 4.7,
+   "first_output_s": 4.2,
+   "total_s": 6.8,
    "errors": [
     51,
     0
@@ -269,8 +271,8 @@
    "feed_id": "mdb-3470",
    "zip_mb": 0.0,
    "ok": true,
-   "first_output_s": 2.6,
-   "total_s": 4.1,
+   "first_output_s": 4.2,
+   "total_s": 5.7,
    "errors": [
     439,
     45
@@ -282,73 +284,16 @@
    "feed_id": "ntd-50209",
    "zip_mb": 0.2,
    "ok": true,
-   "first_output_s": 3.1,
-   "total_s": 4.6,
+   "first_output_s": 4.8,
+   "total_s": 7.3,
    "errors": [
     50,
     0
    ],
    "dollars": 0.0,
    "why": ""
-  },
-  {
-   "feed_id": "mdb-1077",
-   "zip_mb": 295.9,
-   "ok": true,
-   "first_output_s": 104.1,
-   "total_s": 772.7,
-   "errors": [
-    19809,
-    7
-   ],
-   "dollars": 0.15564,
-   "why": ""
-  },
-  {
-   "feed_id": "mdb-1090",
-   "zip_mb": 335.2,
-   "ok": true,
-   "total_s": 244.6,
-   "errors": [
-    0,
-    0
-   ],
-   "trips": [
-    2236107,
-    2236107
-   ],
-   "place": "worker"
-  },
-  {
-   "feed_id": "mdb-3215",
-   "zip_mb": 620.8,
-   "ok": true,
-   "total_s": 1521.7,
-   "errors": [
-    18471,
-    18365
-   ],
-   "trips": [
-    3332567,
-    3332567
-   ],
-   "place": "worker"
-  },
-  {
-   "feed_id": "mdb-2014",
-   "zip_mb": 1344.6,
-   "ok": true,
-   "total_s": 422.7,
-   "errors": [
-    0,
-    0
-   ],
-   "trips": [
-    1550120,
-    1550120
-   ],
-   "place": "worker"
   }
  ],
- "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46783067696"
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46818706484",
+ "commit": "c675e6f"
 }

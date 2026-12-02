@@ -31,6 +31,8 @@ jobs:
         run: |
           python measure/doc_links.py docs/ARCHITECTURE.md > out/01-20.txt
           python -m pytest -v tests/invariants -p no:cacheprovider >> out/01-20.txt 2>&1 || true
+      - name: row 7, the 8 recorded replies through our checks
+        run: python measure/row07_ours.py measure/replies.json > out/07-ours.txt
       - name: row 3, three runs each
         run: |
           for i in 1 2 3; do python measure/kill_resume.py langgraph 15 python; done > out/03-world.txt

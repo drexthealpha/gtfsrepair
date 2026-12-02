@@ -61,7 +61,8 @@ def chooser(tmp_path: Path, caller: Any, caps: Caps | None = None) -> ClaudeChoo
     return ClaudeChooser(caller, ledger, sleep=lambda _s: None)
 
 
-GOOD: dict[str, Any] = {"choice": 1, "reason": "fits", "confidence": "high"}
+QUOTE = "Identifies a set of dates when service is available for one or more routes."
+GOOD: dict[str, Any] = {"choice": 1, "reason": "fits", "rule_quote": QUOTE, "confidence": 0.9}
 
 
 def test_a_good_reply_is_used(tmp_path: Path) -> None:
@@ -75,7 +76,7 @@ def test_a_good_reply_is_used(tmp_path: Path) -> None:
 
 
 def test_low_confidence_goes_to_the_agency(tmp_path: Path) -> None:
-    caller = Fixed(tool_reply(**(GOOD | {"confidence": "low"})))
+    caller = Fixed(tool_reply(**(GOOD | {"confidence": 0.2})))
     answer, _ = chooser(tmp_path, caller).choose(CASE, "j")
     assert answer.choice is None
 
@@ -84,8 +85,11 @@ def test_low_confidence_goes_to_the_agency(tmp_path: Path) -> None:
     "reply",
     [
         tool_reply("delete_everything", **GOOD),
-        tool_reply(choice=7, reason="x", confidence="high"),
-        tool_reply(choice=0, reason="x", confidence="certain"),
+        tool_reply(choice=7, reason="x", rule_quote=QUOTE, confidence=0.9),
+        tool_reply(choice=0, reason="x", rule_quote=QUOTE, confidence="certain"),
+        tool_reply(
+            choice=0, reason="x", rule_quote="Made up, and not on the page at all.", confidence=0.9
+        ),
         {"content": [], "stop_reason": "refusal", "usage": [1, 0], "request_id": "r", "model": "m"},
     ],
 )
@@ -216,4 +220,4 @@ def test_claude_errors_map(
 
 def test_the_choice_must_be_in_the_list() -> None:
     with pytest.raises(ModelReplyInvalidError):
-        read_choice(tool_reply(choice=2, reason="", confidence="high"), 2)
+        read_choice(tool_reply(choice=2, reason="", rule_quote=QUOTE, confidence=0.9), 2)

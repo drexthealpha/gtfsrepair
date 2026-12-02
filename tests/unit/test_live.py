@@ -13,7 +13,7 @@ from gtfsrepair.agent.caller import classify_claude
 from gtfsrepair.agent.claude import SONNET, choose_request, read_choice
 from gtfsrepair.agent.live import LiveCaller
 from gtfsrepair.errors import GtfsRepairError
-from tests.unit.test_agent import CASE
+from tests.unit.test_agent import CASE, QUOTE
 
 REPLY = {
     "id": "msg_1",
@@ -25,7 +25,12 @@ REPLY = {
             "type": "tool_use",
             "id": "toolu_1",
             "name": "choose_candidate",
-            "input": {"choice": 1, "reason": "fits", "confidence": "high"},
+            "input": {
+                "choice": 1,
+                "reason": "fits",
+                "rule_quote": QUOTE,
+                "confidence": 0.9,
+            },
         }
     ],
     "stop_reason": "tool_use",

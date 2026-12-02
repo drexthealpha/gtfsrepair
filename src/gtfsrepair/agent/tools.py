@@ -10,7 +10,9 @@ from gtfsrepair.protocol import ChooseCandidate, ExplainChange
 def _strict(schema: dict[str, Any]) -> dict[str, Any]:
     """Drop the keywords strict tool use does not take; code checks those limits itself."""
     fields = {
-        name: {k: v for k, v in field.items() if k not in {"maxLength", "minimum", "title"}}
+        name: {
+            k: v for k, v in field.items() if k not in {"maxLength", "minimum", "maximum", "title"}
+        }
         for name, field in schema["properties"].items()
     }
     return {
@@ -32,9 +34,10 @@ def choose_tool(count: int) -> dict[str, Any]:
     return {
         "name": "choose_candidate",
         "description": (
-            "Pick the one candidate the agency most likely means. The choice is checked against "
-            "the list and the no-loss rules before any row is edited. Use confidence low when the "
-            "facts do not tell the candidates apart; the agency then decides."
+            "Pick the one candidate the agency most likely means, and quote word for word the "
+            "one sentence of the given GTFS rules that it follows. The choice and the quote are "
+            "checked before any row is edited. Give a confidence under 0.5 when the facts do not "
+            "tell the candidates apart; the agency then decides."
         ),
         "strict": True,
         "input_schema": schema,

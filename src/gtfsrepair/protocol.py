@@ -163,7 +163,10 @@ class ChooseCandidate(Strict):
 
     choice: int = Field(ge=0, description="Index of the chosen candidate")
     reason: str = Field(max_length=400)
-    confidence: Literal["high", "medium", "low"]
+    rule_quote: str = Field(
+        max_length=600, description="One GTFS reference sentence, word for word, the choice follows"
+    )
+    confidence: float = Field(ge=0, le=1, description="0 to 1; under 0.5 the agency decides")
 
 
 class ExplainChange(Strict):

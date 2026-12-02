@@ -25,13 +25,16 @@ from gtfsrepair.http.client import RetryLog, call_with_retries
 from gtfsrepair.orchestrator.checkpoint import Usage
 from gtfsrepair.orchestrator.refine import Answer
 from gtfsrepair.protocol import ChooseCandidate, ExplainChange
-from gtfsrepair.repairs.rules import lookup_rule
+from gtfsrepair.repairs.rules import lookup_rule, on_reference_page
 
 log = logging.getLogger(__name__)
 SONNET = "claude-sonnet-5-5"
 HAIKU = "claude-haiku-5-5"
 MAX_TOKENS = 2_000
 MAX_REASON = 400
+LOW = 0.5
+NOT_ON_PAGE = "quote"
+"""Under this confidence the choice goes to the agency (BEAT-rev7 row 7)."""
 
 
 @cache
@@ -86,6 +89,8 @@ def read_choice(reply: dict[str, Any], count: int) -> ChooseCandidate:
         raise ModelReplyInvalidError("schema") from exc
     if choice.choice >= count:
         raise ModelReplyInvalidError("index")
+    if not on_reference_page(choice.rule_quote):
+        raise ModelReplyInvalidError(NOT_ON_PAGE)
     return choice
 
 
@@ -138,9 +143,10 @@ class ClaudeChooser:
             choice = read_choice(reply, len(case["candidates"]))
         except GtfsRepairError as exc:
             return Answer(None, exc.user_message, note=note or exc.user_message), Usage()
-        if choice.confidence == "low":
-            return Answer(None, choice.reason, "low", model, note), usage
-        return Answer(choice.choice, choice.reason, choice.confidence, model, note), usage
+        sure = f"{choice.confidence:.2f}"
+        if choice.confidence < LOW:
+            return Answer(None, choice.reason, sure, model, note), usage
+        return Answer(choice.choice, choice.reason, sure, model, note), usage
 
     def explain(self, groups: list[dict[str, Any]], job_id: str) -> tuple[dict[str, str], Usage]:
         """Return one short text per change group; a failure returns no text."""

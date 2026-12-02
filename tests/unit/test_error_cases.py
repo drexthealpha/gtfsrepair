@@ -29,7 +29,7 @@ from gtfsrepair.http.client import download, make_client
 from gtfsrepair.protocol import JobStatus
 from gtfsrepair.store.db import Database
 from tests.feeds import BROKEN, make_feed
-from tests.unit.test_agent import CASE, Fixed, chooser, tool_reply
+from tests.unit.test_agent import CASE, QUOTE, Fixed, chooser, tool_reply
 
 KEY = {"idempotency-key": "k"}
 
@@ -60,7 +60,14 @@ def test_401_a_runner_route_without_the_signed_challenge(tmp_path: Path) -> None
 
 
 def test_402_the_budget_is_used_up(tmp_path: Path) -> None:
-    caller = Fixed(tool_reply(choice=1, reason="fits", confidence="high"))
+    caller = Fixed(
+        tool_reply(
+            choice=1,
+            reason="fits",
+            rule_quote=QUOTE,
+            confidence=0.9,
+        )
+    )
     answer, _ = chooser(tmp_path, caller, Caps(0, 0)).choose(CASE, "j")
     assert SpendCapReachedError.status == 402
     assert answer.choice is None
@@ -114,7 +121,14 @@ def test_502_the_feed_host_keeps_failing(tmp_path: Path) -> None:
 
 
 def test_502_claude_answers_outside_the_schema(tmp_path: Path) -> None:
-    caller = Fixed(tool_reply(choice=7, reason="?", confidence="high"))
+    caller = Fixed(
+        tool_reply(
+            choice=7,
+            reason="?",
+            rule_quote=QUOTE,
+            confidence=0.9,
+        )
+    )
     answer, _ = chooser(tmp_path, caller).choose(CASE, "j")
     assert ModelReplyInvalidError.status == 502
     assert answer.choice is None

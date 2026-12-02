@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 MAX_SENTENCES = 3
+MIN_QUOTE = 20
 GENERAL_ANCHOR = "file-requirements"
 
 
@@ -26,6 +27,14 @@ def sections() -> dict[str, Any]:
     """Return the reference page sections by anchor."""
     found: dict[str, Any] = _load("reference.json")["sections"]
     return found
+
+
+def on_reference_page(quote: str) -> bool:
+    """Say whether a quote of 20 or more characters is on the GTFS reference page."""
+    words = " ".join(quote.split())
+    if len(words) < MIN_QUOTE:
+        return False
+    return any(words in " ".join(item["text"].split()) for item in sections().values())
 
 
 def notices() -> dict[str, Any]:

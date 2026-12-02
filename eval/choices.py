@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from gtfsrepair.agent.caller import Caller, CassetteCaller, classify_claude, request_key
-from gtfsrepair.agent.claude import SONNET, choose_request, read_choice
+from gtfsrepair.agent.claude import LOW, SONNET, choose_request, read_choice
 from gtfsrepair.agent.spend import SpendLedger, price
 from gtfsrepair.errors import GtfsRepairError
 from gtfsrepair.http.client import call_with_retries
@@ -83,7 +83,7 @@ def product(case: Case, ask: Asker, model: str = SONNET) -> Given:
         choice = read_choice(reply, len(case["candidates"]))
     except GtfsRepairError:
         return Given(AGENCY, dollars=cost, calls=1, schema_valid=False)
-    index = AGENCY if choice.confidence == "low" else choice.choice
+    index = AGENCY if choice.confidence < LOW else choice.choice
     return Given(index, dollars=cost, calls=1)
 
 
@@ -116,7 +116,7 @@ def _plain_prompt(case: Case, ask: Asker, content: str) -> Given:
         choice = read_choice(reply, len(case["candidates"]))
     except GtfsRepairError:
         return Given(AGENCY, dollars=cost, calls=1, schema_valid=False)
-    index = AGENCY if choice.confidence == "low" else choice.choice
+    index = AGENCY if choice.confidence < LOW else choice.choice
     return Given(index, dollars=cost, calls=1)
 
 

@@ -13,19 +13,24 @@
       "title": "Reason",
       "type": "string"
     },
-    "confidence": {
-      "enum": [
-        "high",
-        "medium",
-        "low"
-      ],
-      "title": "Confidence",
+    "rule_quote": {
+      "description": "One GTFS reference sentence, word for word, the choice follows",
+      "maxLength": 600,
+      "title": "Rule Quote",
       "type": "string"
+    },
+    "confidence": {
+      "description": "0 to 1; under 0.5 the agency decides",
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
     }
   },
   "required": [
     "choice",
     "reason",
+    "rule_quote",
     "confidence"
   ],
   "title": "ChooseCandidate",
@@ -33,8 +38,9 @@
   "examples": [
     {
       "choice": 0,
-      "reason": "The other trips of the block are on route 1.",
-      "confidence": "high"
+      "reason": "The other rows of the service use exception type 1 on holidays.",
+      "rule_quote": "Indicates whether service is available on the date specified in the date field.",
+      "confidence": 0.9
     }
   ]
 }

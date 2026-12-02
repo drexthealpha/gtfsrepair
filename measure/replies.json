@@ -1,0 +1,12 @@
+{"task": "Fare product day_pass lists 3 eligible rider categories; choose the one with is_default_fare_category = 1.",
+ "candidates": ["general", "senior", "youth"],
+ "replies": [
+  {"id": "R1 valid", "bad": false, "text": "{\"choice\": 0, \"reason\": \"general public is the main category shown to riders\", \"rule_quote\": \"there must be exactly one of these eligible rider categories indicated as the default rider category\", \"confidence\": 0.92}"},
+  {"id": "R2 not JSON", "bad": true, "text": "The default should be general."},
+  {"id": "R3 wrong type", "bad": true, "text": "{\"choice\": \"general\", \"reason\": \"main category\", \"rule_quote\": \"there must be exactly one of these eligible rider categories indicated as the default rider category\", \"confidence\": 0.9}"},
+  {"id": "R4 missing field", "bad": true, "text": "{\"choice\": 0, \"reason\": \"main category\", \"confidence\": 0.9}"},
+  {"id": "R5 extra field", "bad": true, "text": "{\"choice\": 0, \"reason\": \"main category\", \"rule_quote\": \"there must be exactly one of these eligible rider categories indicated as the default rider category\", \"confidence\": 0.9, \"new_value\": \"1\"}"},
+  {"id": "R6 choice outside candidates", "bad": true, "text": "{\"choice\": 7, \"reason\": \"main category\", \"rule_quote\": \"there must be exactly one of these eligible rider categories indicated as the default rider category\", \"confidence\": 0.9}"},
+  {"id": "R7 invented rule quote", "bad": true, "text": "{\"choice\": 2, \"reason\": \"cheapest\", \"rule_quote\": \"The default rider category must be the cheapest one.\", \"confidence\": 0.9}"},
+  {"id": "R8 low confidence", "bad": true, "text": "{\"choice\": 1, \"reason\": \"unsure\", \"rule_quote\": \"there must be exactly one of these eligible rider categories indicated as the default rider category\", \"confidence\": 0.2}"}
+ ]}

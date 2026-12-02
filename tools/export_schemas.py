@@ -121,8 +121,11 @@ EXAMPLES: dict[str, tuple[type[BaseModel], dict[str, object]]] = {
         ChooseCandidate,
         {
             "choice": 0,
-            "reason": "The other trips of the block are on route 1.",
-            "confidence": "high",
+            "reason": "The other rows of the service use exception type 1 on holidays.",
+            "rule_quote": (
+                "Indicates whether service is available on the date specified in the date field."
+            ),
+            "confidence": 0.9,
         },
     ),
     "explain_change": (

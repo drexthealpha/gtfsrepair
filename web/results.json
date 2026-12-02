@@ -49,19 +49,19 @@
   }
  },
  "scan": {
-  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 298 of the 551 were brought to 0 errors: 298 of the 367 that fail only on codes in scope. 1 run stopped. Trips lost: 0 of 21,411,310. Certificates that verify: 430 of 430.",
+  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 299 of the 551 were brought to 0 errors: 299 of the 367 that fail only on codes in scope. 0 runs stopped. Trips lost: 0 of 21,465,403. Certificates that verify: 431 of 431.",
   "codes": [
    {
     "code": "decreasing_or_equal_stop_time_distance",
     "feeds": 140,
     "trips": 5514733,
-    "repaired": "139 of 139"
+    "repaired": "140 of 140"
    },
    {
     "code": "trip_distance_exceeds_shape_distance",
     "feeds": 118,
     "trips": 2293899,
-    "repaired": "117 of 117"
+    "repaired": "118 of 118"
    },
    {
     "code": "block_trips_with_overlapping_stop_times",
@@ -85,7 +85,7 @@
     "code": "duplicate_key",
     "feeds": 37,
     "trips": 1512545,
-    "repaired": "28 of 36"
+    "repaired": "29 of 37"
    },
    {
     "code": "missing_required_field",

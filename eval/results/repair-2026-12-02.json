@@ -2,45 +2,38 @@
  "date": "2026-12-02",
  "commit": "b1b3f55e22dba50cee9e7837c15cd8ebcd6b5ca0",
  "feeds_run": 431,
- "feeds_done": 430,
+ "feeds_done": 431,
  "status": {
-  "done": 430,
-  "validator_out_of_memory": 1
+  "done": 431
  },
  "in_scope_only_feeds": 367,
- "in_scope_only_repaired": 298,
+ "in_scope_only_repaired": 299,
  "shape_only_feeds": 204,
  "shape_only_repaired": 203,
- "feeds_at_zero": 298,
- "stopped": [
-  {
-   "feed_id": "tld-4477",
-   "status": "validator_out_of_memory",
-   "in_scope_notices": 756
-  }
- ],
- "certificates": 430,
- "certificates_verify": 430,
+ "feeds_at_zero": 299,
+ "stopped": [],
+ "certificates": 431,
+ "certificates_verify": 431,
  "repaired_with_bad_certificate": 0,
- "trips": 21411310,
+ "trips": 21465403,
  "trips_lost": 0,
- "changes": 9641718,
- "changes_cited": 9641718,
+ "changes": 9642614,
+ "changes_cited": 9642614,
  "in_scope_notices_before": 7417057,
- "in_scope_notices_after": 151981,
+ "in_scope_notices_after": 151225,
  "agency_decisions": 3376,
  "dollars": 1.7023,
  "codes": {
   "decreasing_or_equal_stop_time_distance": {
-   "feeds": 139,
-   "feeds_cleared": 139,
-   "notices": 6394586,
+   "feeds": 140,
+   "feeds_cleared": 140,
+   "notices": 6394597,
    "left": 0
   },
   "trip_distance_exceeds_shape_distance": {
-   "feeds": 117,
-   "feeds_cleared": 117,
-   "notices": 68682,
+   "feeds": 118,
+   "feeds_cleared": 118,
+   "notices": 68711,
    "left": 0
   },
   "block_trips_with_overlapping_stop_times": {
@@ -62,9 +55,9 @@
    "left": 2819
   },
   "duplicate_key": {
-   "feeds": 36,
-   "feeds_cleared": 28,
-   "notices": 449297,
+   "feeds": 37,
+   "feeds_cleared": 29,
+   "notices": 450013,
    "left": 1897
   },
   "missing_required_field": {

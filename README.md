@@ -41,20 +41,20 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes c
 "No output" means the tool wrote no repaired feed. The Netherlands input, output, change list and certificate are in the release [data-2026-12-02](https://github.com/drexthealpha/gtfsrepair/releases/tag/data-2026-12-02), with a copy of every pinned feed, so anyone can run `tools/verify_certificate.py` on them. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
-551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 298 of the 551 were brought to 0 errors: 298 of the 367 that fail only on codes in scope. 1 run stopped. Trips lost: 0 of 21,411,310. Certificates that verify: 430 of 430.
+551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 299 of the 551 were brought to 0 errors: 299 of the 367 that fail only on codes in scope. 0 runs stopped. Trips lost: 0 of 21,465,403. Certificates that verify: 431 of 431.
 <!-- /numbers -->
 
 <!-- numbers:reliability -->
 | measure | result |
 |---|---:|
-| in-scope notices resolved | 7,265,076 of 7,417,057 (97.95%) |
-| failing feeds brought to 0 errors | 298 of 551 |
-| feeds with only in-scope codes brought to 0 errors | 298 of 367 |
+| in-scope notices resolved | 7,265,832 of 7,417,057 (97.96%) |
+| failing feeds brought to 0 errors | 299 of 551 |
+| feeds with only in-scope codes brought to 0 errors | 299 of 367 |
 | feeds with only shape_dist_traveled codes brought to 0 errors | 203 of 204 |
-| runs that stopped | tld-4477: validator_out_of_memory, 756 notices |
-| trips lost | 0 of 21,411,310 |
-| changes cited | 9,641,718 of 9,641,718 |
-| certificates that verify | 430 of 430 |
+| runs that stopped | none |
+| trips lost | 0 of 21,465,403 |
+| changes cited | 9,642,614 of 9,642,614 |
+| certificates that verify | 431 of 431 |
 | feeds marked repaired whose certificate fails | 0 |
 | problems listed for the agency | 3,376 |
 <!-- /numbers -->

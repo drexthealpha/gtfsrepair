@@ -2,7 +2,7 @@
  "site": "https://drexthealpha.github.io/gtfsrepair/",
  "seconds": 77.7,
  "tasks": 3,
- "numbers": 40,
+ "numbers": 33,
  "mismatches": 0,
  "steps": [
   {
@@ -84,5 +84,6 @@
    "step": "end"
   }
  ],
- "fastest": 5
+ "fastest": 5,
+ "check": "every number on screen is found in a committed run result"
 }

@@ -1,6 +1,10 @@
 name: image
 on:
   workflow_dispatch:
+    inputs:
+      national:
+        description: also run the Netherlands feed in the 8 GB container
+        default: "false"
   push:
     branches: [main]
     paths: ["deploy/**", "src/**", "pyproject.toml", ".github/workflows/image.yml"]
@@ -44,3 +48,54 @@ jobs:
           curl -fs http://127.0.0.1:8080/api/jobs/$job | python3 -m json.tool | head -30
           curl -fs -X POST http://127.0.0.1:8080/api/jobs/$job/verify
           docker logs app | tail -5
+  national:
+    if: inputs.national == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && df -h /
+      - run: docker build -q -f deploy/Dockerfile --build-arg GTFSREPAIR_COMMIT="$GITHUB_SHA" -t gtfsrepair .
+      - name: 4 vCPU, 8 GB, the Netherlands feed with the box's own heap
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
+          CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
+          FEED: https://files.mobilitydatabase.org/mdb-1077/mdb-1077-202612010148/mdb-1077-202612010148.zip
+        run: |
+          mkdir -p out
+          docker run -d --name app --cpus 4 --memory 8g -p 8080:8080             -e ANTHROPIC_API_KEY -e CLAUDE_MONTHLY_CAP_USD -e CLAUDE_DAILY_CAP_USD -e CLAUDE_CAP_SHARES=20 gtfsrepair
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/readiness && break; sleep 1; done
+          SHA=$(python3 -c "import json;print(next(f['sha256'] for f in json.load(open('eval/national/feeds.lock'))['feeds'] if f['feed_id']=='mdb-1077'))" 2>/dev/null || true)
+          start=$(date +%s)
+          job=$(curl -fs -H 'content-type: application/json' -d "{\"feed_url\": \"$FEED\"${SHA:+, \"sha256\": \"$SHA\"}}" http://127.0.0.1:8080/api/jobs | python3 -c 'import json,sys;print(json.load(sys.stdin)["job_id"])')
+          peak=0
+          while true; do
+            mem=$(docker stats --no-stream --format '{{.MemUsage}}' app | awk '{print $1}')
+            mb=$(python3 -c "import sys;v=sys.argv[1];u={'KiB':1/1024,'MiB':1,'GiB':1024};print(int(next(float(v[:-3])*u[k] for k in u if v.endswith(k))))" "$mem")
+            [ "$mb" -gt "$peak" ] && peak=$mb
+            status=$(curl -fs http://127.0.0.1:8080/api/jobs/$job | python3 -c 'import json,sys;print(json.load(sys.stdin)["status"])')
+            [ "$status" = done ] || [ "$status" = failed ] && break
+            [ $(( $(date +%s) - start )) -gt 6600 ] && status=timeout && break
+            sleep 5
+          done
+          curl -fs http://127.0.0.1:8080/api/jobs/$job > out/job.json || true
+          python3 - "$status" "$(( $(date +%s) - start ))" "$peak" <<'PY'
+          import json, os, sys
+          job = json.load(open("out/job.json"))
+          result = job.get("result") or job
+          errs = [sum((result.get(k) or {}).values()) for k in ("errors_before", "errors_after")]
+          out = {"at": __import__("datetime").datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),
+                 "machine": "GitHub runner, container limited to 4 CPU and 8 GB, the box's own heap",
+                 "run": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+                 "feed": "mdb-1077-202612010148", "status": sys.argv[1], "seconds": int(sys.argv[2]),
+                 "peak_container_mb": int(sys.argv[3]), "errors": errs, "trips": result.get("trips"),
+                 "error": result.get("error")}
+          json.dump(out, open("out/image-national.json", "w"), indent=1)
+          print(out)
+          PY
+          docker logs app 2>&1 | tail -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: image-national, path: out }

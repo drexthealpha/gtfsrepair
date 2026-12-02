@@ -24,7 +24,7 @@ dependencies = [
 gtfsrepair = "gtfsrepair.cli:main"
 
 [project.optional-dependencies]
-dev = ["deptry", "mypy", "pytest", "pytest-cov", "ruff"]
+dev = ["deptry", "lizard", "mypy", "pytest", "pytest-cov", "ruff"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gtfsrepair"]

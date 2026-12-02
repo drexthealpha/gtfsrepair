@@ -130,6 +130,16 @@ def repair_shapes(context: RepairContext) -> Outcome:
 def _repair_shape(outcome: Outcome, shape_id: str, points: list[ShapePoint], code: str) -> None:
     """Repair one shape: keep the longest valid run, compute the rest from the line."""
     groups = _group_same_place(points)
+    texts, how = _shape_texts(groups)
+    if texts is None:
+        cell = Cell("shapes.txt", points[0].row, {"shape_id": shape_id}, FIELD)
+        outcome.ask_agency(cell, shape_id, code, "The shape line has no length to measure.")
+        return
+    _set_shape_cells(outcome, shape_id, groups, texts, (code, how))
+
+
+def _shape_texts(groups: list[list[ShapePoint]]) -> tuple[list[str] | None, str]:
+    """New distances of a shape: interpolated if most points are kept, else meters along it."""
     places = cumulative([group[0].point for group in groups])
     values = [group[0].dist for group in groups]
     filled = [value if value is not None else math.nan for value in values]
@@ -144,10 +154,18 @@ def _repair_shape(outcome: Outcome, shape_id: str, points: list[ShapePoint], cod
     if texts is None:
         texts = format_increasing(places, [""] * len(places), set())
         how = "meters along the shape line from its first point"
-    if texts is None:
-        cell = Cell("shapes.txt", points[0].row, {"shape_id": shape_id}, FIELD)
-        outcome.ask_agency(cell, shape_id, code, "The shape line has no length to measure.")
-        return
+    return texts, how
+
+
+def _set_shape_cells(
+    outcome: Outcome,
+    shape_id: str,
+    groups: list[list[ShapePoint]],
+    texts: list[str],
+    why: tuple[str, str],
+) -> None:
+    """Record a change for every point whose distance differs from its new text."""
+    code, how = why
     for group, text in zip(groups, texts, strict=True):
         for item in group:
             if item.text == text or (item.dist is not None and item.dist == number(text)):
@@ -315,19 +333,34 @@ def _repair_trip(
     line = tools.shapes.points.get(shape_id, [])
     if code == EXCEEDS and len(line) >= 2 and not _measured(line):
         _remeasure(outcome, shape_id, line)
-    top = tools.shapes.top(shape_id)
-    limit = top[0] if top else 0.0
-    over = code == EXCEEDS
-    texts, how = _interpolate(tools, shape_id, stops, limit if over else 0.0)
-    if texts is None:
-        texts, how = _recompute(tools, shape_id, stops, limit)
-    if texts is None:
-        texts, how = _small_steps(stops)
+    texts, how = _trip_texts(tools, shape_id, stops, code == EXCEEDS)
     cell = Cell("stop_times.txt", stops[0].row, {"trip_id": trip_id}, FIELD)
     if texts is None:
         reason = "The stops of this trip have no known places, so no distance can be computed."
         outcome.ask_agency(cell, trip_id, code, reason)
         return
+    _set_trip_cells(outcome, trip_id, stops, texts, (code, how))
+
+
+def _trip_texts(
+    tools: TripRepair, shape_id: str, stops: list[TripStop], over: bool
+) -> tuple[list[str] | None, str]:
+    """New distances of a trip: interpolated, else recomputed, else small steps."""
+    top = tools.shapes.top(shape_id)
+    limit = top[0] if top else 0.0
+    texts, how = _interpolate(tools, shape_id, stops, limit if over else 0.0)
+    if texts is None:
+        texts, how = _recompute(tools, shape_id, stops, limit)
+    if texts is None:
+        texts, how = _small_steps(stops)
+    return texts, how
+
+
+def _set_trip_cells(
+    outcome: Outcome, trip_id: str, stops: list[TripStop], texts: list[str], why: tuple[str, str]
+) -> None:
+    """Record a change for every stop whose distance differs from its new text."""
+    code, how = why
     for item, text in zip(stops, texts, strict=True):
         if item.text == text or not (item.text or code == EXCEEDS):
             continue
@@ -367,9 +400,9 @@ def _interpolate(
     valued = [item for item in stops if item.dist is not None]
     numbers = [item.dist for item in valued]
     real = [value for value in numbers if value is not None]
-    if not real or (limit > 0 and max(real) > limit * SAME_UNIT):
+    if _too_far(real, limit):
         return None, ""
-    inside = [i for i, value in enumerate(real) if limit <= 0 or value < limit]
+    inside = _inside(real, limit)
     places = tools.places(shape_id, valued, "meters")
     if places is None:
         return None, ""
@@ -377,14 +410,35 @@ def _interpolate(
     keep = {inside[i] for i in run}
     if len(keep) * 2 < len(valued):
         return None, ""
-    filled = fill_between(numbers, places, keep, limit)
-    old = [v.text for v in valued]
-    texts = format_increasing(filled, old, keep, limit) if filled else None
+    texts = _fill_kept(valued, (numbers, places), keep, limit)
     if texts is None:
         return None, ""
     by_row = {item.row: text for item, text in zip(valued, texts, strict=True)}
     how = f"interpolated along the trip between {len(keep)} kept values"
     return [by_row.get(item.row, item.text) for item in stops], how
+
+
+def _fill_kept(
+    valued: list[TripStop],
+    known: tuple[list[float | None], list[float]],
+    keep: set[int],
+    limit: float,
+) -> list[str] | None:
+    """Interpolate the values not kept and write them all as increasing texts."""
+    numbers, places = known
+    filled = fill_between(numbers, places, keep, limit)
+    old = [v.text for v in valued]
+    return format_increasing(filled, old, keep, limit) if filled else None
+
+
+def _too_far(real: list[float], limit: float) -> bool:
+    """True when there is no value, or a value runs far past the limit."""
+    return not real or (limit > 0 and max(real) > limit * SAME_UNIT)
+
+
+def _inside(real: list[float], limit: float) -> list[int]:
+    """Indexes of the values below the limit, or all of them with no limit."""
+    return [i for i, value in enumerate(real) if limit <= 0 or value < limit]
 
 
 def _recompute(

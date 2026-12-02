@@ -145,6 +145,16 @@ def _languages(context: RepairContext) -> list[Option]:
 
 def _options(context: RepairContext, file: str, field: str, row: Values) -> list[Option]:
     """Return every value the feed supports for a missing cell, with the reason."""
+    fixed = _fixed_options(context, file, field, row)
+    if fixed is not None:
+        return fixed
+    return _shared_options(context, file, field, row)
+
+
+def _fixed_options(
+    context: RepairContext, file: str, field: str, row: Values
+) -> list[Option] | None:
+    """Options of the fields with their own source, or None for the other fields."""
     place = (file, field)
     if field in {"agency_url", "feed_publisher_url"}:
         return _urls(context)
@@ -156,6 +166,12 @@ def _options(context: RepairContext, file: str, field: str, row: Values) -> list
         return _languages(context)
     if file == "calendar.txt" and field in DAYS:
         return [("1", "the service runs on this day"), ("0", "the service does not run")]
+    return None
+
+
+def _shared_options(context: RepairContext, file: str, field: str, row: Values) -> list[Option]:
+    """Values found in the columns that share this field, narrowed to the route for trips."""
+    place = (file, field)
     found: dict[str, str] = {}
     for source, column in SAME_VALUE.get(place, ()):
         for _, (value,) in context.table(source, column):

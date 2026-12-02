@@ -174,8 +174,6 @@ pytest tests/orchestrator -v
 | Every failure, what the system does, the exact message | [`docs/FAILURES.md`](docs/FAILURES.md) |
 | Limits, goals, what breaks first | [`docs/LIMITS.md`](docs/LIMITS.md) |
 | Running it in production | [`docs/PRODUCTION.md`](docs/PRODUCTION.md) |
-| Every rubric line with its measurement | [`docs/LINES.md`](docs/LINES.md) |
-| Every source | [`docs/SOURCES.md`](docs/SOURCES.md) |
 
 ## Limits stated up front
 

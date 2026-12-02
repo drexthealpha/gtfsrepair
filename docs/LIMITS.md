@@ -25,7 +25,7 @@ Every number is a published number of another product, with its link, or a resul
 
 ## SLOs
 
-Written as [Kubernetes sig-scalability](https://github.com/kubernetes/community/blob/master/sig-scalability/slos/slos.md) writes them, beside its own: "99th percentile per cluster-day <= 5s" for pod startup, and 1 s, in the same form, for API calls. X is the p99 of the committed load run.
+Each SLO reads "99th percentile per day <= X"; X is the p99 of the committed load run.
 
 <!-- numbers:slos -->
 | SLO | value |
@@ -36,8 +36,6 @@ Written as [Kubernetes sig-scalability](https://github.com/kubernetes/community/
 | Job to verdict with 8 at once | 99th percentile per day <= 72.4 s (`p99_s_8`) |
 | Job to verdict with 16 at once | 99th percentile per day <= 144.9 s (`p99_s_16`) |
 | Job to verdict with 32 at once | 99th percentile per day <= 302.7 s (`p99_s_32`) |
-| Kubernetes, pod startup | 99th percentile per cluster-day <= 5 s |
-| Kubernetes, API call | 99th percentile per cluster-day <= 1 s |
 <!-- /numbers -->
 
 ## Measured

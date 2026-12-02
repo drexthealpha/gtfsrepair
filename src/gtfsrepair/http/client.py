@@ -29,7 +29,7 @@ from gtfsrepair.errors import (
 
 log = logging.getLogger(__name__)
 
-# The defaults of the OpenAI Python SDK (src/openai/_constants.py), cited in docs/LINES.md.
+# The defaults of the OpenAI Python SDK (src/openai/_constants.py).
 TIMEOUT_S = 600.0
 CONNECT_S = 5.0
 MAX_RETRIES = 2

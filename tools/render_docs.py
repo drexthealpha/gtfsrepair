@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 from gtfsrepair.repairs.scope import IN_SCOPE
-from tools import lines
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = (
@@ -23,7 +22,6 @@ PAGES = (
     "docs/LIMITS.md",
     "docs/METHOD.md",
     "docs/PRODUCTION.md",
-    "docs/LINES.md",
 )
 BLOCK = re.compile(r"(<!-- numbers:([a-z_0-9]+) -->\n).*?(<!-- /numbers -->)", re.S)
 Data = dict[str, Any]
@@ -325,7 +323,7 @@ def load() -> str:
 
 
 def slos() -> str:
-    """Each SLO in the Kubernetes form, X from the committed load run."""
+    """Each SLO as "99th percentile per day <= X", X from the committed load run."""
     data = newest("bench/results", "load")
     if data is None or "max_concurrency" not in data:
         return "Not set yet: the load run of the current code is not committed."
@@ -337,8 +335,6 @@ def slos() -> str:
         for row in data["levels"]
         if not row["errors"] and row["p99_s"] <= data["time_limit_s"]
     ]
-    rows.append(["Kubernetes, pod startup", "99th percentile per cluster-day <= 5 s"])
-    rows.append(["Kubernetes, API call", "99th percentile per cluster-day <= 1 s"])
     return table(["SLO", "value"], rows)
 
 
@@ -507,7 +503,6 @@ BLOCKS = {
     "codes": codes,
     "reliability": reliability,
     "choices": choices,
-    "lines": lines.page,
     "load": load,
     "bench": bench,
 }

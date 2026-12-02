@@ -6,7 +6,7 @@ from pathlib import Path
 
 from gtfsrepair.browser import BrowserJob
 from gtfsrepair.validator.runner import ValidatorLimits, validate
-from tests.feeds import BROKEN, OVERLAP, make_feed
+from tests.feeds import BROKEN, CHOICE, make_feed
 
 
 def play(job: BrowserJob, work: Path) -> dict[str, object]:
@@ -51,7 +51,7 @@ def test_a_closed_tab_resumes(tmp_path: Path) -> None:
 
 def test_a_choice_never_recorded_goes_to_the_agency(tmp_path: Path) -> None:
     job = BrowserJob(str(tmp_path / "root"), "j_tab")
-    job.create(str(make_feed(tmp_path / "feed.zip", **OVERLAP)), "feed.zip", "429")
+    job.create(str(make_feed(tmp_path / "feed.zip", **CHOICE)), "feed.zip", "429")
     page = play(job, tmp_path)
     assert len(page["decisions"]) == 1  # type: ignore[arg-type]
 

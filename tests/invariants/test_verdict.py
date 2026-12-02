@@ -37,5 +37,5 @@ def test_certificate_names_the_validator(repaired: Job) -> None:
 
 def test_an_open_choice_is_not_repaired(asked: Job) -> None:
     assert asked.result.verdict == "unchanged"
-    assert asked.result.errors_after == {"block_trips_with_overlapping_stop_times": 1}
+    assert asked.result.errors_after == {"duplicate_key": 1}
     assert asked.result.agency_decisions == 1

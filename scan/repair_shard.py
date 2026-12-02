@@ -56,7 +56,7 @@ def repair_one(row: dict[str, Any], keep: Path) -> dict[str, Any]:
         "zip_bytes": row["zip_bytes"],
     }
     started = time.monotonic()
-    with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
         try:
             graph, result = repair(dataset["url"], Path(work), dataset["sha256"], row["feed_id"])
         except GtfsRepairError as exc:
@@ -103,11 +103,12 @@ def main() -> int:
     parser.add_argument("--shard", type=int, default=0)
     parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--only", default="", help="one feed id instead of a shard")
+    parser.add_argument("--only", default="", help="feed ids, comma separated, instead of all")
     args = parser.parse_args()
-    rows = targets(args.scan)[args.shard :: args.shards]
+    rows = targets(args.scan)
     if args.only:
-        rows = [row for row in targets(args.scan) if row["feed_id"] == args.only]
+        rows = [row for row in rows if row["feed_id"] in set(args.only.split(","))]
+    rows = rows[args.shard :: args.shards]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as sink:
         for row in rows:

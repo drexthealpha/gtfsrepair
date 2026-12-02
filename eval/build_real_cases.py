@@ -37,7 +37,6 @@ CHOICE_FAMILIES = {
     "foreign_keys",
     "near_origin",
     "transfer_count",
-    "blocks",
 }
 CHOICE_CODES = frozenset().union(*(item.codes for item in FAMILIES if item.name in CHOICE_FAMILIES))
 MAX_ZIP = 150_000_000
@@ -107,8 +106,6 @@ def rows_by_key(
 def label_of(case: dict[str, Any], old: RepairContext, new: RepairContext) -> dict[str, Any]:
     """Read the agency's own answer out of N+1."""
     code = case["notice_code"]
-    if code == "block_trips_with_overlapping_stop_times":
-        return _block_label(case, new)
     if code == "point_near_origin":
         return _place_label(case, new)
     if code == "duplicate_key":
@@ -118,27 +115,6 @@ def label_of(case: dict[str, Any], old: RepairContext, new: RepairContext) -> di
 
 def _unknown(why: str) -> dict[str, Any]:
     return {"kind": "unknown", "why": why}
-
-
-def _block_label(case: dict[str, Any], new: RepairContext) -> dict[str, Any]:
-    if case["case_id"].startswith("block_trips_with_overlapping_stop_times:all"):
-        return _unknown("a rule for the whole feed")
-    blocks = dict(
-        (trip, block) for _, (trip, block) in new.table("trips.txt", "trip_id", "block_id")
-    )
-    ids = [item["value"] for item in case["candidates"]]
-    present = [trip for trip in ids if trip in blocks]
-    if not present:
-        return _unknown("both trips have other ids in N+1")
-    if len(present) == 1:
-        gone = next(trip for trip in ids if trip not in blocks)
-        return {"kind": "removed", "value": gone}
-    moved = [trip for trip in ids if blocks[trip] != case["old_value"]]
-    if len(moved) == 1:
-        return {"kind": "value", "index": ids.index(moved[0]), "value": moved[0]}
-    if len(moved) == 2 and blocks[ids[0]] == blocks[ids[1]]:
-        return _unknown("both trips moved together")
-    return _unknown("N+1 moved both trips or none")
 
 
 def _place_label(case: dict[str, Any], new: RepairContext) -> dict[str, Any]:

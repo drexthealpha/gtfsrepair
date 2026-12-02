@@ -81,28 +81,11 @@ def test_overlaps_stop_at_later_trips_and_skip_touching_ends() -> None:
     assert blocks.overlaps([one, two, three], days) == []
 
 
-def test_links_name_the_trips_before_and_after() -> None:
-    days = {"S": {DAY}}
-    before = span("A", (0, 0), (100, 100), ("x", "y"))
-    middle = span("B", (200, 200), (300, 300), ("y", "z"))
-    later = span("C", (400, 400), (500, 500), ("q", "w"))
-    text = blocks._links(middle, [before, middle, later], days)
-    assert text.split("; ") == [
-        "it does start where the trip before it ends",
-        "it does not end where the trip after it starts",
-    ]
-
-
-def test_three_trips_of_one_block_give_one_case_per_free_pair(tmp_path: Path) -> None:
-    trips = BASE["trips.txt"].replace(",B2\n", ",B1\n")
-    c = context(
-        tmp_path,
-        {blocks.CODE: [{}]},
-        trips=trips,
-        stop_times=stop_times({"T1": 8, "T2": 8, "T3": 8}),
-    )
-    outcome, _ = detect("blocks", c)
-    assert len(outcome.cases) == 1
+def test_trips_on_other_days_share_a_lane() -> None:
+    days = {"S": {DAY}, "T": set()}
+    one = span("A", (0, 0), (100, 100), ("x", "y"))
+    other = blocks.Span(3, "B", "T", "R", (50, 50), (150, 150))
+    assert blocks.lanes([one, other], days) == [[one, other]]
 
 
 def test_changes_keep_the_explanation(tmp_path: Path) -> None:

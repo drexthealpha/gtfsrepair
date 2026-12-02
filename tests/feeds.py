@@ -74,7 +74,12 @@ BROKEN: dict[str, str] = {
 OVERLAP: dict[str, str] = {
     "stop_times": stop_times({"T1": 8, "T2": 8, "T3": 8}),
 }
-"""A feed whose trips T1 and T2 share block B1 and overlap: 2 candidates."""
+"""A feed whose trips T1 and T2 share block B1 and overlap: T2 moves to block B1-2."""
+
+CHOICE: dict[str, str] = {
+    "calendar_dates": "service_id,date,exception_type\nWK,20261225,2\nWK,20261225,1\n",
+}
+"""A feed with two calendar_dates rows that share a key but differ: 2 candidates."""
 
 
 def read_file(feed_zip: Path, name: str) -> str:

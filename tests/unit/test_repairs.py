@@ -408,28 +408,43 @@ def test_transfer_count_is_a_choice(tmp_path: Path) -> None:
     assert outcome.cases[0].new_column == ("fare_transfer_rules.txt", "transfer_count")
 
 
-def test_overlapping_blocks_are_a_choice(tmp_path: Path) -> None:
+def test_the_later_overlapping_trip_moves_to_a_new_block(tmp_path: Path) -> None:
     c = context(tmp_path, {"block_trips_with_overlapping_stop_times": [{}]}, **OVERLAP)
     outcome, _ = detect("blocks", c)
-    case = outcome.cases[0]
-    assert [item.value for item in case.candidates] == ["T1", "T2"]
-    assert case.edits_for(case.candidates[1])[0][2] == "B1-T2"
+    assert outcome.cases == []
+    assert [(change.old, change.new) for change in outcome.changes] == [("B1", "B1-2")]
+    assert after(c, outcome, "trips.txt")[1:] == [
+        "R1,WK,T1,0,SH,B1",
+        "R1,WK,T2,0,SH,B1-2",
+        "R2,WK,T3,0,SH,B2",
+    ]
+    check_listed(tmp_path, outcome)
 
 
-def test_many_overlaps_are_one_rule_choice(tmp_path: Path) -> None:
+def test_sequential_trips_stay_together(tmp_path: Path) -> None:
     trips = "route_id,service_id,trip_id,direction_id,shape_id,block_id\n"
     names = [f"X{i}" for i in range(6)]
     trips += "".join(f"R1,WK,{name},0,SH,B1\n" for name in names)
+    hours = {"X0": 8, "X1": 8, "X2": 9, "X3": 9, "X4": 10, "X5": 10}
     c = context(
         tmp_path,
         {"block_trips_with_overlapping_stop_times": [{}]},
         trips=trips,
-        stop_times=stop_times(dict.fromkeys(names, 8)),
+        stop_times=stop_times(hours),
     )
     outcome, _ = detect("blocks", c)
-    case = outcome.cases[0]
-    assert [item.value for item in case.candidates] == ["later", "route", "shorter"]
-    assert len(case.edits_for(case.candidates[0])) == 5
+    assert {change.key[0][1]: change.new for change in outcome.changes} == {
+        "X1": "B1-2",
+        "X3": "B1-2",
+        "X5": "B1-2",
+    }
+
+
+def test_a_new_block_id_never_takes_an_existing_one(tmp_path: Path) -> None:
+    trips = BASE["trips.txt"].replace("R2,WK,T3,0,SH,B2", "R2,WK,T3,0,SH,B1-2")
+    c = context(tmp_path, {"block_trips_with_overlapping_stop_times": [{}]}, trips=trips, **OVERLAP)
+    outcome, _ = detect("blocks", c)
+    assert [change.new for change in outcome.changes] == ["B1-2b"]
 
 
 def test_removed_service_days_do_not_overlap(tmp_path: Path) -> None:
@@ -445,7 +460,7 @@ def test_removed_service_days_do_not_overlap(tmp_path: Path) -> None:
         **OVERLAP,
     )
     outcome, _ = detect("blocks", c)
-    assert outcome.cases == []
+    assert outcome.changes == []
 
 
 def test_line_endings(tmp_path: Path) -> None:

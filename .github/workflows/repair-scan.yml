@@ -8,6 +8,15 @@ on:
       shares:
         description: the caps are split by this number in each job
         default: "60"
+      count:
+        description: number of shards
+        default: "60"
+      only:
+        description: feed ids, comma separated (empty runs every failing in-scope feed)
+        default: ""
+      model:
+        description: "on: choices go to Claude; off: choices go to the agency, no Claude call"
+        default: "on"
 permissions:
   contents: read
 jobs:
@@ -17,7 +26,7 @@ jobs:
       shards: ${{ steps.list.outputs.shards }}
     steps:
       - id: list
-        run: echo "shards=$(python3 -c 'import json;print(json.dumps(list(range(60))))')" >> "$GITHUB_OUTPUT"
+        run: echo "shards=[$(seq -s, 0 $(( ${{ inputs.count }} - 1 )))]" >> "$GITHUB_OUTPUT"
   repair:
     needs: list
     runs-on: ubuntu-latest
@@ -42,8 +51,9 @@ jobs:
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
           CLAUDE_CAP_SHARES: ${{ inputs.shares }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python -m scan.repair_shard --scan "$SCAN" --shard ${{ matrix.shard }} --shards 60 --out "out/${{ matrix.shard }}.jsonl"
+          ANTHROPIC_API_KEY: ${{ inputs.model == 'on' && secrets.ANTHROPIC_API_KEY || '' }}
+          ONLY: ${{ inputs.only }}
+        run: python -m scan.repair_shard --scan "$SCAN" --shard ${{ matrix.shard }} --shards ${{ inputs.count }} --only "$ONLY" --out "out/${{ matrix.shard }}.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "repair-${{ matrix.shard }}", path: out }

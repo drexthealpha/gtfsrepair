@@ -16,7 +16,7 @@ from gtfsrepair.orchestrator.refine import Answer
 from gtfsrepair.protocol import JobResult
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
-from tests.feeds import BROKEN, OVERLAP, make_feed
+from tests.feeds import BROKEN, CHOICE, make_feed
 
 
 class FirstChooser(NoKeyChooser):
@@ -65,11 +65,11 @@ def repaired(tmp_path_factory: pytest.TempPathFactory) -> Job:
 def chosen(tmp_path_factory: pytest.TempPathFactory) -> Job:
     """A feed that needs one choice, answered by a stand-in."""
     root = tmp_path_factory.mktemp("chosen")
-    return run_job(root, make_feed(root / "feed.zip", **OVERLAP), FirstChooser())
+    return run_job(root, make_feed(root / "feed.zip", **CHOICE), FirstChooser())
 
 
 @pytest.fixture(scope="session")
 def asked(tmp_path_factory: pytest.TempPathFactory) -> Job:
     """The same feed with no model: the choice goes to the agency."""
     root = tmp_path_factory.mktemp("asked")
-    return run_job(root, make_feed(root / "feed.zip", **OVERLAP))
+    return run_job(root, make_feed(root / "feed.zip", **CHOICE))

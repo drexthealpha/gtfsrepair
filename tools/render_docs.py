@@ -68,6 +68,7 @@ def headline() -> str:
 SHOWN = {
     "gtfs-guru --fix": "other tool A, safe fixes",
     "gtfs-guru --fix-unsafe": "other tool A, all fixes",
+    "gtfs-guru --thorough --fix-unsafe": "other tool A, all fixes, thorough",
     "gtfstidy -e -D": "other tool B, drop errors",
 }
 

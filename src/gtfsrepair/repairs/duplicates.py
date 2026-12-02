@@ -166,18 +166,9 @@ class Facts:
         next(rows, None)
         for row in rows:
             total += 1
-            for number in (row.number - 1, row.number + 1):
-                if number in near:
-                    near[number].append(f"row {row.number}: {_plain(row)}")
-            own = set(table.key(row)) - {""}
-            for name, value in zip(table.header, row.cells, strict=False):
-                equal[name] += value in own
-                if value in held:
-                    counts[name][value] += 1
-            for value in keys.intersection(table.key(row)):
-                close = kin.setdefault(value, [])
-                if len(close) < MAX_KIN:
-                    close.append(row)
+            _note_near(near, row)
+            _count_cells(table, row, held, (counts, equal))
+            _add_kin(kin, keys.intersection(table.key(row)), row)
         return cls(table, counts, kin, near, equal, total)
 
     def evidence(self, row: Row, differ: list[str]) -> str:
@@ -202,6 +193,36 @@ class Facts:
 
 def _plain(row: Row) -> str:
     return row.raw.strip()[:200]
+
+
+def _note_near(near: dict[int, list[str]], row: Row) -> None:
+    """Show the row next to each watched row it touches."""
+    for number in (row.number - 1, row.number + 1):
+        if number in near:
+            near[number].append(f"row {row.number}: {_plain(row)}")
+
+
+def _count_cells(
+    table: Table,
+    row: Row,
+    held: set[str],
+    tallies: tuple[dict[str, Counter[str]], Counter[str]],
+) -> None:
+    """Count the held values of the row, and the cells that repeat its own key."""
+    counts, equal = tallies
+    own = set(table.key(row)) - {""}
+    for name, value in zip(table.header, row.cells, strict=False):
+        equal[name] += value in own
+        if value in held:
+            counts[name][value] += 1
+
+
+def _add_kin(kin: dict[str, list[Row]], shared: set[str], row: Row) -> None:
+    """Keep the row among the first few rows that share each key value."""
+    for value in shared:
+        close = kin.setdefault(value, [])
+        if len(close) < MAX_KIN:
+            close.append(row)
 
 
 def _conflict(outcome: Outcome, facts: Facts, key: tuple[str, ...], rows: list[Row]) -> None:

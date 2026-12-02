@@ -240,6 +240,19 @@ def all_changes(progress: Progress, blobs: BlobStore, original: dict[str, str]) 
 
     A row removed after an earlier round edited it is listed with its text in the input file.
     """
+    merged = _merge_rounds(progress, blobs)
+    dropped = {
+        (c.file, c.row) for c in merged.values() if c.field == WHOLE_ROW and c.old and not c.new
+    }
+    edited = {(c.file, c.row) for c in merged.values() if c.field != WHOLE_ROW} & dropped
+    texts = _input_rows(blobs, original, edited)
+    return _kept_changes(list(merged.values()), texts, dropped)
+
+
+def _merge_rounds(
+    progress: Progress, blobs: BlobStore
+) -> dict[tuple[str, int, str, str], ChangeRow]:
+    """Join the changes of every round by place; a later change keeps the first old value."""
     merged: dict[tuple[str, int, str, str], ChangeRow] = {}
     for blob in progress.changes:
         _, changes = read_outcome(blobs.path(blob))
@@ -248,13 +261,15 @@ def all_changes(progress: Progress, blobs: BlobStore, original: dict[str, str]) 
             place = (change.file, change.row, change.field, extra)
             known = merged.get(place)
             merged[place] = change if known is None else change._replace(old=known.old)
-    dropped = {
-        (c.file, c.row) for c in merged.values() if c.field == WHOLE_ROW and c.old and not c.new
-    }
-    edited = {(c.file, c.row) for c in merged.values() if c.field != WHOLE_ROW} & dropped
-    texts = _input_rows(blobs, original, edited)
+    return merged
+
+
+def _kept_changes(
+    merged: list[ChangeRow], texts: dict[tuple[str, int], str], dropped: set[tuple[str, int]]
+) -> list[ChangeRow]:
+    """Drop changes that undo themselves or edit a removed row; removed rows get input text."""
     kept: list[ChangeRow] = []
-    for change in merged.values():
+    for change in merged:
         place_of = (change.file, change.row)
         if change.field == WHOLE_ROW and place_of in texts:
             kept.append(change._replace(old=texts[place_of]))

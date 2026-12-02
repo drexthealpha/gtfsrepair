@@ -10,6 +10,7 @@ lint:
     ruff check .
     mypy
     deptry src
+    lizard -l python -C 15 -w src/gtfsrepair tools
 
 # fix formatting and simple lint
 fmt:

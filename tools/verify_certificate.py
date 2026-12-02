@@ -150,11 +150,7 @@ def check_file(before: zipfile.ZipFile, after: zipfile.ZipFile, name: str, ch: C
     old_rows, new_rows = records(before, name), records(after, name)
     old_header = cells(next(old_rows, (1, ""))[1])
     new_header = cells(next(new_rows, (1, ""))[1])
-    extra = new_header[len(old_header) :]
-    if new_header[: len(old_header)] != old_header:
-        fail(f"{name}: the header changed")
-    if set(extra) != set(edits.get(1, {})):
-        fail(f"{name}: the added columns are not the listed ones")
+    extra = check_header(name, old_header, new_header, set(edits.get(1, {})))
     seen = {row for row in edits if row > 1}
     kept: set[tuple[str, ...]] = set()
     gone: list[tuple[int, list[str]]] = []
@@ -169,14 +165,31 @@ def check_file(before: zipfile.ZipFile, after: zipfile.ZipFile, name: str, ch: C
             fail(f"{name}: row {number} of the input is missing from the output")
         if number in edits or (extra and raw.strip()):
             check_row(name, number, (raw, other), (new_header, edits.get(number, {})))
-        elif raw != other and not (name in ch.endings and cells(raw) == cells(other)):
-            fail(f"{name}: row {number} changed and no change lists it")
+        else:
+            check_same_row(name, number, (raw, other), name in ch.endings)
         if dropped:
             kept.add(tuple(cells(raw)))
     if seen:
         fail(f"{name}: change lists row {min(seen)}, which the input does not have")
     check_added(name, new_rows, ch.added.get(name, []))
     check_copies(name, gone, kept)
+
+
+def check_header(name: str, old: list[str], new: list[str], listed: set[str]) -> list[str]:
+    """The output header must be the input header plus the listed columns; returns those."""
+    extra = new[len(old) :]
+    if new[: len(old)] != old:
+        fail(f"{name}: the header changed")
+    if set(extra) != listed:
+        fail(f"{name}: the added columns are not the listed ones")
+    return extra
+
+
+def check_same_row(name: str, number: int, pair: tuple[str, str], endings: bool) -> None:
+    """An unlisted row must be unchanged, apart from line endings when those were fixed."""
+    raw, other = pair
+    if raw != other and not (endings and cells(raw) == cells(other)):
+        fail(f"{name}: row {number} changed and no change lists it")
 
 
 def check_old_row(name: str, number: int, raw: str, edit: dict[str, tuple[str, str]]) -> None:

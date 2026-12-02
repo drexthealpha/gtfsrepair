@@ -394,7 +394,22 @@ def key_note() -> str:
     return f"Claude cost over the 20 eval feeds: ${paid:.2f}. {scan_note}"
 
 
+def videos() -> str:
+    """The two takes, with their measured length."""
+    demo, walk = newest("video", "demo"), newest("video", "walkthrough")
+    parts = []
+    if demo:
+        parts.append(f"Demo, {demo['seconds']} s, one uncut take: [video/demo.mp4](video/demo.mp4)")
+    if walk:
+        parts.append(
+            f"Walkthrough, {walk['seconds']} s, {walk['tasks']} tasks: "
+            "[video/walkthrough.mp4](video/walkthrough.mp4)"
+        )
+    return ". ".join(parts) + "." if parts else ""
+
+
 BLOCKS = {
+    "videos": videos,
     "key_note": key_note,
     "image": image,
     "tab": tab,

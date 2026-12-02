@@ -1,0 +1,10 @@
+{
+  "name": "gtfsrepair",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": { "version": "21" }
+  },
+  "postCreateCommand": "pip install -q -e . && mkdir -p ~/.cache/gtfsrepair && curl -fsSL -o ~/.cache/gtfsrepair/validator.jar https://github.com/MobilityData/gtfs-validator/releases/download/v9.0.0/gtfs-validator-9.0.0-cli.jar && echo '80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350  /home/vscode/.cache/gtfsrepair/validator.jar' | sha256sum -c",
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "gtfsrepair" } }
+}

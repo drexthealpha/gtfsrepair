@@ -193,6 +193,7 @@ def fake_detect(name: str, context: RepairContext) -> tuple[Outcome, dict[str, s
 def detect(monkeypatch: pytest.MonkeyPatch) -> None:
     fake_detect.calls = 0  # type: ignore[attr-defined]
     monkeypatch.setattr(graph_module, "detect", fake_detect)
+    monkeypatch.setattr(graph_module, "EARLY", ())
 
 
 def build(

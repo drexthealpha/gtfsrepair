@@ -1,0 +1,106 @@
+"""Round 1 from the early families: kept only when it lowers the ERRORs the input had."""
+
+from __future__ import annotations
+
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from gtfsrepair.agent.nokey import NoKeyChooser
+from gtfsrepair.orchestrator import graph as graph_module
+from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner
+from gtfsrepair.orchestrator.graph import Check, Graph, JobInput
+from gtfsrepair.store.blobs import BlobStore
+from gtfsrepair.store.db import Database
+from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator.runner import Report, ValidatorLimits, start_options
+from tests.feeds import OVERLAP, make_feed
+
+BLOCK = "block_trips_with_overlapping_stop_times"
+Errors = dict[str, int]
+
+
+def by_content(before: Errors, after: Errors) -> Check:
+    """Stand in for the validator: the input gets one report, the moved block the other."""
+
+    def check(feed: FeedState, limits: ValidatorLimits) -> Report:
+        del limits
+        moved = "B1-2" in feed.path("trips.txt").read_text(encoding="utf-8")
+        return Report(errors=after if moved else before)
+
+    return check
+
+
+def build(root: Path, check: Check) -> Graph:
+    blobs = BlobStore(root / "blobs")
+    nodes = NodeRunner("j_early", LocalLedger(Database(root / "a.db"), blobs), blobs)
+    feed = make_feed(root / "feed.zip", **OVERLAP)
+    return Graph(
+        JobInput("j_early", upload_sha256=blobs.put(feed)), nodes, blobs, NoKeyChooser(), check
+    )
+
+
+def test_the_early_round_is_kept_when_errors_fall(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({BLOCK: 1}, {}))
+    result = graph.run()
+    assert result.verdict == "repaired"
+    assert "early repair(blocks)" in graph.nodes.ran
+    assert graph.nodes.ran.count("revalidate") == 1
+
+
+def test_a_resumed_job_loads_the_early_round(tmp_path: Path) -> None:
+    build(tmp_path, by_content({BLOCK: 1}, {})).run()
+    again = build(tmp_path, by_content({BLOCK: 1}, {}))
+    again.run()
+    assert again.nodes.ran == []
+    assert "early repair(blocks)" in again.nodes.skipped
+
+
+def test_a_lost_early_node_is_worked_out_again(tmp_path: Path) -> None:
+    first = build(tmp_path, by_content({BLOCK: 1}, {}))
+    first.run()
+    with sqlite3.connect(tmp_path / "a.db") as db:
+        db.execute("DELETE FROM checkpoints WHERE node IN ('early apply(blocks)', 'revalidate')")
+    again = build(tmp_path, by_content({BLOCK: 1}, {}))
+    assert again.run().verdict == "repaired"
+    assert "early apply(blocks)" in again.nodes.ran
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ({}, {}),
+        ({"duplicate_key": 1}, {}),
+        ({BLOCK: 1}, {BLOCK: 1}),
+        ({BLOCK: 1}, {BLOCK: 2}),
+    ],
+)
+def test_the_early_round_is_dropped(tmp_path: Path, before: Errors, after: Errors) -> None:
+    graph = build(tmp_path, by_content(before, after))
+    graph.run()
+    assert not any(node.startswith("early") for node in graph.nodes.ran)
+
+
+def test_a_broken_invariant_drops_the_early_round(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def lost(*args: object) -> dict[str, Any]:
+        del args
+        return {"pass": False, "trips": [3, 2]}
+
+    monkeypatch.setattr(graph_module, "no_loss", lost)
+    graph = build(tmp_path, by_content({BLOCK: 1}, {}))
+    graph.run()
+    assert not any(node.startswith("early") for node in graph.nodes.ran)
+
+
+def test_small_feeds_start_the_jvm_fast(tmp_path: Path) -> None:
+    jar = tmp_path / "v.jar"
+    assert start_options(jar, fast=False) == []
+    first = start_options(jar, fast=True)
+    assert first[:2] == ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC"]
+    assert first[2] == f"-XX:ArchiveClassesAtExit={jar.with_suffix('.jsa')}"
+    jar.with_suffix(".jsa").write_bytes(b"x")
+    assert start_options(jar, fast=True)[2] == f"-XX:SharedArchiveFile={jar.with_suffix('.jsa')}"

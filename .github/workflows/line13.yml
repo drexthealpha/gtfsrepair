@@ -1,0 +1,23 @@
+name: line13
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  line13:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q httpx
+      - run: docker build -q -f deploy/Dockerfile --build-arg GTFSREPAIR_COMMIT="$GITHUB_SHA" -t gtfsrepair .
+      - name: The app, model off (no key in the container)
+        run: |
+          docker run -d --name app -p 8080:8080 gtfsrepair
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/readiness && break; sleep 1; done
+      - run: python -m bench.line13 --lock eval/bench61/feeds.lock.json --url http://127.0.0.1:8080 --container app --out "out/line13-$(date -u +%F).json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: line13, path: out }

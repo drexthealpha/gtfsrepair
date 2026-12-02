@@ -97,6 +97,11 @@ class NodeRunner:
         self.owns_job: Callable[[], bool] = lambda: True
         self.last: Checkpoint | None = None
 
+    def done(self, number: int, node: str) -> bool:
+        """Say whether the next node, if it is this one, has a checkpoint already."""
+        inputs = hashlib.sha256(f"{self.chain}|{number}|{node}".encode()).hexdigest()
+        return self.ledger.find(self.job_id, number, node, inputs) is not None
+
     def run(self, number: int, node: str, work: Work) -> dict[str, Any]:
         """Return the node's output, from its checkpoint when there is one."""
         inputs = hashlib.sha256(f"{self.chain}|{number}|{node}".encode()).hexdigest()

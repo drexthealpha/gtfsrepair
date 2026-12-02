@@ -1,0 +1,432 @@
+{
+ "source": "BEAT-rev7 row 13: the 61 real feeds of measure-rev7 (feeds.lock.json, 2 Dec 2026), each pinned to the dataset with the same sha256",
+ "feeds": [
+  {
+   "feed": "mdb-101",
+   "dataset": "mdb-101-202612010043",
+   "url": "https://files.mobilitydatabase.org/mdb-101/mdb-101-202612010043/mdb-101-202612010043.zip",
+   "sha256": "ac0d17f675abb8572829014913cc594dc16d876fecfa1ece087074902d423744",
+   "bytes": 5519471
+  },
+  {
+   "feed": "mdb-104",
+   "dataset": "mdb-104-202611240118",
+   "url": "https://files.mobilitydatabase.org/mdb-104/mdb-104-202611240118/mdb-104-202611240118.zip",
+   "sha256": "1b0e174b9302691e7a404f7caf7d9636059c75e45395e71367a7adce4259275c",
+   "bytes": 128973
+  },
+  {
+   "feed": "mdb-106",
+   "dataset": "mdb-106-202602260002",
+   "url": "https://files.mobilitydatabase.org/mdb-106/mdb-106-202602260002/mdb-106-202602260002.zip",
+   "sha256": "1c5aaa0f6c82ce6c1870e87b4370e4e82df135cabb519bc9f4f9015061f56caf",
+   "bytes": 217856
+  },
+  {
+   "feed": "mdb-107",
+   "dataset": "mdb-107-202606300014",
+   "url": "https://files.mobilitydatabase.org/mdb-107/mdb-107-202606300014/mdb-107-202606300014.zip",
+   "sha256": "a6205f72f612da62923ca4cdeec6fad7a2c204605370a66d419f65a5572d9d75",
+   "bytes": 551090
+  },
+  {
+   "feed": "mdb-109",
+   "dataset": "mdb-109-202609160101",
+   "url": "https://files.mobilitydatabase.org/mdb-109/mdb-109-202609160101/mdb-109-202609160101.zip",
+   "sha256": "28f8ee3a5e8d0dc43166b3e69ca766ba8202562fd3773f0b1759b6e0b8bb4d6b",
+   "bytes": 30324
+  },
+  {
+   "feed": "mdb-11",
+   "dataset": "mdb-11-202612020039",
+   "url": "https://files.mobilitydatabase.org/mdb-11/mdb-11-202612020039/mdb-11-202612020039.zip",
+   "sha256": "40943f2ca2172ccc13b2ede0878b0d9d713b9967e940173731668b26c2682b18",
+   "bytes": 18644283
+  },
+  {
+   "feed": "mdb-13",
+   "dataset": "mdb-13-202611110050",
+   "url": "https://files.mobilitydatabase.org/mdb-13/mdb-13-202611110050/mdb-13-202611110050.zip",
+   "sha256": "dec11d09769f01c3c51a713db8944ff7ebcee106fc1f1a80b10469161bf1deb5",
+   "bytes": 5033488
+  },
+  {
+   "feed": "mdb-15",
+   "dataset": "mdb-15-202611080040",
+   "url": "https://files.mobilitydatabase.org/mdb-15/mdb-15-202611080040/mdb-15-202611080040.zip",
+   "sha256": "818336f10e75bc1a7329bca3c3354dadbe3b0fb50428ed620a6803b9708d330a",
+   "bytes": 4204158
+  },
+  {
+   "feed": "mdb-16",
+   "dataset": "mdb-16-202606260132",
+   "url": "https://files.mobilitydatabase.org/mdb-16/mdb-16-202606260132/mdb-16-202606260132.zip",
+   "sha256": "66232acf560424b4267af78860b255fb266e54523080ebc5b87c5427bcae7cb8",
+   "bytes": 139753
+  },
+  {
+   "feed": "mdb-17",
+   "dataset": "mdb-17-202412090019",
+   "url": "https://files.mobilitydatabase.org/mdb-17/mdb-17-202412090019/mdb-17-202412090019.zip",
+   "sha256": "0e1b3629cb9cf12cd9ec6102d927df311c46b0e931aea8a5140a8db4d8ff35e7",
+   "bytes": 104114
+  },
+  {
+   "feed": "mdb-21",
+   "dataset": "mdb-21-202611250136",
+   "url": "https://files.mobilitydatabase.org/mdb-21/mdb-21-202611250136/mdb-21-202611250136.zip",
+   "sha256": "c07e57ffd8833cbea33a4645ecf84bf24322dfd39927cb7f38c35dca05e5d3fa",
+   "bytes": 205897
+  },
+  {
+   "feed": "mdb-22",
+   "dataset": "mdb-22-202610090012",
+   "url": "https://files.mobilitydatabase.org/mdb-22/mdb-22-202610090012/mdb-22-202610090012.zip",
+   "sha256": "796a82a5d9867e49a5b9522d4831d266bea6b5a792e416ea209868352b18d90d",
+   "bytes": 167646
+  },
+  {
+   "feed": "mdb-23",
+   "dataset": "mdb-23-202610010132",
+   "url": "https://files.mobilitydatabase.org/mdb-23/mdb-23-202610010132/mdb-23-202610010132.zip",
+   "sha256": "e539cb3a6754b2a1bb2b633853981a1f369a50cd1f42e1e27166123198a1d905",
+   "bytes": 585009
+  },
+  {
+   "feed": "mdb-24",
+   "dataset": "mdb-24-202608200019",
+   "url": "https://files.mobilitydatabase.org/mdb-24/mdb-24-202608200019/mdb-24-202608200019.zip",
+   "sha256": "ceea66ea8c5de427c482d604981fa6d24fb6ac9947b0824a1fec31e02cbe1a57",
+   "bytes": 12831
+  },
+  {
+   "feed": "mdb-25",
+   "dataset": "mdb-25-202612010000",
+   "url": "https://files.mobilitydatabase.org/mdb-25/mdb-25-202612010000/mdb-25-202612010000.zip",
+   "sha256": "9b0cfc2084497e9e0327b3d22c06d34bccc57993ec3c52f965041f408dade4b8",
+   "bytes": 379569
+  },
+  {
+   "feed": "mdb-28",
+   "dataset": "mdb-28-202610150154",
+   "url": "https://files.mobilitydatabase.org/mdb-28/mdb-28-202610150154/mdb-28-202610150154.zip",
+   "sha256": "55a661acd4d3a0758935d8d756123725a5dbf7173ffbdf9773a7192431e03bce",
+   "bytes": 475900
+  },
+  {
+   "feed": "mdb-29",
+   "dataset": "mdb-29-202610130121",
+   "url": "https://files.mobilitydatabase.org/mdb-29/mdb-29-202610130121/mdb-29-202610130121.zip",
+   "sha256": "cb1a2283abecc0af1619365ea0626262bc3d93d5e6bdd0df03288cd6120f6058",
+   "bytes": 22245087
+  },
+  {
+   "feed": "mdb-30",
+   "dataset": "mdb-30-202612020137",
+   "url": "https://files.mobilitydatabase.org/mdb-30/mdb-30-202612020137/mdb-30-202612020137.zip",
+   "sha256": "2a2d1bc17c361ae3b3c74329d782b1235629cbca46f9ab9efb958987af03c1ab",
+   "bytes": 1585825
+  },
+  {
+   "feed": "mdb-35",
+   "dataset": "mdb-35-202610230000",
+   "url": "https://files.mobilitydatabase.org/mdb-35/mdb-35-202610230000/mdb-35-202610230000.zip",
+   "sha256": "0cfa008e6b676081011a9c36b5bacc2df72df5f58dc216d6a09d03034f1e2319",
+   "bytes": 698023
+  },
+  {
+   "feed": "mdb-36",
+   "dataset": "mdb-36-202611240003",
+   "url": "https://files.mobilitydatabase.org/mdb-36/mdb-36-202611240003/mdb-36-202611240003.zip",
+   "sha256": "8af058122f28a3124320876e83caf32abed3aefb5e378b29804c7971616335ae",
+   "bytes": 22257
+  },
+  {
+   "feed": "mdb-37",
+   "dataset": "mdb-37-202612020108",
+   "url": "https://files.mobilitydatabase.org/mdb-37/mdb-37-202612020108/mdb-37-202612020108.zip",
+   "sha256": "24b8ef71aa715f7f193dcebd939b7e391a194a22d0243cf3bba7a33c9469067f",
+   "bytes": 2047588
+  },
+  {
+   "feed": "mdb-37-202608110149",
+   "dataset": "mdb-37-202608110149",
+   "url": "https://files.mobilitydatabase.org/mdb-37/mdb-37-202608110149/mdb-37-202608110149.zip",
+   "sha256": "715a2c0b0781569d431ef449ad88fe352e887e57271f28219b222267b5999adf",
+   "bytes": 1043108
+  },
+  {
+   "feed": "mdb-40",
+   "dataset": "mdb-40-202402080004",
+   "url": "https://files.mobilitydatabase.org/mdb-40/mdb-40-202402080004/mdb-40-202402080004.zip",
+   "sha256": "63049f6d399ce934106bbf848ac1ff6ac52125a5e4fad50735bf347c3f7b1213",
+   "bytes": 94324
+  },
+  {
+   "feed": "mdb-41",
+   "dataset": "mdb-41-202612010002",
+   "url": "https://files.mobilitydatabase.org/mdb-41/mdb-41-202612010002/mdb-41-202612010002.zip",
+   "sha256": "f7465ee85c73455fe5506033f0e5fae74670c847b44c96dea2b10bb5ddd37785",
+   "bytes": 315217
+  },
+  {
+   "feed": "mdb-43",
+   "dataset": "mdb-43-202611290000",
+   "url": "https://files.mobilitydatabase.org/mdb-43/mdb-43-202611290000/mdb-43-202611290000.zip",
+   "sha256": "5e0488a5bad24256025f76b22d226157c029d80c581d3bf99b501948656faf3b",
+   "bytes": 339668
+  },
+  {
+   "feed": "mdb-46",
+   "dataset": "mdb-46-202611260147",
+   "url": "https://files.mobilitydatabase.org/mdb-46/mdb-46-202611260147/mdb-46-202611260147.zip",
+   "sha256": "7795edf7090bd66608952083fbd69bd7bc8ebce2a454dc065416396c37eacc25",
+   "bytes": 1263134
+  },
+  {
+   "feed": "mdb-47",
+   "dataset": "mdb-47-202611140035",
+   "url": "https://files.mobilitydatabase.org/mdb-47/mdb-47-202611140035/mdb-47-202611140035.zip",
+   "sha256": "398202c5dcf1d84dd661af690507f6be4eaabae5b47197b18be72c5da6e72de8",
+   "bytes": 762231
+  },
+  {
+   "feed": "mdb-51",
+   "dataset": "mdb-51-202609260004",
+   "url": "https://files.mobilitydatabase.org/mdb-51/mdb-51-202609260004/mdb-51-202609260004.zip",
+   "sha256": "0543a905a87289b22c9df5b2fd752b4973f2c3345e00d547826b15ef9e72980d",
+   "bytes": 46612
+  },
+  {
+   "feed": "mdb-53",
+   "dataset": "mdb-53-202611260105",
+   "url": "https://files.mobilitydatabase.org/mdb-53/mdb-53-202611260105/mdb-53-202611260105.zip",
+   "sha256": "4615d50a164acc8e6e99fee42b74ffd9663e9db40aa9cdb7c556d62a9beefd05",
+   "bytes": 1048189
+  },
+  {
+   "feed": "mdb-54",
+   "dataset": "mdb-54-202611140131",
+   "url": "https://files.mobilitydatabase.org/mdb-54/mdb-54-202611140131/mdb-54-202611140131.zip",
+   "sha256": "a045808f6fecfd7d8679ee73d03e8c98670145c7fa7eae84fc86d94f65c87eda",
+   "bytes": 173654
+  },
+  {
+   "feed": "mdb-56",
+   "dataset": "mdb-56-202611200155",
+   "url": "https://files.mobilitydatabase.org/mdb-56/mdb-56-202611200155/mdb-56-202611200155.zip",
+   "sha256": "77c5e09ce20f007510cea03dd8333da3d8e1e5e89bdf0e81241f406487da86e8",
+   "bytes": 1097554
+  },
+  {
+   "feed": "mdb-57",
+   "dataset": "mdb-57-202610290018",
+   "url": "https://files.mobilitydatabase.org/mdb-57/mdb-57-202610290018/mdb-57-202610290018.zip",
+   "sha256": "815b448ad640c55f626cef9dbc46d7ed62ba69e0396087b1f4bcb233f203287e",
+   "bytes": 4704248
+  },
+  {
+   "feed": "mdb-58",
+   "dataset": "mdb-58-202611180018",
+   "url": "https://files.mobilitydatabase.org/mdb-58/mdb-58-202611180018/mdb-58-202611180018.zip",
+   "sha256": "1e31b1c4c6555f9226c9cc5615d851c13b8f415b7fdcc10aa1b28c38e50e7082",
+   "bytes": 98651
+  },
+  {
+   "feed": "mdb-59",
+   "dataset": "mdb-59 latest.zip read 2026-12-02, kept in this repository's release",
+   "url": "https://github.com/drexthealpha/gtfsrepair/releases/download/data-2026-12-02/mdb-59-latest-2026-12-02.zip",
+   "sha256": "6e6470628041e3fa0c63e596f01c6f8c5262e4c82b51fc7db552f73dd189b329",
+   "bytes": 138685
+  },
+  {
+   "feed": "mdb-61",
+   "dataset": "mdb-61-202607010137",
+   "url": "https://files.mobilitydatabase.org/mdb-61/mdb-61-202607010137/mdb-61-202607010137.zip",
+   "sha256": "4323fba7b070355b954778615b33eeb12190ab831c78179420c03d99cb055b95",
+   "bytes": 480265
+  },
+  {
+   "feed": "mdb-67",
+   "dataset": "mdb-67-202609130034",
+   "url": "https://files.mobilitydatabase.org/mdb-67/mdb-67-202609130034/mdb-67-202609130034.zip",
+   "sha256": "3bf02b79666a3c317a3fb87bacc5508c3d36abb2ace62f40cc5ed8b1a0e3d596",
+   "bytes": 524724
+  },
+  {
+   "feed": "mdb-68",
+   "dataset": "mdb-68-202608270147",
+   "url": "https://files.mobilitydatabase.org/mdb-68/mdb-68-202608270147/mdb-68-202608270147.zip",
+   "sha256": "8bcb4234ca948092003f35f20228bdc60e6d4532885cf0e21ca12334605fd342",
+   "bytes": 442915
+  },
+  {
+   "feed": "mdb-69",
+   "dataset": "mdb-69-202611190118",
+   "url": "https://files.mobilitydatabase.org/mdb-69/mdb-69-202611190118/mdb-69-202611190118.zip",
+   "sha256": "fcfaabd70817f97d7be51bcafc5ea2a3e61edb4fb95201c28a3b376c87b8f23d",
+   "bytes": 1682479
+  },
+  {
+   "feed": "mdb-74",
+   "dataset": "mdb-74-202610280132",
+   "url": "https://files.mobilitydatabase.org/mdb-74/mdb-74-202610280132/mdb-74-202610280132.zip",
+   "sha256": "04bc2d2f3e25570dfb5186fdd4167bc352b745f9cdbd47124ac642c686edbe0e",
+   "bytes": 272055
+  },
+  {
+   "feed": "mdb-75",
+   "dataset": "mdb-75-202611110116",
+   "url": "https://files.mobilitydatabase.org/mdb-75/mdb-75-202611110116/mdb-75-202611110116.zip",
+   "sha256": "54bd59ae69dfa06311699ad7c6651b2fdd0b63149df1a76d73b2a0542e5117f2",
+   "bytes": 688183
+  },
+  {
+   "feed": "mdb-78",
+   "dataset": "mdb-78-202611270009",
+   "url": "https://files.mobilitydatabase.org/mdb-78/mdb-78-202611270009/mdb-78-202611270009.zip",
+   "sha256": "af1c4c559449f913b42025f784c5be5b2150d40eb5f25f583626da2694b56fdf",
+   "bytes": 381841
+  },
+  {
+   "feed": "mdb-79",
+   "dataset": "mdb-79-202501270017",
+   "url": "https://files.mobilitydatabase.org/mdb-79/mdb-79-202501270017/mdb-79-202501270017.zip",
+   "sha256": "ea1ee93b472bde68b62f28e157c39cd23bde73b2268539fe3e0cc1c56f9571e3",
+   "bytes": 346465
+  },
+  {
+   "feed": "mdb-80",
+   "dataset": "mdb-80-202612020153",
+   "url": "https://files.mobilitydatabase.org/mdb-80/mdb-80-202612020153/mdb-80-202612020153.zip",
+   "sha256": "3ac4fc588c70863df0263ecb298273ffced2d9a9c187da8e3ef8bc2659ece1f5",
+   "bytes": 1336207
+  },
+  {
+   "feed": "mdb-82",
+   "dataset": "mdb-82-202611280031",
+   "url": "https://files.mobilitydatabase.org/mdb-82/mdb-82-202611280031/mdb-82-202611280031.zip",
+   "sha256": "396acc9f867d1cca49870eeeda1d5c74a9c8092578dc8eebb2fdf6045b0cc290",
+   "bytes": 411707
+  },
+  {
+   "feed": "mdb-83",
+   "dataset": "mdb-83-202511280015",
+   "url": "https://files.mobilitydatabase.org/mdb-83/mdb-83-202511280015/mdb-83-202511280015.zip",
+   "sha256": "1b02f8658d4821882b1e57bb02f892b2b427dc062693be9256899636448f49c9",
+   "bytes": 27784
+  },
+  {
+   "feed": "mdb-85",
+   "dataset": "mdb-85-202601290101",
+   "url": "https://files.mobilitydatabase.org/mdb-85/mdb-85-202601290101/mdb-85-202601290101.zip",
+   "sha256": "f217283505b5aa8d55ab7fc7272063b4de8c0e255dbaf4edb0158b6c1118f07a",
+   "bytes": 44752
+  },
+  {
+   "feed": "mdb-92",
+   "dataset": "mdb-92-202611180020",
+   "url": "https://files.mobilitydatabase.org/mdb-92/mdb-92-202611180020/mdb-92-202611180020.zip",
+   "sha256": "aa70e32c326a2766cf909694e091181876792aedb6df9e4fb7344777b0a466d5",
+   "bytes": 122367
+  },
+  {
+   "feed": "mdb-93",
+   "dataset": "mdb-93-202606300105",
+   "url": "https://files.mobilitydatabase.org/mdb-93/mdb-93-202606300105/mdb-93-202606300105.zip",
+   "sha256": "a2fc81deb3d006a91c7353d36c0e8921457b79c54ffa6a5299383a1c66ec17de",
+   "bytes": 131427
+  },
+  {
+   "feed": "mdb-94",
+   "dataset": "mdb-94-202610010052",
+   "url": "https://files.mobilitydatabase.org/mdb-94/mdb-94-202610010052/mdb-94-202610010052.zip",
+   "sha256": "a3147cc01d9a3079d90799bec4904b9d25f3755446e108277602340a828ceb1d",
+   "bytes": 510727
+  },
+  {
+   "feed": "mdb-96",
+   "dataset": "mdb-96-202605230122",
+   "url": "https://files.mobilitydatabase.org/mdb-96/mdb-96-202605230122/mdb-96-202605230122.zip",
+   "sha256": "d793a08b962f168f33c0e108bc41bf61b9b619b6e4ef72289a9828a28d97932b",
+   "bytes": 438768
+  },
+  {
+   "feed": "mdb-97",
+   "dataset": "mdb-97-202608140125",
+   "url": "https://files.mobilitydatabase.org/mdb-97/mdb-97-202608140125/mdb-97-202608140125.zip",
+   "sha256": "3ceca513d0e5f640ab2f1f5157184de13a6c9269273f8292e8fad887d4ac145a",
+   "bytes": 1644894
+  },
+  {
+   "feed": "mdb-98",
+   "dataset": "mdb-98-202611240050",
+   "url": "https://files.mobilitydatabase.org/mdb-98/mdb-98-202611240050/mdb-98-202611240050.zip",
+   "sha256": "a3d31227c97da06fd3904a1a84e21578855e8aa2427c1d0b2a7cf0a1e3a64e2f",
+   "bytes": 4335474
+  },
+  {
+   "feed": "ntd-23",
+   "dataset": "tld-2290-202604210048",
+   "url": "https://files.mobilitydatabase.org/tld-2290/tld-2290-202604210048/tld-2290-202604210048.zip",
+   "sha256": "f8c0c0baf5d11d088c0205b811cec787dacf5df31cf0baa51e69338493e4f1af",
+   "bytes": 30187
+  },
+  {
+   "feed": "ntd-40-1",
+   "dataset": "ntd-40-1-202611130004",
+   "url": "https://files.mobilitydatabase.org/ntd-40-1/ntd-40-1-202611130004/ntd-40-1-202611130004.zip",
+   "sha256": "7262cd1eb0fcabeab14c21d9dc76f78bfe8062d90e1134fd6ff80cabc97266ce",
+   "bytes": 4678329
+  },
+  {
+   "feed": "ntd-40-2",
+   "dataset": "ntd-40-2-202612010146",
+   "url": "https://files.mobilitydatabase.org/ntd-40-2/ntd-40-2-202612010146/ntd-40-2-202612010146.zip",
+   "sha256": "82f358c5288f5122dd36ecb5a759402c50847895c39ec4b2e518cbe4e6b529b3",
+   "bytes": 4138066
+  },
+  {
+   "feed": "ntd-40-3",
+   "dataset": "ntd-40-3-202611110046",
+   "url": "https://files.mobilitydatabase.org/ntd-40-3/ntd-40-3-202611110046/ntd-40-3-202611110046.zip",
+   "sha256": "c7e14003910e5b3232be77f4f06cf07d671a7c4b0f9781274bac2293582d8f73",
+   "bytes": 3154345
+  },
+  {
+   "feed": "ntd-40-4",
+   "dataset": "ntd-40-4-202611240107",
+   "url": "https://files.mobilitydatabase.org/ntd-40-4/ntd-40-4-202611240107/ntd-40-4-202611240107.zip",
+   "sha256": "dbcea36bdf4dca4f22f6e5d55255a8e2a6ed95f296826871363d78b0e0500872",
+   "bytes": 10790867
+  },
+  {
+   "feed": "tld-61",
+   "dataset": "tld-61-202612020151",
+   "url": "https://files.mobilitydatabase.org/tld-61/tld-61-202612020151/tld-61-202612020151.zip",
+   "sha256": "f86ec5e68337b7a64b9700fa85cc2379c9ae75ca8ea9b05c4524525e489ba6b9",
+   "bytes": 25708
+  },
+  {
+   "feed": "tld-77",
+   "dataset": "tld-77-202612020046",
+   "url": "https://files.mobilitydatabase.org/tld-77/tld-77-202612020046/tld-77-202612020046.zip",
+   "sha256": "9df170d28cf8af80631f7cac9bfa301135a0baf162d7ac3b62a9f920b6ca2b2c",
+   "bytes": 91587
+  },
+  {
+   "feed": "tld-89",
+   "dataset": "tld-89-202612020126",
+   "url": "https://files.mobilitydatabase.org/tld-89/tld-89-202612020126/tld-89-202612020126.zip",
+   "sha256": "702ce5392f4a02d1f6ad60af9bd2164f3a9149a7c13195f9c03a855aa423f359",
+   "bytes": 602972
+  },
+  {
+   "feed": "tld-98",
+   "dataset": "tld-98-202611030042",
+   "url": "https://files.mobilitydatabase.org/tld-98/tld-98-202611030042/tld-98-202611030042.zip",
+   "sha256": "dafeff540859046a29416ca15b6e1e19bfdd0265f276aaf42d09fe99bbf6d504",
+   "bytes": 2905225
+  }
+ ]
+}

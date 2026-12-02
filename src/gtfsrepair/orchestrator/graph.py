@@ -11,6 +11,7 @@ import hashlib
 import json
 import tempfile
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from pathlib import Path
@@ -33,7 +34,7 @@ from gtfsrepair.orchestrator.refine import (
 from gtfsrepair.protocol import JobResult, JobStatus
 from gtfsrepair.repairs.base import RepairContext
 from gtfsrepair.repairs.changes import read_changes
-from gtfsrepair.repairs.families import detect, plan
+from gtfsrepair.repairs.families import FAMILIES, detect, plan
 from gtfsrepair.repairs.scope import IN_SCOPE
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
@@ -43,6 +44,10 @@ from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, val
 MAX_FEED_BYTES = 1_400_000_000
 MAX_CASES = 20  # Anthropic research lead prompt: no more than 20 subagents
 FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
+CODES = {item.name: item.codes for item in FAMILIES}
+EARLY = ("shapes", "stop_distances", "timepoints", "currency", "blocks")
+"""Families that find their rows without the report, so they run while the validator reads the
+input, and the validator then reads their output at the same time: never twice in series."""
 
 
 class Chooser(Protocol):
@@ -56,6 +61,18 @@ class Chooser(Protocol):
 
 
 Check = Callable[[FeedState, ValidatorLimits], Report]
+
+
+@dataclass
+class Early:
+    """Round 1 worked out before the first report: each family's repair and apply outputs."""
+
+    steps: list[tuple[str, NodeOutput, NodeOutput]]
+    progress: Progress
+    moved: list[str]
+    check: Future[NodeOutput] | None = None
+    after: NodeOutput = field(default_factory=lambda: NodeOutput({}))
+    checked: NodeOutput = field(default_factory=lambda: NodeOutput({}))
 
 
 def run_validator(feed: FeedState, limits: ValidatorLimits) -> Report:
@@ -97,12 +114,12 @@ class Graph:
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
-        before = job.run(0, "validate", lambda: self._validate(progress.files, fetched["bytes"]))
+        before, early = self._first(progress, fetched["bytes"])
         job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
         report, kept = before, progress
         if planned["families"]:
-            kept, report = self._rounds(progress, before, profile, fetched["bytes"])
+            kept, report = self._rounds(progress, before, profile, fetched["bytes"], early)
         sealed = job.run(
             0, "certify", lambda: self._certify(fetched["zip"], kept, (before, report), profile)
         )
@@ -156,12 +173,109 @@ class Graph:
             self.known_facts[key] = found
         return self.known_facts[key]
 
+    def _first(self, progress: Progress, size: int) -> tuple[dict[str, Any], Early | None]:
+        """Validate the input while the early families repair it, then validate their output."""
+        if self.nodes.done(0, "validate"):
+            return self.nodes.run(0, "validate", lambda: self._validate(progress.files, size)), None
+        pool = ThreadPoolExecutor(2)
+        try:
+            first = pool.submit(self._validate, progress.files, size)
+            early = self._early(progress)
+            if early.progress.files != progress.files:
+                early.check = pool.submit(self._validate, early.progress.files, size)
+            before = self.nodes.run(0, "validate", first.result)
+        finally:
+            pool.shutdown(wait=False)
+        return before, early if early.check else None
+
+    def _early_repair(self, name: str, files: dict[str, str]) -> NodeOutput:
+        """Run one early family as if every code it answers were in the report; no choices."""
+        codes = sorted(set().union(*(CODES[item] for item in EARLY)))
+        found = self._repair(
+            name, files, asdict(Report(errors=dict.fromkeys(codes, 1))), quiet=True
+        )
+        found.data |= {"cases": [], "decisions": []}
+        return found
+
+    def _early(self, progress: Progress) -> Early:
+        """Run the early families on the input, each on the last one's output."""
+        steps: list[tuple[str, NodeOutput, NodeOutput]] = []
+        current, moved = progress, []
+        for name in EARLY:
+            found = self._early_repair(name, current.files)
+            applied = self._apply(current, found.data, {})
+            done = Progress.from_json(applied.data["progress"])
+            if done.files != current.files:
+                moved.append(name)
+            current = done
+            steps.append((name, found, applied))
+        return Early(steps, current, moved)
+
+    def _early_fits(self, early: Early, report: dict[str, Any], profile: dict[str, Any]) -> bool:
+        """Keep round 1 from the early families only when it lowered the ERRORs the input had.
+
+        Every family that changed a row must answer a code of the input's report.
+        """
+        if early.check is None or not report["errors"]:
+            return False
+        early.after = early.check.result()
+        after = early.after.data
+        if not all(CODES[name] & set(report["errors"]) for name in early.moved):
+            return False
+        if _worse(report, after) or _in_scope(after, report) >= _in_scope(report, report):
+            return False
+        try:
+            early.checked = self._check(early.progress.files, _gone(early.progress), profile)
+        except InvariantBrokenError:
+            return False
+        return True
+
+    def _early_round(
+        self,
+        progress: Progress,
+        report: dict[str, Any],
+        profile: dict[str, Any],
+        size: int,
+        early: Early | None,
+    ) -> tuple[Progress, dict[str, Any]] | None:
+        """Store round 1 from the early families, or load it again when a resumed job had it."""
+        if early is not None and not self._early_fits(early, report, profile):
+            return None
+        if early is None and not (EARLY and self.nodes.done(1, f"early repair({EARLY[0]})")):
+            return None
+        made = {name: (found, applied) for name, found, applied in early.steps} if early else {}
+        current = progress
+        for name in EARLY:
+            have = made.get(name)
+            work = (
+                partial(_same, have[0])
+                if have
+                else partial(self._early_repair, name, current.files)
+            )
+            found = self.nodes.run(1, f"early repair({name})", work)
+            redo = partial(self._apply, current, found, {})
+            applied = self.nodes.run(
+                1, f"early apply({name})", partial(_same, have[1]) if have else redo
+            )
+            current = Progress.from_json(applied["progress"])
+        check = partial(self._check, current.files, _gone(current), profile)
+        self.nodes.run(1, "invariants", partial(_same, early.checked) if early else check)
+        again = partial(self._validate, current.files, size)
+        after = self.nodes.run(1, "revalidate", partial(_same, early.after) if early else again)
+        self.nodes.say("revalidate", f"round 1: {_total(after):,} errors")
+        return current, after
+
     def _validate(self, files: dict[str, str], size: int) -> NodeOutput:
         limits = self.job.limits or limits_for(size)
         return NodeOutput(asdict(self.check(FeedState(self.blobs, files), limits)))
 
     def _rounds(
-        self, progress: Progress, before: dict[str, Any], profile: dict[str, Any], size: int
+        self,
+        progress: Progress,
+        before: dict[str, Any],
+        profile: dict[str, Any],
+        size: int,
+        early: Early | None = None,
     ) -> tuple[Progress, dict[str, Any]]:
         """Repair and validate, at most 16 rounds, until the ERRORs in scope stop falling.
 
@@ -169,7 +283,13 @@ class Graph:
         also stops early once more steps no longer help.
         """
         kept, report = progress, before
-        for number in range(1, MAX_ROUNDS + 1):
+        start = 1
+        taken = self._early_round(progress, report, profile, size, early)
+        if taken is not None:
+            if _in_scope(taken[1], report) == 0 or not plan(taken[1]["errors"]):
+                return taken
+            kept, report, start = taken[0], taken[1], 2
+        for number in range(start, MAX_ROUNDS + 1):
             families = plan(report["errors"])
             if not families:
                 break
@@ -238,7 +358,9 @@ class Graph:
             self.nodes.say("claude_choose", done["note"])
         return done
 
-    def _repair(self, name: str, files: dict[str, str], report: dict[str, Any]) -> NodeOutput:
+    def _repair(
+        self, name: str, files: dict[str, str], report: dict[str, Any], *, quiet: bool = False
+    ) -> NodeOutput:
         feed = FeedState(self.blobs, files)
         outcome, replaced = detect(name, RepairContext(feed, Report(**report)))
         blob = write_outcome(outcome, self.blobs)
@@ -247,9 +369,9 @@ class Graph:
         limit = Answer(None, "More choices than one job may ask; listed for the agency.")
         decisions = [item.model_dump() for item in outcome.decisions]
         decisions += [decision_for(case, limit) for case in late]
-        self.nodes.say(
-            f"repair({name})", f"{len(outcome.changes):,} computed changes, {len(cases)} choices"
-        )
+        if not quiet:
+            text = f"{len(outcome.changes):,} computed changes, {len(cases)} choices"
+            self.nodes.say(f"repair({name})", text)
         data = {
             "outcome": blob,
             "replaced": replaced,
@@ -352,3 +474,8 @@ def _in_scope(report: dict[str, Any], base: dict[str, Any]) -> int:
 def _worse(before: dict[str, Any], after: dict[str, Any]) -> bool:
     """Return True when the in-scope codes that were there before grew in total."""
     return _in_scope(after, before) > _in_scope(before, before)
+
+
+def _same(output: NodeOutput) -> NodeOutput:
+    """Return a node output worked out earlier, so a node stores it as its own."""
+    return output

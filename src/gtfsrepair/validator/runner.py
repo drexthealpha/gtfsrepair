@@ -31,6 +31,8 @@ JAR_SHA256 = "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
 JAR_MAX_BYTES = 100_000_000
 KILLED = 137
 OOM_TEXT = "java.lang.OutOfMemoryError"
+SMALL_FEED_BYTES = 20_000_000
+"""Below this size JVM start-up dominates (BEAT-rev7 row 8: Big Blue Bus 3.78 s to 2.20 s)."""
 
 
 def sha256_file(path: Path) -> str:
@@ -105,6 +107,7 @@ class ValidatorLimits:
     heap: str = "768m"
     seconds: int = int(TIMEOUT_S)
     threads: int = 2
+    fast_start: bool = False
 
 
 def limits_for(zip_bytes: int) -> ValidatorLimits:
@@ -113,11 +116,29 @@ def limits_for(zip_bytes: int) -> ValidatorLimits:
     if heap:
         return ValidatorLimits(heap, threads=4)
     small, national = 40_000_000, 320_000_000
+    if zip_bytes < SMALL_FEED_BYTES:
+        return ValidatorLimits("768m", fast_start=True)
     if zip_bytes < small:
         return ValidatorLimits("768m")
     if zip_bytes < national:
         return ValidatorLimits("3g")
     return ValidatorLimits("5g")
+
+
+def start_options(jar: Path, fast: bool) -> list[str]:
+    """For a small feed: C1 compiler only, serial GC, and a class-data archive of the JAR.
+
+    The first run writes the archive when it exits; later runs load it. Same report either way.
+    """
+    if not fast:
+        return []
+    archive = jar.with_suffix(".jsa")
+    share = (
+        f"-XX:SharedArchiveFile={archive}"
+        if archive.exists()
+        else f"-XX:ArchiveClassesAtExit={archive}"
+    )
+    return ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", share]
 
 
 def release_memory() -> None:
@@ -134,7 +155,9 @@ def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = Non
     if java is None:
         raise JavaMissingError
     out_dir.mkdir(parents=True, exist_ok=True)
-    command = [java, f"-Xmx{limits.heap}", "-XX:-UseBASE64Intrinsics", "-jar", str(jar_path())]
+    jar = jar_path()
+    command = [java, f"-Xmx{limits.heap}", "-XX:-UseBASE64Intrinsics"]
+    command += [*start_options(jar, limits.fast_start), "-jar", str(jar)]
     command += ["-i", str(feed_zip), "-o", str(out_dir), "-t", str(limits.threads), "-svu"]
     log_file = out_dir / "validator.log"
     release_memory()

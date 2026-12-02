@@ -15,6 +15,20 @@ out.mkdir(parents=True, exist_ok=True)
 DEMOS = {"walk": ["Lons", "Big Blue Bus", "Dk Bus"], "demo": ["Big Blue Bus"]}
 
 
+def pass_notice(browser):
+    """A Codespaces port shows GitHub's notice page once per session; pass it, keep its cookie."""
+    context = browser.new_context()
+    page = context.new_page()
+    page.goto(url, wait_until="domcontentloaded")
+    notice = page.get_by_role("button", name="Continue")
+    if notice.count():
+        notice.first.click()
+        page.wait_for_load_state("domcontentloaded")
+    state = context.storage_state()
+    context.close()
+    return state
+
+
 def text(page, selector):
     return page.eval_on_selector(selector, "e => e.textContent.trim()")
 
@@ -32,9 +46,10 @@ def one(page, label, started):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
+    state = pass_notice(browser)
     if mode == "time":
         for run in range(1, 4):
-            context = browser.new_context()
+            context = browser.new_context(storage_state=state)
             page = context.new_page()
             started = time.perf_counter()
             page.goto(url, wait_until="domcontentloaded")
@@ -44,7 +59,7 @@ with sync_playwright() as p:
             print(json.dumps(row), flush=True)
             context.close()
     else:
-        context = browser.new_context(record_video_dir=str(out), record_video_size={"width": 1280, "height": 720}, viewport={"width": 1280, "height": 720})
+        context = browser.new_context(storage_state=state, record_video_dir=str(out), record_video_size={"width": 1280, "height": 720}, viewport={"width": 1280, "height": 720})
         page = context.new_page()
         started = time.perf_counter()
         page.goto(url, wait_until="domcontentloaded")

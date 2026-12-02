@@ -413,7 +413,59 @@ def videos() -> str:
     return ". ".join(parts) + "." if parts else ""
 
 
+# Validator heap each workflow gives the Netherlands job (see the workflow files).
+NATIONAL_HOSTS = {
+    "compare": "GitHub runner, 16 GB, heap 12g (compare.yml)",
+    "bench": "GitHub runner, 16 GB, heap 12g (bench.yml)",
+    "record": "GitHub runner, 16 GB, heap 10g (record.yml)",
+    "box": "container of 4 CPU and 8 GB, the box's own heap (image.yml)",
+}
+RECORD_RUN = "https://github.com/drexthealpha/gtfsrepair/actions/runs/46781088332"
+
+
+def national_runs() -> str:
+    """Every committed run of the Netherlands feed: time, errors left, goal met."""
+    goal = float(
+        next(
+            line.split(":")[1]
+            for line in Path("bench/slo.yaml").read_text(encoding="utf-8").splitlines()
+            if line.startswith("netherlands_total_s")
+        )
+    )
+    rows = []
+    compare = newest("eval/results", "compare-national")
+    if compare is not None:
+        ours = compare["results"][0]["tools"]["gtfsrepair"]
+        rows.append(["compare", compare["run"], ours["seconds"], ours["errors_left"]])
+    bench_data = newest("bench/results", "bench")
+    if bench_data is not None:
+        for row in bench_data["rows"]:
+            if row["feed_id"] == "mdb-1077" and row["ok"]:
+                rows.append(["bench", bench_data["run"], row["total_s"], row["errors"][1]])
+    recorded = json.loads(Path("web/recorded/netherlands/result.json").read_text(encoding="utf-8"))
+    rows.append(["record", RECORD_RUN, recorded["seconds"], sum(recorded["errors_after"].values())])
+    box = newest("bench/results", "image-national")
+    if box is not None:
+        rows.append(["box", box["run"], box["seconds"], box["errors"][1] if box["errors"] else ""])
+    body = [
+        [
+            f"[{NATIONAL_HOSTS[name]}]({run})",
+            seconds,
+            left,
+            "yes" if float(seconds) <= goal else "no",
+        ]
+        for name, run, seconds, left in rows
+    ]
+    note = (
+        ""
+        if box is not None
+        else "\n\nThe Netherlands has not been measured with the box's own 3 GB heap yet."
+    )
+    return table(["run", "#seconds", "#errors left", f"within {goal:.0f} s"], body) + note
+
+
 BLOCKS = {
+    "national_runs": national_runs,
     "videos": videos,
     "key_note": key_note,
     "image": image,

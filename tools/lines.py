@@ -77,9 +77,14 @@ def orchestration() -> Result:
     if data is None or data["finished_steps_run_again"] is None:
         return "not measured", None
     return (
-        "live site: worker killed and resumed; finished steps run again, read from the trace: "
+        "live site: worker killed and resumed, once before any model call and once after "
+        "the Claude choice"
+        + ("" if data.get("resume_after_choice") else " (not run)")
+        + "; finished steps run again, Claude choice included, read from the trace: "
         f"{data['finished_steps_run_again']}; the same tests run on the server and on a runner",
-        data["resume_passed"] and data["finished_steps_run_again"] == 0,
+        data["resume_passed"]
+        and bool(data.get("resume_after_choice"))
+        and data["finished_steps_run_again"] == 0,
     )
 
 
@@ -494,7 +499,7 @@ LINES: tuple[Line, ...] = (
 RULES = (
     "every invariant has a test that passes",
     "more than 36 lint rules, 0 findings, coverage of 85% or more",
-    "0 finished steps run again on the live site",
+    "0 finished steps run again on the live site, a Claude choice included",
     "every forced fault ends as designed",
     "0 errors at 20 at once, every goal met, with real Claude calls",
     "0 crashes and the 429 is said in words on the live site",

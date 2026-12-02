@@ -48,3 +48,15 @@ A free text reply can hold a value that is not in the feed. A choice cannot. `py
 | other tool A, all fixes, thorough | 6 of 20 | 0 of 20 | 15 | none | 0 | 58,191 |
 | other tool B, drop errors | 20 of 20 | 7 of 20 | 21 | none | 0 | 16,768 |
 <!-- /numbers -->
+
+Held-out feeds, drawn with seed 20261202 at the code freeze ([`eval/heldout/feeds.lock`](../eval/heldout/feeds.lock)). They were also among the 431 feeds of the catalog run of 1 Dec, which ran before the freeze.
+
+<!-- numbers:compare_heldout -->
+| tool | wrote a feed | feeds at 0 errors | trips lost | changes cited | certificates that verify | errors left |
+|---|---:|---:|---:|---:|---:|---:|
+| gtfsrepair | 12 of 12 | 9 of 12 | 0 | 96,393 of 96,393 | 12 | 590 |
+| other tool A, safe fixes | 4 of 12 | 0 of 12 | 0 | none | 0 | 36,810 |
+| other tool A, all fixes | 5 of 12 | 1 of 12 | 0 | none | 0 | 36,808 |
+| other tool A, all fixes, thorough | 5 of 12 | 1 of 12 | 0 | none | 0 | 36,808 |
+| other tool B, drop errors | 12 of 12 | 5 of 12 | 0 | none | 0 | 1,022 |
+<!-- /numbers -->

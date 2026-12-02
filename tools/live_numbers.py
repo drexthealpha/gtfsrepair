@@ -55,7 +55,13 @@ def main() -> int:
         "skipped": skipped,
         "missing": [
             part
-            for part in ("Big Blue Bus", "resumes", "a Claude choice on ./ ", "fault=429")
+            for part in (
+                "Big Blue Bus",
+                "resumes",
+                "after its Claude choice",
+                "a Claude choice on ./ ",
+                "fault=429",
+            )
             if not any(part in row["name"] for row in rows)
         ],
         "phone_repair": any(
@@ -63,6 +69,9 @@ def main() -> int:
             for row in rows
         ),
         "fault_passed": bool(fault) and all(row["passed"] for row in fault),
+        "resume_after_choice": any(
+            "after its Claude choice" in row["name"] and row["passed"] for row in rows
+        ),
         "journeys": rows,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)

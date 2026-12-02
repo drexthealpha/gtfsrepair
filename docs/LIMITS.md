@@ -98,10 +98,24 @@ GitHub runner, 4 vCPU 16 GB, Chromium, 2026-12-02.
 | Big Blue Bus, warm | 2 | 51.5 | 83.5 | 116.3 |
 <!-- /numbers -->
 
+### The Netherlands, every run
+
+The same pinned feed, run several times.
+
+<!-- numbers:national_runs -->
+| run | seconds | errors left | within 1200 s |
+|---|---:|---:|---|
+| [GitHub runner, 16 GB, heap 12g (compare.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46780661852) | 1222.7 | 6 | no |
+| [GitHub runner, 16 GB, heap 12g (bench.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46783067696) | 772.7 | 7 | yes |
+| [GitHub runner, 16 GB, heap 10g (record.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46781088332) | 1060.6 | 6 | yes |
+
+The Netherlands has not been measured with the box's own 3 GB heap yet.
+<!-- /numbers -->
+
 ## What breaks first
 
 1. CPU of the small slots: jobs per hour stay flat from 5 to 20 jobs at once, so the queue grows, not the error count.
-2. Memory of the large slot: the validator needs a 3 GB heap for the Netherlands (2 GB runs out of memory).
+2. Memory of the large slot: 3 GB of heap on the box; the Netherlands runs above had 10 to 12 GB.
 3. SQLite allows one writer at a time; the load test writes far below what it can take.
 4. Claude tokens per minute of the key's tier.
 5. 20 runners at once.

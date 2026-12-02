@@ -87,7 +87,13 @@ const jobColumns: ColumnDef<Recorded, unknown>[] = [
   count("changes", "Changes"),
 ];
 
-export function Home({ onTabJob }: { onTabJob: (id: string) => void }) {
+export function Home({
+  onTabJob,
+  onServerJob,
+}: {
+  onTabJob: (id: string) => void;
+  onServerJob: (href: string) => void;
+}) {
   const [here, setHere] = React.useState<Site | null>(null);
   const [demos, setDemos] = React.useState<Demo[] | null>(null);
   const [results, setResults] = React.useState<Results | null>(null);
@@ -164,7 +170,7 @@ export function Home({ onTabJob }: { onTabJob: (id: string) => void }) {
           const body = new FormData();
           body.append("feed", file);
           body.append("name", file.name);
-          location.assign((await call("/api/uploads", { method: "POST", body })).url);
+          onServerJob((await call("/api/uploads", { method: "POST", body })).url);
           return;
         }
         const demo = demos?.find((item) => item.url === url);
@@ -179,7 +185,7 @@ export function Home({ onTabJob }: { onTabJob: (id: string) => void }) {
           headers: { "content-type": "application/json", "idempotency-key": crypto.randomUUID() },
           body: JSON.stringify({ feed_url: url, sha256: demo?.sha256 ?? "", fault }),
         });
-        location.assign(made.url);
+        onServerJob(made.url);
       } catch (error) {
         show(error);
       } finally {
@@ -189,7 +195,7 @@ export function Home({ onTabJob }: { onTabJob: (id: string) => void }) {
         if (fileBox.current) fileBox.current.value = "";
       }
     },
-    [demos, live, inTab, fetchFeed, show, form],
+    [demos, live, inTab, fetchFeed, show, form, onServerJob],
   );
 
   const start = React.useCallback(

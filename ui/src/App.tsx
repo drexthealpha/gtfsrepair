@@ -4,7 +4,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ThemeProvider } from "@/lib/theme";
 import { Home } from "@/pages/Home";
 
-const Job = React.lazy(() => import("@/pages/Job"));
+const loadJob = () => import("@/pages/Job");
+const Job = React.lazy(loadJob);
 const Trace = React.lazy(() => import("@/pages/Trace"));
 const Health = React.lazy(() => import("@/pages/Health"));
 
@@ -23,10 +24,19 @@ export function App() {
     document.title = "Job, gtfsrepair";
     setPage("job");
   }, []);
+  // A server job is shown in this document too: no second page load before its first line.
+  const showServerJob = React.useCallback((href: string) => {
+    history.pushState({}, "", href);
+    document.title = "Job, gtfsrepair";
+    setPage("job");
+  }, []);
+  React.useEffect(() => {
+    if (page === "home") void loadJob();
+  }, [page]);
   return (
     <ThemeProvider>
       <React.Suspense fallback={<Waiting />}>
-        {page === "home" && <Home onTabJob={showTabJob} />}
+        {page === "home" && <Home onTabJob={showTabJob} onServerJob={showServerJob} />}
         {page === "job" && <Job />}
         {page === "trace" && <Trace />}
         {page === "health" && <Health />}

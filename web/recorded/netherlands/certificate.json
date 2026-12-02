@@ -1,10 +1,10 @@
 {
   "schema": "gtfsrepair.certificate/1",
-  "job_id": "j_1ae94b73df59",
-  "created_at": "2026-12-01T19:20:00Z",
+  "job_id": "j_c593c77135a2",
+  "created_at": "2026-12-02T00:59:57Z",
   "input_zip_sha256": "c13427b717855751890be57dd4ebc9a109c98dd03dce73937eae97b5d34e3eb8",
-  "output_zip_sha256": "ecdfc240d382053c9dbe0bfb45b6cb88f4a4715463dfd64446becf76d19c8aa3",
-  "change_list_sha256": "de97e973242e2e72bbb163c56d2cc9eda239361341a8f8187739bd5bbc429ea7",
+  "output_zip_sha256": "b494afe62f8169ed805ecd22ae5e8a23899f74a59a2ab9283cfe5f6d1a3bbb32",
+  "change_list_sha256": "4ba6602d4191efc3dedc54c728507cb116434914956e7ec4ba7de9a894797353",
   "validator": {
     "version": "9.0.0",
     "jar_sha256": "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
@@ -14,7 +14,7 @@
     "point_near_origin": 233
   },
   "errors_after": {
-    "point_near_origin": 23
+    "point_near_origin": 6
   },
   "invariants": {
     "I1_no_loss": {
@@ -52,8 +52,8 @@
     },
     "I3_citations": {
       "pass": true,
-      "changes": 42173,
-      "cited": 42173
+      "changes": 42207,
+      "cited": 42207
     },
     "I4_verdict": {
       "pass": true
@@ -66,6 +66,6 @@
     }
   },
   "verdict": "improved",
-  "changes": 42173,
-  "agency_decisions": 23
+  "changes": 42207,
+  "agency_decisions": 6
 }

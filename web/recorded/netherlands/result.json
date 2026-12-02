@@ -1,5 +1,5 @@
 {
-  "job_id": "j_1ae94b73df59",
+  "job_id": "j_c593c77135a2",
   "status": "done",
   "verdict": "improved",
   "errors_before": {
@@ -7,16 +7,24 @@
     "point_near_origin": 233
   },
   "errors_after": {
-    "point_near_origin": 23
+    "point_near_origin": 6
   },
   "trips": [
     1161859,
     1161859
   ],
-  "changes": 42173,
-  "agency_decisions": 23,
+  "changes": 42207,
+  "agency_decisions": 6,
   "error": null,
-  "seconds": 1055.4,
-  "nodes_run": 50,
+  "seconds": 1060.6,
+  "explanations": {
+    "c1": "The stop_lat was 0, which placed 200 stops at the origin point. It is now 52.272667, taken from the coordinates of the parent station stoparea:467614, which is the required location for these stops.",
+    "c2": "The stop_lon was 0, which placed 200 stops at the origin point. It is now 8.061610, taken from the coordinates of the parent station stoparea:467614, which is the required location for these stops.",
+    "c401": "The stop_lat was 0, which placed 27 stops at the origin point. It is now 51.517853, taken from the parent station stoparea:17936. The guidance prefers a parent station, and the same-name stops are separate platforms that may differ from this stop's position.",
+    "c402": "The stop_lon was 0, which placed 27 stops at the origin point. It is now 7.459310, taken from the parent station stoparea:17936. The guidance prefers a parent station, and the same-name stops are separate platforms that may differ from this stop's position.",
+    "c455": "The shape_dist_traveled was 42574, which was not greater than the previous stop's distance, so distance did not increase along the trip for 40877 stop times. It is now 43557.61, interpolated along the trip between 9 kept values, so distances increase with stop_sequence.",
+    "c18143": "The shape_dist_traveled was 17401, which conflicted with the trip distance for 876 stop times. It is now 17401.00, the same numeric value written with two decimals, interpolated along the trip between 15 kept values."
+  },
+  "nodes_run": 51,
   "nodes_skipped": 0
 }

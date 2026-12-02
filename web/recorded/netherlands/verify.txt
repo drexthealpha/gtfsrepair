@@ -1,5 +1,5 @@
 hashes match
-42,173 changes replayed, each cited
+42,207 changes replayed, each cited
 trips 1,161,859 to 1,161,859
-validator 9.0.0: 23 errors
+validator 9.0.0: 6 errors
 PASS

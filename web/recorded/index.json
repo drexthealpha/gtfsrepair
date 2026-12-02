@@ -15,13 +15,13 @@
   "id": "netherlands",
   "name": "Netherlands, national feed",
   "before": 19809,
-  "after": 23,
+  "after": 6,
   "trips": [
    1161859,
    1161859
   ],
-  "changes": 42173,
-  "seconds": 1055.4
+  "changes": 42207,
+  "seconds": 1060.6
  },
  {
   "id": "choice",

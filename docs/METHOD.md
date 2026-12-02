@@ -41,8 +41,9 @@ A free text reply can hold a value that is not in the feed. A choice cannot. `py
 <!-- numbers:compare_eval -->
 | tool | wrote a feed | feeds at 0 errors | trips lost | changes cited | certificates that verify | errors left |
 |---|---:|---:|---:|---:|---:|---:|
-| gtfsrepair | 20 of 20 | 14 of 20 | 0 | 179,091 of 179,091 | 20 | 12,961 |
+| gtfsrepair | 20 of 20 | 17 of 20 | 0 | 179,129 of 179,129 | 20 | 12,909 |
 | other tool A, safe fixes | 4 of 20 | 0 of 20 | 0 | none | 0 | 57,957 |
 | other tool A, all fixes | 6 of 20 | 0 of 20 | 15 | none | 0 | 58,191 |
+| gtfs-guru --thorough --fix-unsafe | 6 of 20 | 0 of 20 | 15 | none | 0 | 58,191 |
 | other tool B, drop errors | 20 of 20 | 7 of 20 | 21 | none | 0 | 16,768 |
 <!-- /numbers -->

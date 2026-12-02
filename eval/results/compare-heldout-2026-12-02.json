@@ -1,0 +1,756 @@
+{
+ "at": "2026-12-02T00:42Z",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46780668089",
+ "results": [
+  {
+   "feed_id": "jbda-kumamoto-toshibus-kumamoto-toshibus",
+   "errors_before": 3,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "57568 of 57568",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0057,
+     "seconds": 25.6,
+     "trips_before": 2845,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.2,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.2,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:41:15.155424Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:41:15.309198Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.2,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 1.7,
+     "trips_before": 2845,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    }
+   }
+  },
+  {
+   "feed_id": "jbda-munakatacity-MunakataCityCommunityBus",
+   "errors_before": 1,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "1 of 1",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0,
+     "seconds": 7.0,
+     "trips_before": 115,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:41:25.986339Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:41:26.057737Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.2,
+     "trips_before": 115,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    }
+   }
+  },
+  {
+   "feed_id": "jbda-ogakicity-meihankintetsubus",
+   "errors_before": 35468,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "35468 of 35468",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0,
+     "seconds": 7.0,
+     "trips_before": 1017,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:40:37.971459Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:40:38.026230Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.3,
+     "trips_before": 1017,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    }
+   }
+  },
+  {
+   "feed_id": "mdb-483",
+   "errors_before": 529,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "0 of 0",
+     "certificate": "verifies",
+     "agency_decisions": 1,
+     "dollars": 0.0054,
+     "seconds": 23.5,
+     "trips_before": 9476,
+     "trips_lost": 0,
+     "errors_left": 529,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 529
+     }
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 2.4,
+     "trips_before": 9476,
+     "trips_lost": 0,
+     "errors_left": 529,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 529
+     }
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 2.3,
+     "trips_before": 9476,
+     "trips_lost": 0,
+     "errors_left": 529,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 529
+     }
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 2.4,
+     "trips_before": 9476,
+     "trips_lost": 0,
+     "errors_left": 529,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 529
+     }
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 3.2,
+     "trips_before": 9476,
+     "trips_lost": 0,
+     "errors_left": 529,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 529
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "mdb-805",
+   "errors_before": 8,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "4 of 4",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0,
+     "seconds": 7.9,
+     "trips_before": 8,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:41:29.063125Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:41:29.076143Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.0,
+     "trips_before": 8,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    }
+   }
+  },
+  {
+   "feed_id": "ntd-50282",
+   "errors_before": 8,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "33 of 33",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0,
+     "seconds": 6.4,
+     "trips_before": 13,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:41:00.550769Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:41:00.558045Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.0,
+     "trips_before": 13,
+     "trips_lost": 0,
+     "errors_left": 8,
+     "error_codes": {
+      "missing_required_field": 8
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "tdg-64973",
+   "errors_before": 179,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "987 of 987",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0072,
+     "seconds": 36.7,
+     "trips_before": 22758,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 5.1,
+     "trips_before": 22758,
+     "trips_lost": 0,
+     "errors_left": 179,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 14,
+      "equal_shape_distance_diff_coordinates": 165
+     }
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 5.1,
+     "trips_before": 22758,
+     "trips_lost": 0,
+     "errors_left": 179,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 14,
+      "equal_shape_distance_diff_coordinates": 165
+     }
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 5.2,
+     "trips_before": 22758,
+     "trips_lost": 0,
+     "errors_left": 179,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 14,
+      "equal_shape_distance_diff_coordinates": 165
+     }
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 4.9,
+     "trips_before": 22758,
+     "trips_lost": 0,
+     "errors_left": 180,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 14,
+      "equal_shape_distance_diff_coordinates": 166
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "tdg-82291",
+   "errors_before": 120,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "198 of 198",
+     "certificate": "verifies",
+     "agency_decisions": 24,
+     "dollars": 0.0,
+     "seconds": 8.2,
+     "trips_before": 446,
+     "trips_lost": 0,
+     "errors_left": 59,
+     "error_codes": {
+      "point_near_origin": 59
+     }
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 446,
+     "trips_lost": 0,
+     "errors_left": 120,
+     "error_codes": {
+      "equal_shape_distance_diff_coordinates": 53,
+      "point_near_origin": 67
+     }
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 446,
+     "trips_lost": 0,
+     "errors_left": 120,
+     "error_codes": {
+      "equal_shape_distance_diff_coordinates": 53,
+      "point_near_origin": 67
+     }
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 446,
+     "trips_lost": 0,
+     "errors_left": 120,
+     "error_codes": {
+      "equal_shape_distance_diff_coordinates": 53,
+      "point_near_origin": 67
+     }
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.3,
+     "trips_before": 446,
+     "trips_lost": 0,
+     "errors_left": 164,
+     "error_codes": {
+      "equal_shape_distance_diff_coordinates": 97,
+      "point_near_origin": 67
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "tdg-82336",
+   "errors_before": 4,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "4 of 4",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0,
+     "seconds": 9.2,
+     "trips_before": 442,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.2,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.2,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:41:23.616670Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:41:23.760711Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.2,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 1.0,
+     "trips_before": 442,
+     "trips_lost": 0,
+     "errors_left": 4,
+     "error_codes": {
+      "decreasing_or_equal_stop_time_distance": 4
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "tdg-82554",
+   "errors_before": 118,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "118 of 118",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0,
+     "seconds": 8.8,
+     "trips_before": 333,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T00:41:05.857671Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T00:41:05.884627Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 0.0,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 333,
+     "trips_lost": 0,
+     "errors_left": 118,
+     "error_codes": {
+      "trip_distance_exceeds_shape_distance": 118
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "tdg-84254",
+   "errors_before": 370,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "2012 of 2012",
+     "certificate": "verifies",
+     "agency_decisions": 0,
+     "dollars": 0.0483,
+     "seconds": 32.1,
+     "trips_before": 1530,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 1530,
+     "trips_lost": 0,
+     "errors_left": 370,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 5,
+      "decreasing_shape_distance": 116,
+      "duplicate_key": 239,
+      "equal_shape_distance_diff_coordinates": 10
+     }
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 1530,
+     "trips_lost": 0,
+     "errors_left": 370,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 5,
+      "decreasing_shape_distance": 116,
+      "duplicate_key": 239,
+      "equal_shape_distance_diff_coordinates": 10
+     }
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 1530,
+     "trips_lost": 0,
+     "errors_left": 370,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 5,
+      "decreasing_shape_distance": 116,
+      "duplicate_key": 239,
+      "equal_shape_distance_diff_coordinates": 10
+     }
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.2,
+     "trips_before": 1530,
+     "trips_lost": 0,
+     "errors_left": 19,
+     "error_codes": {
+      "block_trips_with_overlapping_stop_times": 5,
+      "trip_distance_exceeds_shape_distance": 14
+     }
+    }
+   }
+  },
+  {
+   "feed_id": "tld-4700",
+   "errors_before": 2,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "0 of 0",
+     "certificate": "verifies",
+     "agency_decisions": 2,
+     "dollars": 0.0,
+     "seconds": 6.1,
+     "trips_before": 791,
+     "trips_lost": 0,
+     "errors_left": 2,
+     "error_codes": {
+      "foreign_key_violation": 2
+     }
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "6-12-02T00:41:21.742272Z\u001b[0m \u001b[32m INFO\u001b[0m Found 2 fixable issues: 0 safe, 0 need confirmation, 2 unsafe\nNothing to apply at this safety level: all 2 fix(es) need --fix-unsafe. No output was written.",
+     "seconds": 0.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 791,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.1,
+     "trips_before": 791,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 0.4,
+     "trips_before": 791,
+     "trips_lost": 0,
+     "errors_left": 0,
+     "error_codes": {}
+    }
+   }
+  }
+ ]
+}

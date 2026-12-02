@@ -51,51 +51,51 @@ GitHub runner, 4 vCPU 16 GB, 2026-12-02, feeds: big-blue-bus, dk-bus-dunkerque.
 <!-- /numbers -->
 
 <!-- numbers:bench -->
-GitHub runner, 4 vCPU 16 GB, 2026-12-01.
+GitHub runner, 4 vCPU 16 GB, 2026-12-02.
 
 | zip size | inputs | jobs that ended with a verdict | first output p99 s | total mean s | total p99 s | errors |
 |---|---:|---:|---:|---:|---:|---:|
-| under 40 MB | 20 | 20 | 8.3 | 8.1 | 20.9 | 57,957 to 12,961 |
-| 40 MB and over | 4 | 4 | 110.7 | 767.3 | 1213.2 | 38,280 to 18,494 |
+| under 40 MB | 20 | 20 | 7.7 | 8.6 | 22.8 | 57,957 to 12,909 |
+| 40 MB and over | 4 | 4 | 104.1 | 740.4 | 1521.7 | 38,280 to 18,372 |
 
-Peak memory 11,292 MB, $0.0000 in all.
+Peak memory 12,522 MB, $0.1827 in all.
 
 | feed | zip MB | total s | errors |
 |---|---:|---:|---:|
-| tdg-82340 | 1.8 | 7.3 | 4 to 0 |
-| mdb-3377 | 3.9 | 11.3 | 12 to 0 |
-| tdg-82663 | 1.2 | 7.8 | 18 to 0 |
-| mdb-509 | 3.3 | 8.8 | 227 to 25 |
-| jbda-minamishinshu-Minamishinshu-Nanbu-1 | 0.3 | 4.7 | 121 to 0 |
+| tdg-82340 | 1.8 | 8.2 | 4 to 0 |
+| mdb-3377 | 3.9 | 10.2 | 12 to 0 |
+| tdg-82663 | 1.2 | 7.2 | 18 to 0 |
+| mdb-509 | 3.3 | 11.7 | 227 to 0 |
+| jbda-minamishinshu-Minamishinshu-Nanbu-1 | 0.3 | 5.2 | 121 to 0 |
 | jbda-nagahamacity-nishiazaiodekakewagon | 0.0 | 4.3 | 15 to 0 |
-| ntd-50386 | 0.0 | 3.6 | 23 to 0 |
-| mdb-1316 | 0.0 | 4.6 | 149 to 148 |
-| jbda-sankobus-sankobus | 6.3 | 20.9 | 3 to 1 |
-| tdg-80245 | 1.4 | 11.2 | 3,853 to 26 |
-| mdb-895 | 15.3 | 13.3 | 3 to 0 |
-| tdg-81394 | 2.6 | 10.3 | 38,508 to 0 |
-| mdb-3131 | 6.7 | 14.7 | 22 to 0 |
-| mdb-2149 | 0.0 | 4.2 | 48 to 0 |
+| ntd-50386 | 0.0 | 4.1 | 23 to 0 |
+| mdb-1316 | 0.0 | 5.2 | 149 to 148 |
+| jbda-sankobus-sankobus | 6.3 | 22.8 | 3 to 0 |
+| tdg-80245 | 1.4 | 13.7 | 3,853 to 0 |
+| mdb-895 | 15.3 | 13.0 | 3 to 0 |
+| tdg-81394 | 2.6 | 10.4 | 38,508 to 0 |
+| mdb-3131 | 6.7 | 11.7 | 22 to 0 |
+| mdb-2149 | 0.0 | 4.7 | 48 to 0 |
 | mdb-521 | 4.1 | 11.8 | 218 to 0 |
-| tdg-83915 | 0.0 | 4.7 | 1,477 to 0 |
-| mdb-1331 | 0.3 | 6.2 | 12,716 to 12,716 |
-| jbda-nagano-kawakamivillage-kawakamibus | 0.0 | 4.1 | 51 to 0 |
-| mdb-3470 | 0.0 | 3.7 | 439 to 45 |
-| ntd-50209 | 0.2 | 4.1 | 50 to 0 |
-| mdb-1077 | 295.9 | 788.9 | 19,809 to 23 |
-| mdb-1090 | 335.2 | 361.3 | 0 to 0 |
-| mdb-3215 | 620.8 | 1213.2 | 18,471 to 18,471 |
-| mdb-2014 | 1344.6 | 705.7 | 0 to 0 |
+| tdg-83915 | 0.0 | 4.6 | 1,477 to 0 |
+| mdb-1331 | 0.3 | 10.7 | 12,716 to 12,716 |
+| jbda-nagano-kawakamivillage-kawakamibus | 0.0 | 4.7 | 51 to 0 |
+| mdb-3470 | 0.0 | 4.1 | 439 to 45 |
+| ntd-50209 | 0.2 | 4.6 | 50 to 0 |
+| mdb-1077 | 295.9 | 772.7 | 19,809 to 7 |
+| mdb-1090 | 335.2 | 244.6 | 0 to 0 |
+| mdb-3215 | 620.8 | 1521.7 | 18,471 to 18,365 |
+| mdb-2014 | 1344.6 | 422.7 | 0 to 0 |
 <!-- /numbers -->
 
 <!-- numbers:tab -->
-GitHub runner, 4 vCPU 16 GB, Chromium, 2026-12-01.
+GitHub runner, 4 vCPU 16 GB, Chromium, 2026-12-02.
 
 | in a browser tab, seconds after the click | job page | errors before | errors after | verified |
 |---|---:|---:|---:|---:|
-| Lons, cold | 2.6 | 43.1 | 43.1 | 57.7 |
-| Lons, warm | 1.9 | 36.3 | 36.3 | 50.8 |
-| Big Blue Bus, warm | 2.1 | 38.6 | 71.5 | 104.7 |
+| Lons, cold | 2.7 | 37.7 | 52.5 | 67.1 |
+| Lons, warm | 2.1 | 34.2 | 48.7 | 63.3 |
+| Big Blue Bus, warm | 2 | 51.5 | 83.5 | 116.3 |
 <!-- /numbers -->
 
 ## What breaks first

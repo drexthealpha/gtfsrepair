@@ -59,9 +59,7 @@ jobs:
           for i in $(seq 21); do curl -s -o /dev/null -X POST -H 'content-type: application/json' -H "idempotency-key: r$i" -H 'x-forwarded-for: 192.0.2.77' -d '{"feed_url":"http://10.0.0.2/a.zip"}' http://127.0.0.1:8080/api/jobs; done
           echo "== 429 case (22nd POST from one client inside a minute) ==" >> out/06-ours.txt
           curl -s -i -X POST -H 'content-type: application/json' -H 'idempotency-key: r22' -H 'x-forwarded-for: 192.0.2.77' -d '{"feed_url":"http://10.0.0.2/a.zip"}' http://127.0.0.1:8080/api/jobs >> out/06-ours.txt
-          printf '
-== GET /api/limits ==
-' >> out/06-ours.txt
+          { echo; echo "== GET /api/limits =="; } >> out/06-ours.txt
           curl -s -H 'x-forwarded-for: 192.0.2.77' http://127.0.0.1:8080/api/limits >> out/06-ours.txt
       - name: row 14, Kubernetes v1.37.3 and etcd 3.6.8 on this runner
         run: |

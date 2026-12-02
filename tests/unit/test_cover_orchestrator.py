@@ -701,3 +701,14 @@ def test_main_picks_the_job_kind(
 def test_data_folder_reads_the_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("GTFSREPAIR_DATA", str(tmp_path))
     assert worker.data_folder() == tmp_path
+
+
+def test_a_host_with_no_worker_slots_queues_jobs_without_reading_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    queue, db, _ = make_queue(tmp_path)
+    db.add_job("j_wait", "o", {})
+    monkeypatch.setattr(queue_module, "SMALL_SLOTS", 0)
+    queue.tick()
+    assert queue.workers == {}
+    assert db.job("j_wait")["status"] == JobStatus.QUEUED

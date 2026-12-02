@@ -105,3 +105,12 @@ def test_small_feeds_start_the_jvm_fast(tmp_path: Path) -> None:
     assert first[2] == f"-XX:ArchiveClassesAtExit={jar.with_suffix('.jsa')}"
     jar.with_suffix(".jsa").write_bytes(b"x")
     assert start_options(jar, fast=True)[2] == f"-XX:SharedArchiveFile={jar.with_suffix('.jsa')}"
+
+
+def test_an_early_process_that_died_found_nothing(tmp_path: Path) -> None:
+    blobs = BlobStore(tmp_path / "blobs")
+    feed = FeedState.unpack(make_feed(tmp_path / "feed.zip", **OVERLAP), blobs)
+    ahead = graph_module.EarlyProcess(blobs.root, graph_module.Progress(files=feed.files), 1)
+    ahead.process.kill()
+    ahead.process.join()
+    assert ahead.result() is None

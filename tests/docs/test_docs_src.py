@@ -9,10 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_readme_commands_are_files() -> None:
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     blocks = {block.strip() for block in re.findall(r"```sh\n(.*?)```", text, re.S)}
-    files = {
-        path.read_text(encoding="utf-8").strip()
-        for path in (ROOT / "docs_src").glob("*.sh")
-    }
+    files = {path.read_text(encoding="utf-8").strip() for path in (ROOT / "docs_src").glob("*.sh")}
     assert blocks == files
 
 

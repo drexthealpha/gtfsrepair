@@ -1,0 +1,78 @@
+Row 13 world: MobilityData Canonical GTFS Schedule Validator v9.0.0 CLI (https://github.com/MobilityData/gtfs-validator/releases/tag/v9.0.0, gtfs-validator-9.0.0-cli.jar sha256 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350), the checker every GTFS tool is judged by; printed in vLLM's benchmark fields (https://docs.vllm.ai/en/latest/benchmarking/cli/).
+Inputs: 61 real public feeds: the first 60 active US GTFS feeds without authentication in https://files.mobilitydatabase.org/feeds_v2.csv (urls.latest, downloaded today) plus the pinned Big Blue Bus dated dataset mdb-37-202608110149.
+Machine: this workspace, 2 vCPU, 8 GB, Linux, Java: Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Method: proto-zyrelyx/bench/run_validator.py: java -Xmx2g -jar <jar> -i <zip> -o <out> -t 2 -svu, one feed at a time; seconds = wall time of the process; peak RSS sampled every 0.2 s from /proc; ERROR counts from report.json. The validator reports errors; it does not remove them, so ERRORs left = ERRORs found.
+
+== summary ==
+Successful requests: 61 of 61
+Benchmark duration (s): 252.0 (sequential)
+Mean time to first visible output (s): 4.13   P99: 13.12
+Mean total time (s): 4.13   P99 total (s): 13.12   Max: 14.06
+Peak memory max (MB): 872
+Feeds failing the validator at start: 5
+ERRORs left after the tool: 213 in 5 feeds
+
+== raw, one line per feed ==
+start 2026-12-02T06:01:47Z
+{"feed": "mdb-101", "bytes": 5519471, "sha256_16": "ac0d17f675abb857", "exit": 0, "seconds": 13.12, "peak_rss_mb": 772, "errors_total": 0, "errors": {}}
+{"feed": "mdb-104", "bytes": 128973, "sha256_16": "1b0e174b9302691e", "exit": 0, "seconds": 3.23, "peak_rss_mb": 219, "errors_total": 0, "errors": {}}
+{"feed": "mdb-106", "bytes": 217856, "sha256_16": "1c5aaa0f6c82ce6c", "exit": 0, "seconds": 3.02, "peak_rss_mb": 222, "errors_total": 0, "errors": {}}
+{"feed": "mdb-107", "bytes": 551090, "sha256_16": "a6205f72f612da62", "exit": 0, "seconds": 3.85, "peak_rss_mb": 245, "errors_total": 0, "errors": {}}
+{"feed": "mdb-109", "bytes": 30324, "sha256_16": "28f8ee3a5e8d0dc4", "exit": 0, "seconds": 2.83, "peak_rss_mb": 180, "errors_total": 0, "errors": {}}
+{"feed": "mdb-11", "bytes": 18644283, "sha256_16": "40943f2ca2172ccc", "exit": 0, "seconds": 6.11, "peak_rss_mb": 394, "errors_total": 0, "errors": {}}
+{"feed": "mdb-13", "bytes": 5033488, "sha256_16": "dec11d09769f01c3", "exit": 0, "seconds": 8.22, "peak_rss_mb": 872, "errors_total": 0, "errors": {}}
+{"feed": "mdb-15", "bytes": 4204158, "sha256_16": "818336f10e75bc1a", "exit": 0, "seconds": 7.22, "peak_rss_mb": 470, "errors_total": 159, "errors": {"decreasing_or_equal_stop_time_distance": 159}}
+{"feed": "mdb-16", "bytes": 139753, "sha256_16": "66232acf560424b4", "exit": 0, "seconds": 3.01, "peak_rss_mb": 245, "errors_total": 0, "errors": {}}
+{"feed": "mdb-17", "bytes": 104114, "sha256_16": "0e1b3629cb9cf12c", "exit": 0, "seconds": 3.21, "peak_rss_mb": 241, "errors_total": 0, "errors": {}}
+{"feed": "mdb-21", "bytes": 205897, "sha256_16": "c07e57ffd8833cbe", "exit": 0, "seconds": 2.81, "peak_rss_mb": 234, "errors_total": 0, "errors": {}}
+{"feed": "mdb-22", "bytes": 167646, "sha256_16": "796a82a5d9867e49", "exit": 0, "seconds": 4.05, "peak_rss_mb": 251, "errors_total": 0, "errors": {}}
+{"feed": "mdb-23", "bytes": 585009, "sha256_16": "e539cb3a6754b2a1", "exit": 0, "seconds": 3.86, "peak_rss_mb": 262, "errors_total": 0, "errors": {}}
+{"feed": "mdb-24", "bytes": 12831, "sha256_16": "ceea66ea8c5de427", "exit": 0, "seconds": 3.84, "peak_rss_mb": 229, "errors_total": 0, "errors": {}}
+{"feed": "mdb-25", "bytes": 379569, "sha256_16": "9b0cfc2084497e9e", "exit": 0, "seconds": 2.83, "peak_rss_mb": 222, "errors_total": 0, "errors": {}}
+{"feed": "mdb-28", "bytes": 475900, "sha256_16": "55a661acd4d3a075", "exit": 0, "seconds": 3.22, "peak_rss_mb": 269, "errors_total": 0, "errors": {}}
+{"feed": "mdb-29", "bytes": 22245087, "sha256_16": "cb1a2283abecc0af", "exit": 0, "seconds": 14.06, "peak_rss_mb": 806, "errors_total": 0, "errors": {}}
+{"feed": "mdb-30", "bytes": 1585825, "sha256_16": "2a2d1bc17c361ae3", "exit": 0, "seconds": 4.22, "peak_rss_mb": 369, "errors_total": 0, "errors": {}}
+{"feed": "mdb-35", "bytes": 698023, "sha256_16": "0cfa008e6b676081", "exit": 0, "seconds": 2.81, "peak_rss_mb": 262, "errors_total": 0, "errors": {}}
+{"feed": "mdb-36", "bytes": 22257, "sha256_16": "8af058122f28a312", "exit": 0, "seconds": 2.01, "peak_rss_mb": 227, "errors_total": 0, "errors": {}}
+{"feed": "mdb-37-202608110149", "bytes": 1043108, "sha256_16": "715a2c0b0781569d", "exit": 0, "seconds": 4.83, "peak_rss_mb": 319, "errors_total": 17, "errors": {"duplicate_key": 17}}
+{"feed": "mdb-37", "bytes": 2047588, "sha256_16": "24b8ef71aa715f7f", "exit": 0, "seconds": 5.24, "peak_rss_mb": 416, "errors_total": 34, "errors": {"duplicate_key": 34}}
+{"feed": "mdb-40", "bytes": 94324, "sha256_16": "63049f6d399ce934", "exit": 0, "seconds": 3.02, "peak_rss_mb": 246, "errors_total": 1, "errors": {"missing_required_column": 1}}
+{"feed": "mdb-41", "bytes": 315217, "sha256_16": "f7465ee85c73455f", "exit": 0, "seconds": 2.82, "peak_rss_mb": 270, "errors_total": 0, "errors": {}}
+{"feed": "mdb-43", "bytes": 339668, "sha256_16": "5e0488a5bad24256", "exit": 0, "seconds": 3.02, "peak_rss_mb": 264, "errors_total": 0, "errors": {}}
+{"feed": "mdb-46", "bytes": 1263134, "sha256_16": "7795edf7090bd666", "exit": 0, "seconds": 4.02, "peak_rss_mb": 404, "errors_total": 0, "errors": {}}
+{"feed": "mdb-47", "bytes": 762231, "sha256_16": "398202c5dcf1d84d", "exit": 0, "seconds": 3.01, "peak_rss_mb": 288, "errors_total": 0, "errors": {}}
+{"feed": "mdb-51", "bytes": 46612, "sha256_16": "0543a905a87289b2", "exit": 0, "seconds": 2.22, "peak_rss_mb": 248, "errors_total": 0, "errors": {}}
+{"feed": "mdb-53", "bytes": 1048189, "sha256_16": "4615d50a164acc8e", "exit": 0, "seconds": 3.62, "peak_rss_mb": 349, "errors_total": 2, "errors": {"missing_required_column": 2}}
+{"feed": "mdb-54", "bytes": 173654, "sha256_16": "a045808f6fecfd7d", "exit": 0, "seconds": 2.22, "peak_rss_mb": 234, "errors_total": 0, "errors": {}}
+{"feed": "mdb-56", "bytes": 1097554, "sha256_16": "77c5e09ce20f0075", "exit": 0, "seconds": 3.42, "peak_rss_mb": 360, "errors_total": 0, "errors": {}}
+{"feed": "mdb-57", "bytes": 4704248, "sha256_16": "815b448ad640c55f", "exit": 0, "seconds": 6.64, "peak_rss_mb": 613, "errors_total": 0, "errors": {}}
+{"feed": "mdb-58", "bytes": 98651, "sha256_16": "1e31b1c4c6555f92", "exit": 0, "seconds": 2.83, "peak_rss_mb": 247, "errors_total": 0, "errors": {}}
+{"feed": "mdb-59", "bytes": 138685, "sha256_16": "6e6470628041e3fa", "exit": 0, "seconds": 2.82, "peak_rss_mb": 239, "errors_total": 0, "errors": {}}
+{"feed": "mdb-61", "bytes": 480265, "sha256_16": "4323fba7b070355b", "exit": 0, "seconds": 3.42, "peak_rss_mb": 258, "errors_total": 0, "errors": {}}
+{"feed": "mdb-67", "bytes": 524724, "sha256_16": "3bf02b79666a3c31", "exit": 0, "seconds": 2.81, "peak_rss_mb": 217, "errors_total": 0, "errors": {}}
+{"feed": "mdb-68", "bytes": 442915, "sha256_16": "8bcb4234ca948092", "exit": 0, "seconds": 3.42, "peak_rss_mb": 246, "errors_total": 0, "errors": {}}
+{"feed": "mdb-69", "bytes": 1682479, "sha256_16": "fcfaabd70817f97d", "exit": 0, "seconds": 3.21, "peak_rss_mb": 269, "errors_total": 0, "errors": {}}
+{"feed": "mdb-74", "bytes": 272055, "sha256_16": "04bc2d2f3e25570d", "exit": 0, "seconds": 2.42, "peak_rss_mb": 250, "errors_total": 0, "errors": {}}
+{"feed": "mdb-75", "bytes": 688183, "sha256_16": "54bd59ae69dfa063", "exit": 0, "seconds": 3.23, "peak_rss_mb": 239, "errors_total": 0, "errors": {}}
+{"feed": "mdb-78", "bytes": 381841, "sha256_16": "af1c4c559449f913", "exit": 0, "seconds": 3.42, "peak_rss_mb": 251, "errors_total": 0, "errors": {}}
+{"feed": "mdb-79", "bytes": 346465, "sha256_16": "ea1ee93b472bde68", "exit": 0, "seconds": 2.82, "peak_rss_mb": 259, "errors_total": 0, "errors": {}}
+{"feed": "mdb-80", "bytes": 1336207, "sha256_16": "3ac4fc588c70863d", "exit": 0, "seconds": 4.47, "peak_rss_mb": 368, "errors_total": 0, "errors": {}}
+{"feed": "mdb-82", "bytes": 411707, "sha256_16": "396acc9f867d1cca", "exit": 0, "seconds": 3.83, "peak_rss_mb": 306, "errors_total": 0, "errors": {}}
+{"feed": "mdb-83", "bytes": 27784, "sha256_16": "1b02f8658d482188", "exit": 0, "seconds": 2.61, "peak_rss_mb": 245, "errors_total": 0, "errors": {}}
+{"feed": "mdb-85", "bytes": 44752, "sha256_16": "f217283505b5aa8d", "exit": 0, "seconds": 2.42, "peak_rss_mb": 225, "errors_total": 0, "errors": {}}
+{"feed": "mdb-92", "bytes": 122367, "sha256_16": "aa70e32c326a2766", "exit": 0, "seconds": 2.41, "peak_rss_mb": 243, "errors_total": 0, "errors": {}}
+{"feed": "mdb-93", "bytes": 131427, "sha256_16": "a2fc81deb3d006a9", "exit": 0, "seconds": 2.41, "peak_rss_mb": 218, "errors_total": 0, "errors": {}}
+{"feed": "mdb-94", "bytes": 510727, "sha256_16": "a3147cc01d9a3079", "exit": 0, "seconds": 3.01, "peak_rss_mb": 250, "errors_total": 0, "errors": {}}
+{"feed": "mdb-96", "bytes": 438768, "sha256_16": "d793a08b962f168f", "exit": 0, "seconds": 2.41, "peak_rss_mb": 250, "errors_total": 0, "errors": {}}
+{"feed": "mdb-97", "bytes": 1644894, "sha256_16": "3ceca513d0e5f640", "exit": 0, "seconds": 5.02, "peak_rss_mb": 352, "errors_total": 0, "errors": {}}
+{"feed": "mdb-98", "bytes": 4335474, "sha256_16": "a3d31227c97da06f", "exit": 0, "seconds": 6.83, "peak_rss_mb": 502, "errors_total": 0, "errors": {}}
+{"feed": "ntd-23", "bytes": 30187, "sha256_16": "f8c0c0baf5d11d08", "exit": 0, "seconds": 2.81, "peak_rss_mb": 249, "errors_total": 0, "errors": {}}
+{"feed": "ntd-40-1", "bytes": 4678329, "sha256_16": "7262cd1eb0fcabea", "exit": 0, "seconds": 6.22, "peak_rss_mb": 567, "errors_total": 0, "errors": {}}
+{"feed": "ntd-40-2", "bytes": 4138066, "sha256_16": "82f358c5288f5122", "exit": 0, "seconds": 5.02, "peak_rss_mb": 408, "errors_total": 0, "errors": {}}
+{"feed": "ntd-40-3", "bytes": 3154345, "sha256_16": "c7e14003910e5b32", "exit": 0, "seconds": 6.03, "peak_rss_mb": 593, "errors_total": 0, "errors": {}}
+{"feed": "ntd-40-4", "bytes": 10790867, "sha256_16": "dbcea36bdf4dca4f", "exit": 0, "seconds": 11.24, "peak_rss_mb": 867, "errors_total": 0, "errors": {}}
+{"feed": "tld-61", "bytes": 25708, "sha256_16": "f86ec5e68337b7a6", "exit": 0, "seconds": 2.21, "peak_rss_mb": 223, "errors_total": 0, "errors": {}}
+{"feed": "tld-77", "bytes": 91587, "sha256_16": "9df170d28cf8af80", "exit": 0, "seconds": 2.81, "peak_rss_mb": 254, "errors_total": 0, "errors": {}}
+{"feed": "tld-89", "bytes": 602972, "sha256_16": "702ce5392f4a02d1", "exit": 0, "seconds": 3.81, "peak_rss_mb": 255, "errors_total": 0, "errors": {}}
+{"feed": "tld-98", "bytes": 2905225, "sha256_16": "dafeff540859046a", "exit": 0, "seconds": 4.42, "peak_rss_mb": 411, "errors_total": 0, "errors": {}}
+end 2026-12-02T06:06:00Z

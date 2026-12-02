@@ -1,0 +1,8 @@
+Row 5 world: LiteLLM Proxy Version: 1.112.0 (pip install 'litellm[proxy]'), docs https://docs.litellm.ai/docs/proxy/health (readiness '503 when a configured database is unreachable').
+Measured: 2026-12-02T06:27:15Z, this workspace. Config: one mock model (mock_response, no outside call). No master key set: started with LITELLM_DANGEROUSLY_PERMIT_WEAK_OR_UNSET_MASTER_KEY=true, LiteLLM's own local-development switch, so no key was typed.
+Method A (healthy start): proto-zyrelyx/measure/start_to_ready.py polls GET /health/readiness every 50 ms from process start; seconds to first HTTP 200. 3 runs.
+{"url": "http://127.0.0.1:4000/health/readiness", "seconds_to_first_200": 7.27, "last_status": 200, "body": "{\"status\":\"healthy\",\"db\":\"Not connected\"}", "exit_early": null, "stderr_tail": ""}
+{"url": "http://127.0.0.1:4000/health/readiness", "seconds_to_first_200": 7.16, "last_status": 200, "body": "{\"status\":\"healthy\",\"db\":\"Not connected\"}", "exit_early": null, "stderr_tail": ""}
+{"url": "http://127.0.0.1:4000/health/readiness", "seconds_to_first_200": 7.24, "last_status": 200, "body": "{\"status\":\"healthy\",\"db\":\"Not connected\"}", "exit_early": null, "stderr_tail": ""}
+Method B (store down): DATABASE_URL=postgresql://u:p@127.0.0.1:1/db (closed port); proto-zyrelyx/measure/first_answer.py: seconds to the first readiness answer of any status.
+{"seconds_to_first_answer": null, "status": null, "body": null, "process_exited": 1, "stderr_tail": ""}

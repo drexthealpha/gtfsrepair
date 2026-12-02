@@ -52,6 +52,7 @@ MAX_CASES = 20  # Anthropic research lead prompt: no more than 20 subagents
 FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 CODES = {item.name: item.codes for item in FAMILIES}
 EARLY = ("shapes", "stop_distances", "timepoints", "currency", "blocks")
+POLL_S = 0.2
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
 NEEDS = {
     "shapes": ("shapes.txt", "shape_dist_traveled"),
@@ -581,40 +582,32 @@ class EarlyProcess:
         child.close()
 
     def result(self) -> Early | None:
-        """Wait for the process and return what it found."""
+        """Wait for the process. One that died found nothing: the rounds then run the same
+        families on the report, and any error they raise is the job's."""
+        while not self.pipe.poll(POLL_S):
+            if not self.process.is_alive() and not self.pipe.poll():
+                self.process.join()
+                return None
         found = self.pipe.recv()
         self.process.join()
-        if isinstance(found, BaseException):
-            raise found
         return cast(Early | None, found)
 
     def stop(self) -> None:
         """Stop the process and the validator it may have started."""
-        if hasattr(os, "killpg"):
-            with contextlib.suppress(ProcessLookupError, PermissionError):
-                os.killpg(self.process.pid or 0, signal.SIGKILL)
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            getattr(os, "killpg", _nothing)(self.process.pid or 0, getattr(signal, "SIGKILL", 9))
         self.process.kill()
         self.process.join()
 
 
-class _NoChooser:
-    """The early process asks no question."""
-
-    def choose(self, case: dict[str, Any], job_id: str) -> tuple[Answer, Usage]:
-        raise NotImplementedError(job_id)
-
-    def explain(self, groups: list[dict[str, Any]], job_id: str) -> tuple[dict[str, str], Usage]:
-        raise NotImplementedError(job_id)
+def _nothing(*_args: object) -> None:
+    """Stands for a call this platform does not have."""
 
 
 def _early_child(pipe: Connection, root: str, files: dict[str, Any], size: int) -> None:
-    """In the early process: lowest priority, its own process group, then the early families."""
-    if hasattr(os, "setpgrp"):
-        os.setpgrp()
-        os.nice(19)
+    """In the early process: its own process group, lowest priority, then the early families."""
+    getattr(os, "setpgrp", _nothing)()
+    getattr(os, "nice", _nothing)(19)
     blobs = BlobStore(Path(root))
-    graph = Graph(JobInput("early"), cast(NodeRunner, None), blobs, _NoChooser())
-    try:
-        pipe.send(graph._early_checked(Progress.from_json(files), size))
-    except Exception as exc:  # noqa: BLE001 - handed to the job, which raises it
-        pipe.send(exc)
+    graph = Graph(JobInput("early"), cast(NodeRunner, None), blobs, cast(Chooser, None))
+    pipe.send(graph._early_checked(Progress.from_json(files), size))

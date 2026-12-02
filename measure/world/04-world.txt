@@ -1,0 +1,18 @@
+Row 4 world: OpenAI Python SDK Version: 3.62.2 with its defaults (https://github.com/openai/openai-python src/openai/_constants.py: DEFAULT_TIMEOUT = httpx2.Timeout(timeout=600, connect=5.0), DEFAULT_MAX_RETRIES = 2, INITIAL_RETRY_DELAY = 0.5, MAX_RETRY_DELAY = 8.0, MAX_RETRY_AFTER_DELAY = 2 * 60; read from the installed package today).
+Method: proto-zyrelyx/measure/fault_server.py (local upstream, one fixed failure per path) and proto-zyrelyx/measure/openai_failures.py (client.chat.completions.create with default settings, base_url pointed at the fault server; api_key is a dummy string, no outside call). 8 cases: 503 twice then 200; 400; 429 retry-after 2 then 200; 429 retry-after 300; 500 always; 200 with a broken JSON body; connection refused; upstream accepts and never answers (stall). Measures: final outcome, seconds to that outcome, requests the upstream received (hits), text shown.
+Fast cases run 2026-12-02T06:36:57Z:
+{"case": "c503x2", "outcome": "success", "seconds": 1.36, "message_shown": "ok"}
+{"case": "c400", "outcome": "BadRequestError", "seconds": 0.0, "message_shown": "Error code: 400 - fail"}
+{"case": "c429ra2", "outcome": "success", "seconds": 2.0, "message_shown": "ok"}
+{"case": "c429ra300", "outcome": "RateLimitError", "seconds": 0.01, "message_shown": "Error code: 429 - fail"}
+{"case": "c500always", "outcome": "InternalServerError", "seconds": 1.37, "message_shown": "Error code: 500 - fail"}
+{"case": "cbadjson", "outcome": "JSONDecodeError", "seconds": 0.01, "message_shown": "Unterminated string starting at: line 1 column 13 (char 12)"}
+{"case": "crefused", "outcome": "APIConnectionError", "seconds": 1.29, "message_shown": "Connection error."}
+{"c503x2": 3, "c400": 1, "c429ra2": 2, "c429ra300": 1, "c500always": 3, "cbadjson": 1}
+Stall case (run in the background):
+start 2026-12-02T06:04:11Z
+{"case": "cstall", "outcome": "APITimeoutError", "seconds": 1801.77, "message_shown": "Request timed out."}
+{"c503x2": 3, "c400": 1, "c429ra2": 2, "c429ra300": 1, "c500always": 3, "cbadjson": 1, "cstall": 3}end 2026-12-02T06:34:13Z
+
+Result: stalled upstream -> 1801.77 s to an error (3 attempts x 600 s); broken JSON body -> JSONDecodeError, which is not an openai.APIError subclass (escapes the typed error family); messages shown are SDK text ('Error code: 400 - fail', 'Request timed out.'), 0 of 7 failures give the user a plain next step.
+JSONDecodeError is APIError subclass: False

@@ -1,0 +1,23 @@
+Row 16 world: n8n, one-line start 'npx n8n' (https://docs.n8n.io/hosting/installation/npm/), version 2.49.9 (npm view n8n version, 2026-12-02).
+Machine: this workspace, Node v22.23.5, npm 10.9.9, 2 vCPU.
+Method: proto-zyrelyx/measure/start_to_ready.py polls GET http://127.0.0.1:5678/healthz every 50 ms from the command start; then proto-zyrelyx/measure/first_screen.py opens http://127.0.0.1:5678/ in headless Chrome and lists the fields a person must type before the main flow (build and run a workflow) is reachable.
+
+Step 1, the documented one command on Node 22 (cold npm cache):
+start 2026-12-02T06:44:32Z
+{"url": "http://127.0.0.1:5678/healthz", "seconds_to_first_200": null, "last_status": null, "body": "", "exit_early": 1, "stderr_tail": " by n8n.\nPlease use a Node.js version that satisfies the following version range: >=24.0.0\n\nnpm notice\nnpm notice New major version of npm available! 10.9.9 -> 12.2.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3\nnpm notice To update run: npm install -g npm@12.2.3\nnpm notice\n"}
+end 2026-12-02T06:50:55Z
+npm cache after step 1: 7.4G downloaded
+
+Step 2, extra: Node 24 through npx -p node@24 (n8n asks '>=24.0.0'):
+start 2026-12-02T06:52:06Z
+{"url": "http://127.0.0.1:5678/healthz", "seconds_to_first_200": null, "last_status": null, "body": "", "exit_early": 1, "stderr_tail": "This package has been deprecated. See https://github.com/langchain-ai/langchainjs-community/issues/61 for more info\nnpm warn deprecated n8n@2.49.9: The n8n npm package is deprecated since v3 and only receives security fixes. Use the official Docker image instead
+end 2026-12-02T06:55:35Z
+Its exit reason (run again by hand, 2026-12-02 ~06:55Z): "n8n's address '::' is not available. Please run n8n with a different address ... N8N_LISTEN_ADDRESS"
+
+Step 3, extra: N8N_LISTEN_ADDRESS=0.0.0.0, warm cache:
+{"url": "http://127.0.0.1:5678/healthz", "seconds_to_first_200": 6.51, "last_status": 200, "body": "{\"status\":\"ok\"}", "exit_early": null, "stderr_tail": ""}
+
+First screen after healthz:
+
+{"url_after_load": "http://127.0.0.1:5678/setup", "visible_fields": [{"type": "email", "label": "Email *"}, {"type": "text", "label": "First Name *"}, {"type": "text", "label": "Last Name *"}, {"type": "password", "label": "Password *"}], "fields_to_type": 4}
+Result: from the documented one command to a reachable main flow on this machine: 3 commands (2 beyond the docs), 7.4G downloaded, 383 s for the first command (failed), 6.51 s for the warm start, then 4 required fields (owner account, local to the instance) before any workflow runs. Note: npm prints 'The n8n npm package is deprecated since v3 ... Use the official Docker image instead'.

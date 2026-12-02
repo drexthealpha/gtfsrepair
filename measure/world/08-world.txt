@@ -1,0 +1,9 @@
+Row 8 world: Inception Mercury (live chat https://chat.inceptionlabs.ai ; method post https://www.inceptionlabs.ai/blog/introducing-mercury-2). The chat now labels its answer "Mercury 3".
+Measured: 2026-12-02T06:52:34Z (first try) and 2026-12-02T06:53:43Z (measured run), in the built-in browser pane on the founder's computer (tool mcp__remote-devices__Claude_Browser__*), own tab, closed after. No sign-in; nothing accepted; the page shows a passive notice ("By using our website, you acknowledge and agree to our Terms of Use and Privacy Policy") with a Close button, which was not clicked.
+Measure: seconds from opening the page to the new method's output on screen, on one fixed input (the page's own suggested prompt "Persuade me to eat your favorite fruit using a haiku").
+Method (javascript_tool in the page): navigate to the URL; wait until the suggested-prompt button exists (page_ready = performance.now() at that moment, measured from navigation start); click it; a MutationObserver records the first change of the page text by more than 40 characters after 300 ms (first answer text) and the last change (answer complete = no change for 3 s).
+First try: the detection rule did not fire (the cookie notice sits at the end of the page text); the answer arrived ("Mango"). Rule replaced by the MutationObserver above.
+Raw result of the measured run (JSON returned by the page):
+{"page_ready_ms": 3543, "load_ms": 2705, "click_to_first_answer_text_ms": 606, "click_to_last_change_ms": 3656, "open_to_answer_complete_ms": 7199,
+ "answer_tail": "Mercury 3 / Mango / Golden mango sun, ripened in the summer heat- one bite, you'll be hooked. / Copy Listen Follow up ..."}
+Result: open to first answer text = 3543 + 606 = 4149 ms; open to complete answer = 7199 ms.

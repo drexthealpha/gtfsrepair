@@ -1,0 +1,19 @@
+Row 2 world: OpenAI Codex CLI Rust workspace codex-rs
+URL: https://github.com/openai/codex (git clone --depth 1, commit badc482b81637799e6e333d295c6fbfcb49e6407 Wed Dec 2 04:59:30 2026 +0000)
+Measured: 2026-12-02T06:06:00Z to 2026-12-02T06:06:28Z UTC
+Method: lizard 1.26.1 (pip), command: lizard -l rust -t 2 --csv codex/codex-rs ; count functions; share with cyclomatic complexity (CCN) above 15, lizard's default warning threshold; max and mean CCN. Also: grep the CI workflows for a coverage gate.
+Files: 6264 .rs files, 2509021 lines
+functions: 67980; CCN>15: 2939 (4.32%); CCN>10: 5559 (8.18%); max CCN: 993; mean CCN: 4.05
+  top: 993 dispatch_event@65-4515@codex/codex-rs/tui/src/app/event_dispatch.rs
+  top: 325 run@286-2168@codex/codex-rs/tui/src/app/startup.rs
+  top: 297 handle_start_side_seeds_navigation_before_thread_started@4035-5721@codex/codex-rs/tui/src/app/tests.rs
+  top: 264 guardian_v2_routes_scoped_tool_approvals@709-2204@codex/codex-rs/app-server/tests/suite/v2/guardian_v2.rs
+  top: 246 run_cloud@827-2108@codex/codex-rs/cloud-tasks/src/lib.rs
+== coverage gate in .github/workflows (grep -i -E 'cov|llvm-cov|tarpaulin|fail-under') ==
+codex/.github/workflows/README.md
+codex/.github/workflows/v8-canary.yml
+codex/.github/workflows/bazel.yml
+codex/.github/workflows/README.md:37:- Reserve `rust-ci-full.yml` for heavyweight Cargo-native coverage that Bazel does not replace yet.
+codex/.github/workflows/v8-canary.yml:26:      # coverage while reporting success.
+codex/.github/workflows/bazel.yml:365:          # Keep Linux lint coverage on x64 and add the arm64 macOS path that
+Reading: the 3 matches use the word 'coverage' for which platforms or tests run; none sets a test-coverage threshold. Coverage gate: none (0%).

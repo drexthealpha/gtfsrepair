@@ -1,0 +1,31 @@
+Row 21 world: xAI 'Voice Cloning is now live via the xAI API!' (FIELD-Y line 10; X post https://x.com/SpaceXSI/status/2050355373052223585 ; launch page https://x.ai/news/grok-custom-voices).
+Attempt 1 (the X video, built-in browser pane, 2026-12-02 ~06:45Z): the page never finished loading in the pane (javascript_tool, find and get_page_text refused with 'The tab is loading a new page'; network list showed only repeated viewer_context.json calls). From headless Chrome in this workspace X answered net::ERR_HTTP_RESPONSE_CODE_FAILURE. The X embed data endpoint from the shell was refused by this session's permission check and not used. So the video's own length was not read today (FIELD-Y read 31.9 s on 1 Dec 2026).
+Measure read instead, same job (the demo of the feature running that xAI ships with the launch): the media on the launch page. Measured 2026-12-02T07:03:53Z with proto-zyrelyx/measure/media_on_page.py (headless Chrome: every <video>/<audio> with its duration after metadata load):
+{
+"url": "https://x.ai/news/grok-custom-voices",
+"status": 200,
+"title": "Custom Voices | Grok",
+"media": [
+{
+"tag": "AUDIO",
+"src": "",
+"duration": NaN,
+"w": null,
+"h": null,
+"poster": ""
+},
+{
+"tag": "AUDIO",
+"src": "https://data.x.ai/releases/custom-voices-announcement-v2.mp3",
+"duration": 122.688,
+"w": null,
+"h": null,
+"poster": ""
+}
+],
+"iframes": [
+"",
+""
+]
+}
+Result: the launch page's demo clip custom-voices-announcement-v2.mp3 runs 122.688 s; no video element on the page. Our bar: 122.688 s measured today, and 31.9 s from FIELD-Y (1 Dec) as a second, older reading; ours is compared with both.

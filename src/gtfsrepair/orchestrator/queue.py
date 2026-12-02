@@ -81,6 +81,9 @@ class Queue:
             "small": SMALL_SLOTS - running.count("small"),
             "large": min(LARGE_SLOTS, SMALL_SLOTS) - running.count("large"),
         }
+        if max(free.values()) <= 0:
+            self._overflow()
+            return
         waiting = [job for job in self.db.jobs_with(JobStatus.QUEUED) if job["place"] == "box"]
         for job in waiting:
             size = job["request"].get("size", "small")

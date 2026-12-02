@@ -32,6 +32,18 @@ JAR = "/opt/validator/cli.jar"
 WAIT_S = 600.0
 DOCKER = shutil.which("docker") or "docker"
 RUNS = "https://github.com/drexthealpha/gtfsrepair/actions/runs/"
+ARCHIVE = "-XX:SharedArchiveFile=/opt/validator/cli.jsa"
+CONTROLS = {
+    "alone, 768m heap": ("-Xmx768m",),
+    "alone, 768m heap, C1, serial GC, class archive": (
+        "-Xmx768m",
+        "-XX:TieredStopAtLevel=1",
+        "-XX:+UseSerialGC",
+        ARCHIVE,
+    ),
+    "alone, 2g heap, class archive": ("-Xmx2g", ARCHIVE),
+}
+"""Controls, not results: the validator alone with the product's start options, one change each."""
 Row = dict[str, Any]
 
 
@@ -60,10 +72,10 @@ def errors_of(report: Row) -> dict[str, int]:
     return found
 
 
-def validator_alone(container: str, name: str) -> Row:
+def validator_alone(container: str, name: str, options: tuple[str, ...] = ("-Xmx2g",)) -> Row:
     """Run the BEAT-rev7 command inside the container on the copied zip."""
-    out = f"/feeds/alone-{name}"
-    command = [DOCKER, "exec", container, "java", "-Xmx2g", "-jar", JAR]
+    out = f"/feeds/alone-{name}-{len(options)}"
+    command = [DOCKER, "exec", container, "java", *options, "-jar", JAR]
     command += ["-i", f"/feeds/{name}.zip", "-o", out, "-t", "2", "-svu"]
     started = time.monotonic()
     done = subprocess.run(command, capture_output=True, check=False)  # noqa: S603
@@ -156,8 +168,13 @@ def main() -> int:
     with httpx.Client(base_url=args.url, timeout=600) as client:
         for owner, feed in enumerate(feeds, start=1):
             alone = validator_alone(args.container, feed["feed"])
+            controls = {
+                label: validator_alone(args.container, feed["feed"], options)["seconds"]
+                for label, options in CONTROLS.items()
+            }
             ours = product(client, args.feeds / f"{feed['feed']}.zip", owner)
             row = {
+                "controls_s": controls,
                 "feed": feed["feed"],
                 "bytes": feed["bytes"],
                 "validator": alone,

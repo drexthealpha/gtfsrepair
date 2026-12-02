@@ -1,0 +1,17 @@
+Row 9 world: Cursor Composer 2 technical report
+URL: https://cursor.com/blog/composer-2-technical-report
+Read: 2026-12-02T06:05:11Z with curl from the shell
+Method: in the page HTML, list every link; count links that point to a downloadable copy of CursorBench tasks (a dataset, repo, .json/.jsonl/.csv/.zip/.parquet, huggingface.co, github.com); list each sentence that mentions CursorBench.
+links on page: 83
+links to a dataset, repo or data file: 0 []
+sentences naming CursorBench:
+ - A technical report on Composer 2 · Cursor Cursor is now Grok Build → Skip to content Cursor Models ↓ Grok Evals Product ↓ Agents Cloud Grok Bot ↗ Mobile Automations CLI Marketplace ↗ Review Enterprise Pricing Resources ↓ Changelog Blog Docs Community Help ↗ Workshops Forum ↗ Careers Models → Product
+ - # Real-world evaluation with CursorBench A core challenge in building coding models is that public benchmarks often don't reflect the work developers actually do.
+ - We built CursorBench from real coding sessions by our engineering team.
+ - We use CursorBench throughout training and evaluation to keep the model aligned with real problems.
+ - # Performance On CursorBench, Composer 2 scores 61.
+
+Second check, 2026-12-02T06:05:17Z: paper abstract page https://arxiv.org/abs/2603.24477
+title: ['[2603.24477] Composer 2 Technical Report']
+external links to github or huggingface: ['https://huggingface.co/docs/hub/spaces', 'https://huggingface.co/huggingface']
+abstract:  Abstract:Composer 2 is a specialized model designed for agentic software engineering. The model demonstrates strong long-term planning and coding intelligence while maintaining the ability to efficiently solve problems for interactive use. The model is trained in two phases: first, continued pretraining to improve the model&#39;s knowledge and latent coding ability, followed by large-scale reinforcement learning to improve end-to-end coding performance through stronger reasoning, accurate multi-step execution, and coherence on long-horizon realistic coding problems. We develop infrastructure to support training in the same Cursor harness that is used by the deployed model, with equivalent tools and structure, and use environments that match real problems closely. To measure the ability of the model on increasingly difficult tasks, we introduce a benchmark derived from real software engineering problems in large codebases including our own. Composer 2 is a frontier-level coding model and demonstrates a process for training strong domain-specialized models. On our CursorBench evaluations the model achieves a major improvement in accuracy compared to previous Composer models (61.3). On public benchmarks the model scores 61.7 on Terminal-Bench and 73.7 on SWE-bench Multilingual in our harness, comparable to state-of-the-art systems. 

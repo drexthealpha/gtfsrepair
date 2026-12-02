@@ -1,0 +1,25 @@
+Row 6 world: OpenRouter API, live, no account and no key
+URL base: https://openrouter.ai (docs: https://openrouter.ai/docs/api/reference/errors-and-debugging , /limits)
+Measured: 2026-12-02T06:13:43Z from the shell
+Method: proto-zyrelyx/measure/error_shape_probe.py sends 8 fixed failing requests; a reply counts when its body is {"error":{"code":N,"message":"..."}} with N equal to the HTTP status, the shape the errors page documents ("HTTP Response will have the same status code as error.code"). Also lists X-RateLimit-* headers.
+{"case": "no key, valid body", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 302, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "no key, body not JSON", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 76, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "no key, empty body", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 67, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "bad key format", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 69, "body": "{\"error\":{\"message\":\"Missing Authentication header\",\"code\":401}}"}
+{"case": "key status, no key", "method": "GET", "path": "/api/v1/key", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 74, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "unknown route", "method": "GET", "path": "/api/v1/does-not-exist", "status": 404, "matches_shape": true, "ratelimit_headers": {}, "ms": 177, "body": "{\"error\":{\"message\":\"Not Found\",\"code\":404}}"}
+{"case": "wrong method", "method": "GET", "path": "/api/v1/chat/completions", "status": 404, "matches_shape": true, "ratelimit_headers": {}, "ms": 60, "body": "{\"error\":{\"message\":\"Not Found\",\"code\":404}}"}
+{"case": "unknown model, no key", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 66, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"cases": 8, "matching_one_error_shape": 8}
+
+Second run, 2026-12-02T06:37:38Z, same probe with the added count of replies carrying a next step (error.metadata.next_step or any metadata):
+{"case": "no key, valid body", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 67, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "no key, body not JSON", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 70, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "no key, empty body", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 59, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "bad key format", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 60, "body": "{\"error\":{\"message\":\"Missing Authentication header\",\"code\":401}}"}
+{"case": "key status, no key", "method": "GET", "path": "/api/v1/key", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 62, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"case": "unknown route", "method": "GET", "path": "/api/v1/does-not-exist", "status": 404, "matches_shape": true, "ratelimit_headers": {}, "ms": 242, "body": "{\"error\":{\"message\":\"Not Found\",\"code\":404}}"}
+{"case": "wrong method", "method": "GET", "path": "/api/v1/chat/completions", "status": 404, "matches_shape": true, "ratelimit_headers": {}, "ms": 78, "body": "{\"error\":{\"message\":\"Not Found\",\"code\":404}}"}
+{"case": "unknown model, no key", "method": "POST", "path": "/api/v1/chat/completions", "status": 401, "matches_shape": true, "ratelimit_headers": {}, "ms": 62, "body": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}"}
+{"cases": 8, "matching_one_error_shape": 8, "with_a_next_step_field": 0}
+Reading of the replies: 'body not JSON', 'empty body' and 'wrong method' get a reply on credentials or 'Not Found' instead of the real cause; 'bad key format' sent an Authorization header and got 'Missing Authentication header'; no 401/404 reply carries X-RateLimit-* headers; no reply has a metadata field.

@@ -15,23 +15,9 @@ out.mkdir(parents=True, exist_ok=True)
 DEMOS = {"walk": ["Lons", "Big Blue Bus", "Dk Bus"], "demo": ["Big Blue Bus"]}
 
 
-def pass_notice(browser):
-    """A Codespaces port shows GitHub's notice page once per session; pass it, keep its cookie."""
-    context = browser.new_context()
-    page = context.new_page()
-    page.goto(url, wait_until="domcontentloaded")
-    print(json.dumps({"notice_title": page.title(), "notice_url": page.url}), file=sys.stderr)
-    notice = page.get_by_role("button", name="Continue")
-    if notice.count():
-        notice.first.click()
-        page.wait_for_load_state("networkidle")
-    page.screenshot(path=str(out / "after-notice.png"))
-    print(json.dumps({"after_title": page.title(), "after_url": page.url,
-                      "cookies": [c["name"] for c in context.cookies()],
-                      "text": page.inner_text("body")[:300]}), file=sys.stderr)
-    state = context.storage_state()
-    context.close()
-    return state
+SKIP = {"X-Tunnel-Skip-AntiPhishing-Page": "True"}
+"""The Codespaces port forwarding (Dev Tunnels) shows a notice page to browsers once per session;
+this documented header skips it, so every timing and recording starts on the app's own page."""
 
 
 def text(page, selector):
@@ -51,10 +37,9 @@ def one(page, label, started):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
-    state = pass_notice(browser)
     if mode == "time":
         for run in range(1, 4):
-            context = browser.new_context(storage_state=state)
+            context = browser.new_context(extra_http_headers=SKIP)
             page = context.new_page()
             started = time.perf_counter()
             page.goto(url, wait_until="domcontentloaded")
@@ -64,7 +49,7 @@ with sync_playwright() as p:
             print(json.dumps(row), flush=True)
             context.close()
     else:
-        context = browser.new_context(storage_state=state, record_video_dir=str(out), record_video_size={"width": 1280, "height": 720}, viewport={"width": 1280, "height": 720})
+        context = browser.new_context(extra_http_headers=SKIP, record_video_dir=str(out), record_video_size={"width": 1280, "height": 720}, viewport={"width": 1280, "height": 720})
         page = context.new_page()
         started = time.perf_counter()
         page.goto(url, wait_until="domcontentloaded")
@@ -83,5 +68,5 @@ with sync_playwright() as p:
         mp4 = out / f"{mode}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-c:v", "libx264", "-pix_fmt", "yuv420p", str(mp4)], check=True)
         length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(mp4)], capture_output=True, text=True, check=True).stdout)
-        print(json.dumps({"mode": mode, "seconds": round(length, 2), "tasks": len(rows), "url": url, "uncut": True, "speed": "1x"}), flush=True)
+        print(json.dumps({"mode": mode, "seconds": round(length, 2), "tasks": len(rows), "url": url, "uncut": True, "speed": "1x", "notice_page": "skipped by header"}), flush=True)
     browser.close()

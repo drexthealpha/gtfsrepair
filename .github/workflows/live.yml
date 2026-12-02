@@ -21,7 +21,7 @@ jobs:
         run: |
           mkdir -p out
           curl -fs "$URL/health/readiness"
-          python measure/live_page.py "$URL" time out > out/08-ours.txt 2> out/08-notice.txt || { cat out/08-notice.txt; exit 1; }
+          python measure/live_page.py "$URL" time out > out/08-ours.txt
           python measure/live_page.py "$URL" walk out > out/18-ours.txt
           python measure/live_page.py "$URL" demo out > out/21-ours.txt
           cat out/*.txt

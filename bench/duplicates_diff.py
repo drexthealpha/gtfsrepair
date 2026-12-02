@@ -11,9 +11,10 @@ from pathlib import Path
 from types import ModuleType
 
 from gtfsrepair.repairs import duplicates
-from gtfsrepair.repairs.base import RepairContext, Report
+from gtfsrepair.repairs.base import RepairContext
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator.runner import Report
 
 
 def load(path: str) -> ModuleType:

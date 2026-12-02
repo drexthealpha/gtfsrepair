@@ -155,6 +155,7 @@ export default function Job() {
   const [rec, setRec] = React.useState<JobRecord | null>(null);
   const [events, setEvents] = React.useState<LogItem[]>([]);
   const [firstBefore, setFirstBefore] = React.useState<string | null>(null);
+  const [found, setFound] = React.useState<string | null>(null);
   const [changes, setChanges] = React.useState<Change[] | null>(null);
   const [changeCount, setChangeCount] = React.useState(0);
   const [more, setMore] = React.useState(false);
@@ -204,6 +205,7 @@ export default function Job() {
       for (const item of fresh) {
         const first = item.node === "validate" ? item.text.match(/^([\d,]+) errors/) : null;
         if (first?.[1]) setFirstBefore((had) => had ?? first[1] ?? null);
+        if (item.node === "found") setFound((had) => had ?? item.text);
         seen = item.seq;
       }
       if (fresh.length) setEvents((had) => [...had, ...fresh]);
@@ -456,6 +458,11 @@ export default function Job() {
           </CardContent>
         </Card>
       </div>
+      {found && (
+        <p id="found" className="text-muted-foreground font-mono text-sm">
+          {found}
+        </p>
+      )}
       <p className="text-lg font-medium" id="trips">
         {done && `${num(result.trips[1])} of ${num(result.trips[0])} trips kept · ${num(result.changes)} changes`}
       </p>

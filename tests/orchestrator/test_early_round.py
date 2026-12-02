@@ -9,9 +9,11 @@ from typing import Any
 import pytest
 
 from gtfsrepair.agent.nokey import NoKeyChooser
+from gtfsrepair.api.web import web_folder
 from gtfsrepair.orchestrator import graph as graph_module
 from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner
 from gtfsrepair.orchestrator.graph import Check, Graph, JobInput
+from gtfsrepair.orchestrator.refine import Progress
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
 from gtfsrepair.store.feed import FeedState
@@ -111,16 +113,16 @@ def test_small_feeds_start_the_jvm_fast(tmp_path: Path) -> None:
 def test_an_early_process_that_died_found_nothing(tmp_path: Path) -> None:
     blobs = BlobStore(tmp_path / "blobs")
     feed = FeedState.unpack(make_feed(tmp_path / "feed.zip", **OVERLAP), blobs)
-    ahead = graph_module.EarlyProcess(blobs.root, graph_module.Progress(files=feed.files), 1)
+    ahead = graph_module.EarlyProcess(blobs.root, Progress(files=feed.files), 1)
     ahead.process.kill()
     ahead.process.join()
-    assert ahead.result() is None
+    assert ahead.result(lambda _text: None) is None
 
 
 def test_once_the_report_is_known_only_its_families_run(tmp_path: Path) -> None:
     graph = build(tmp_path, by_content({BLOCK: 1}, {}))
     feed = FeedState.unpack(make_feed(tmp_path / "f.zip", **OVERLAP), graph.blobs)
-    progress = graph_module.Progress(files=feed.files)
+    progress = Progress(files=feed.files)
     assert graph._early(progress, lambda: frozenset({"duplicate_key"})).moved == []
     assert graph._early(progress, lambda: frozenset({BLOCK})).moved == ["blocks"]
 
@@ -138,3 +140,17 @@ def test_a_pinned_feed_already_stored_is_not_downloaded_again(
     graph.job.upload_sha256, graph.job.sha256 = "", digest
     graph.job.feed_url = "https://example.com/feed.zip"
     assert graph._fetch().data["zip"] == digest
+
+
+def test_the_first_cited_change_shows_before_the_verdict(tmp_path: Path) -> None:
+    build(tmp_path, by_content({BLOCK: 1}, {})).run()
+    lines = Database(tmp_path / "a.db").events("j_early")
+    nodes = [line.node for line in lines]
+    said = lines[nodes.index("found")].text
+    assert said.startswith("1 cited changes, first trips.txt row ")
+    assert said.endswith(f"({BLOCK})")
+    assert nodes.index("found") < nodes.index("deliver")
+
+
+def test_the_warm_up_runs_on_the_bundled_tiny_feed() -> None:
+    graph_module.warm(web_folder() / "warm.zip")

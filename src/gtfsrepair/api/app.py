@@ -9,6 +9,7 @@ import os
 import secrets
 import sys
 import tempfile
+import threading
 import time
 import uuid
 from collections.abc import AsyncIterator, Sequence
@@ -47,6 +48,7 @@ from gtfsrepair.errors import (
     UnauthorizedError,
 )
 from gtfsrepair.http.client import make_client, require_address
+from gtfsrepair.orchestrator.graph import warm
 from gtfsrepair.orchestrator.queue import Queue, size_class
 from gtfsrepair.orchestrator.remote import SIGNATURE_HEADER, signature_ok
 from gtfsrepair.protocol import Checkpoint, JobRequest, JobStatus
@@ -554,6 +556,7 @@ def main() -> int:
     setup_logging()
     port = int(os.environ.get("PORT") or 8080)
     app = make_app()
+    threading.Thread(target=warm, args=(web_folder() / "warm.zip",), daemon=True).start()
     gc.collect()
     gc.freeze()
     uvicorn.run(app, host="0.0.0.0", port=port, log_config=None, access_log=False)  # noqa: S104

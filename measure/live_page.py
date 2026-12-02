@@ -1,6 +1,7 @@
 """BEAT-rev7 rows 8, 18 and 21 on the live app, in headless Chromium (Playwright).
 
-time: seconds from opening the page to the first output (the errors before) and to the verdict
+time: seconds from opening the page to the first output (the first cited change, or the errors before
+      when no change is found first) and to the verdict
       (the errors after), on the Big Blue Bus demo; 3 runs, each in a fresh context.
 walk: one uncut recording at 1x of the three demo feeds, each to its verdict.
 demo: one uncut recording at 1x of one feed (Big Blue Bus) from the click to its verdict.
@@ -26,11 +27,12 @@ def text(page, selector):
 
 def one(page, label, started):
     page.get_by_role("button", name=label).first.click()
-    page.wait_for_function("() => { const b = document.querySelector('#before'); return b && b.textContent.trim() && b.textContent.trim() !== '…'; }", timeout=600000)
+    page.wait_for_function("() => { const f = document.querySelector('#found'); const b = document.querySelector('#before'); const t = (e) => e && e.textContent.trim() && e.textContent.trim() !== '…'; return t(f) || t(b); }", timeout=600000)
     first = time.perf_counter() - started
+    shown = page.eval_on_selector("body", "b => { const f = b.querySelector('#found'); return f ? f.textContent.trim() : 'errors before'; }")
     page.wait_for_function("() => { const a = document.querySelector('#after'); return a && a.textContent.trim() && a.textContent.trim() !== '…'; }", timeout=600000)
     verdict = time.perf_counter() - started
-    return {"feed": label, "first_output_s": round(first, 2), "verdict_s": round(verdict, 2),
+    return {"feed": label, "first_output_s": round(first, 2), "first_output": shown, "verdict_s": round(verdict, 2),
             "before": text(page, "#before"), "after": text(page, "#after"), "trips": text(page, "#trips"),
             "footer": text(page, "footer")[:160]}
 

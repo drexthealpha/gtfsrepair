@@ -67,7 +67,7 @@ def test_upload_is_repaired(done: dict[str, Any]) -> None:
 
 def test_pages_and_files(live: TestClient, done: dict[str, Any]) -> None:
     job = done["job_id"]
-    assert "Verify this certificate" in live.get(f"/jobs/{job}").text
+    assert 'data-page="job"' in live.get(f"/jobs/{job}").text
     assert live.get(f"/jobs/{job}/trace").status_code == 200
     assert live.get("/").status_code == 200
     assert live.get(f"/api/jobs/{job}/files/output.zip").content[:2] == b"PK"

@@ -19,6 +19,7 @@ import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import Future
+from concurrent.futures import TimeoutError as Waiting
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from multiprocessing.connection import Connection
@@ -37,6 +38,7 @@ from gtfsrepair.orchestrator.refine import (
     apply_family,
     case_to_json,
     decision_for,
+    read_outcome,
     write_outcome,
 )
 from gtfsrepair.protocol import JobResult, JobStatus
@@ -70,6 +72,8 @@ POLL_S = 0.2
 START = "fork" if sys.platform == "linux" else "spawn"
 """How the early process starts: a fork has the modules loaded already, a spawn imports them."""
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
+SAY_S = 0.05
+"""How often the wait for the input's report looks for the early families' line."""
 NEEDS = {
     "shapes": ("shapes.txt", "shape_dist_traveled"),
     "stop_distances": ("stop_times.txt", "shape_dist_traveled"),
@@ -155,6 +159,8 @@ class Graph:
         if fresh and first is None:
             first = _background(partial(self._validate, progress.files, size))
         work = first.result if first else partial(self._validate, progress.files, size)
+        if first is not None and ahead is not None:
+            work = partial(self._wait_saying, first, ahead)
         before = job.run(0, "validate", work)
         job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         early = None
@@ -162,7 +168,7 @@ class Graph:
             needed = set(before["errors"]) & EARLY_CODES
             if needed:
                 ahead.tell(frozenset(needed))
-                early = ahead.result()
+                early = ahead.result(partial(job.say, "found"))
             else:
                 ahead.stop()
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
@@ -250,6 +256,27 @@ class Graph:
 
         return _background(work)
 
+    def _wait_saying(self, first: Future[NodeOutput], ahead: Ahead) -> NodeOutput:
+        """Wait for the input's report; meanwhile show what the early families found."""
+        while True:
+            try:
+                return first.result(timeout=SAY_S)
+            except Waiting:
+                ahead.heard(partial(self.nodes.say, "found"))
+
+    def _first_found(self, early: Early) -> str:
+        """Say how many cited changes the early families found, and where the first is."""
+        rows = [
+            row
+            for name, found, _ in early.steps
+            if name in early.moved
+            for row in read_outcome(self.blobs.path(found.data["outcome"]))[1]
+        ]
+        if not rows:
+            return ""
+        first = rows[0]
+        return f"{len(rows):,} cited changes, first {first.file} row {first.row} ({first.code})"
+
     def _early_repair(self, name: str, files: dict[str, str]) -> NodeOutput:
         """Run one early family as if every code it answers were in the report; no choices."""
         codes = sorted(set().union(*(CODES[item] for item in EARLY)))
@@ -290,14 +317,22 @@ class Graph:
         """Start the early families: in a low-priority process with the real validator."""
         if self.check is run_validator:
             return EarlyProcess(self.blobs.root, progress, size)
-        return EarlyThread(_background(partial(self._early_checked, progress, size)))
+        lines: list[str] = []
+        work = partial(self._early_checked, progress, size, lambda: None, lines.append)
+        return EarlyThread(_background(work), lines)
 
     def _early_checked(
-        self, progress: Progress, size: int, told: Told = lambda: None
+        self,
+        progress: Progress,
+        size: int,
+        told: Told = lambda: None,
+        found: Callable[[str], None] = lambda _text: None,
     ) -> Early | None:
         """Run the early families, then validate their output at once: None when nothing moved."""
         started = time.monotonic()
         early = self._early(progress, told)
+        if early.moved:
+            found(self._first_found(early))
         if not early.moved:
             return None
         repaired = time.monotonic() - started
@@ -601,8 +636,11 @@ class Ahead(Protocol):
     def tell(self, codes: frozenset[str]) -> None:
         """Pass the early codes of the input's report."""
 
-    def result(self) -> Early | None:
-        """Wait for them and return what they found."""
+    def heard(self, say: Callable[[str], None]) -> None:
+        """Pass on the line they sent once their changes were found, if it came."""
+
+    def result(self, say: Callable[[str], None]) -> Early | None:
+        """Wait for them and return what they found; pass on their line on the way."""
 
     def stop(self) -> None:
         """Stop them: the report does not need them."""
@@ -613,13 +651,22 @@ class EarlyThread:
     """The early families on a thread, for a check that is not the real validator."""
 
     future: Future[Early | None]
+    lines: list[str]
 
     def tell(self, codes: frozenset[str]) -> None:
         """The thread runs every family it can."""
 
-    def result(self) -> Early | None:
+    def heard(self, say: Callable[[str], None]) -> None:
+        """Pass on the thread's line once."""
+        while self.lines:
+            text = self.lines.pop(0)
+            if text:
+                say(text)
+
+    def result(self, say: Callable[[str], None]) -> Early | None:
         """Wait for the thread."""
         found: Early | None = self.future.result()
+        self.heard(say)
         return found
 
     def stop(self) -> None:
@@ -633,6 +680,7 @@ class EarlyProcess:
 
     def __init__(self, root: Path, progress: Progress, size: int) -> None:
         context: Any = multiprocessing.get_context(START)
+        self.final: tuple[Early | None] | None = None
         self.pipe, child = context.Pipe(duplex=False)
         inbox, self.outbox = context.Pipe(duplex=False)
         args = (child, inbox, str(root), progress.to_json(), size)
@@ -646,16 +694,33 @@ class EarlyProcess:
         with contextlib.suppress(OSError):
             self.outbox.send(codes)
 
-    def result(self) -> Early | None:
+    def heard(self, say: Callable[[str], None]) -> None:
+        """Pass on the process's line if it is waiting; keep its result for result()."""
+        while self.final is None and self.pipe.poll():
+            self._read(say)
+
+    def _read(self, say: Callable[[str], None]) -> None:
+        try:
+            kind, value = self.pipe.recv()
+        except EOFError:
+            self.final = (None,)
+            return
+        if kind == "found":
+            if value:
+                say(value)
+            return
+        self.final = (cast(Early | None, value),)
+
+    def result(self, say: Callable[[str], None]) -> Early | None:
         """Wait for the process. One that died found nothing: the rounds then run the same
         families on the report, and any error they raise is the job's."""
-        while not self.pipe.poll(POLL_S):
-            if not self.process.is_alive() and not self.pipe.poll():
-                self.process.join()
-                return None
-        found = self.pipe.recv()
+        while self.final is None:
+            if self.pipe.poll(POLL_S):
+                self._read(say)
+            elif not self.process.is_alive() and not self.pipe.poll():
+                self.final = (None,)
         self.process.join()
-        return cast(Early | None, found)
+        return self.final[0]
 
     def stop(self) -> None:
         """Stop the process and the validator it may have started."""
@@ -684,4 +749,19 @@ def _early_child(
             heard.append(inbox.recv())
         return heard[0] if heard else None
 
-    pipe.send(graph._early_checked(Progress.from_json(files), size, told))
+    def found(text: str) -> None:
+        pipe.send(("found", text))
+
+    early = graph._early_checked(Progress.from_json(files), size, told, found)
+    pipe.send(("done", early))
+
+
+def warm(feed_zip: Path) -> None:
+    """Validate a tiny feed and run the early families on it once, so the first job after a
+    start does not pay for cold files, a cold JVM and first imports."""
+    with tempfile.TemporaryDirectory() as work:
+        blobs = BlobStore(Path(work))
+        feed = FeedState.unpack(feed_zip, blobs)
+        run_validator(feed, limits_for(feed_zip.stat().st_size))
+        graph = Graph(JobInput("warm"), cast(NodeRunner, None), blobs, cast(Chooser, None))
+        graph._early(Progress(files=feed.files))

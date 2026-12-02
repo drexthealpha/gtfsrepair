@@ -39,7 +39,10 @@ jobs:
         with: { node-version: "24" }
       - run: npm ci && npm run build
       - name: the committed pages are the build of ui/
-        run: git diff --exit-code web
+        run: git add -A web && git diff --cached --exit-code --stat web
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: web-build, path: web }
       - run: npm run lint
       - run: npm run typecheck
   docs:

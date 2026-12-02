@@ -1,0 +1,26 @@
+name: server
+# Health of the live server at the repository variable AGENT37_PUBLIC_URL, every 30 minutes.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+permissions:
+  contents: read
+jobs:
+  health:
+    if: vars.AGENT37_PUBLIC_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: three health endpoints
+        env: { URL: "${{ vars.AGENT37_PUBLIC_URL }}" }
+        run: |
+          mkdir -p out
+          for path in liveliness readiness models; do
+            code=$(curl -s -o out/$path.json -w '%{http_code} %{time_total}' --max-time 20 "$URL/health/$path")
+            echo "$(date -u +%FT%TZ) $path $code" | tee -a out/health.txt
+          done
+          ! grep -v ' 200 ' out/health.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: health, path: out, retention-days: 90 }

@@ -5,6 +5,9 @@ on:
       large:
         description: also run the national feeds
         default: "true"
+      url:
+        description: address of a running app; empty starts one on the runner
+        default: ""
   schedule:
     - cron: "0 6 * * 1"
 permissions:
@@ -26,7 +29,8 @@ jobs:
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && df -h /
       - env:
           LARGE: ${{ inputs.large || 'true' }}
-          BENCH_HOST: GitHub runner, 4 vCPU 16 GB
+          URL: ${{ inputs.url }}
+          BENCH_HOST: ${{ inputs.url && 'Agent37, 4 vCPU 8 GB' || 'GitHub runner, 4 vCPU 16 GB' }}
           BENCH_HEAP: 12g
           GTFSREPAIR_JOBS_PER_DAY: "1000"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -34,9 +38,12 @@ jobs:
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
           CLAUDE_CAP_SHARES: "20"
         run: |
-          python -m gtfsrepair.api.app > app.log &
-          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/readiness && break; sleep 1; done
-          python -m bench.bench --url http://127.0.0.1:8080 --out out/bench.json $([ "$LARGE" = true ] && echo --large)
+          if [ -z "$URL" ]; then
+            URL=http://127.0.0.1:8080
+            python -m gtfsrepair.api.app > app.log &
+            for i in $(seq 60); do curl -fs $URL/health/readiness && break; sleep 1; done
+          fi
+          python -m bench.bench --url "$URL" --out out/bench.json $([ "$LARGE" = true ] && echo --large)
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: bench, path: out }

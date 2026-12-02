@@ -29,7 +29,7 @@ jobs:
       - name: load
         env:
           URL: ${{ inputs.url }}
-          BENCH_HOST: GitHub runner, 4 vCPU 16 GB
+          BENCH_HOST: ${{ inputs.url && 'Agent37, 4 vCPU 8 GB' || 'GitHub runner, 4 vCPU 16 GB' }}
           GTFSREPAIR_JOBS_PER_DAY: "1000"
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}

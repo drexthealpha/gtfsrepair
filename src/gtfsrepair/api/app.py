@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import os
@@ -551,6 +552,8 @@ def main() -> int:
     setup_logging()
     port = int(os.environ.get("PORT") or 8080)
     app = make_app()
+    gc.collect()
+    gc.freeze()
     uvicorn.run(app, host="0.0.0.0", port=port, log_config=None, access_log=False)  # noqa: S104
     return 0
 

@@ -33,6 +33,7 @@ WAIT_S = 600.0
 DOCKER = shutil.which("docker") or "docker"
 RUNS = "https://github.com/drexthealpha/gtfsrepair/actions/runs/"
 ARCHIVE = "-XX:SharedArchiveFile=/opt/validator/cli.jsa"
+FOUR = "4 threads"
 CONTROLS = {
     "alone, 768m heap": ("-Xmx768m",),
     "alone, 768m heap, C1, serial GC, class archive": (
@@ -42,6 +43,7 @@ CONTROLS = {
         ARCHIVE,
     ),
     "alone, 2g heap, class archive": ("-Xmx2g", ARCHIVE),
+    "alone, 2g heap, class archive, 4 threads": ("-Xmx2g", ARCHIVE, FOUR),
 }
 """Controls, not results: the validator alone with the product's start options, one change each."""
 Row = dict[str, Any]
@@ -75,8 +77,10 @@ def errors_of(report: Row) -> dict[str, int]:
 def validator_alone(container: str, name: str, options: tuple[str, ...] = ("-Xmx2g",)) -> Row:
     """Run the BEAT-rev7 command inside the container on the copied zip."""
     out = f"/feeds/alone-{name}-{len(options)}"
-    command = [DOCKER, "exec", container, "java", *options, "-jar", JAR]
-    command += ["-i", f"/feeds/{name}.zip", "-o", out, "-t", "2", "-svu"]
+    threads = "4" if FOUR in options else "2"
+    java = [item for item in options if item != FOUR]
+    command = [DOCKER, "exec", container, "java", *java, "-jar", JAR]
+    command += ["-i", f"/feeds/{name}.zip", "-o", out, "-t", threads, "-svu"]
     started = time.monotonic()
     done = subprocess.run(command, capture_output=True, check=False)  # noqa: S603
     seconds = time.monotonic() - started

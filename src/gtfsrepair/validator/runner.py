@@ -34,6 +34,8 @@ JAR_LOCK = threading.Lock()
 """Two validations of one job start together; one download serves both."""
 KILLED = 137
 OOM_TEXT = "java.lang.OutOfMemoryError"
+THREADS = min(os.cpu_count() or 2, 4)
+"""The validator's -t: the cores of the host, up to 4 (the box has 4 vCPU)."""
 SMALL_FEED_BYTES = 10_000_000
 """Below this size the C1 compiler and serial GC win; above it the default compilers win.
 
@@ -125,9 +127,9 @@ def limits_for(zip_bytes: int) -> ValidatorLimits:
         return ValidatorLimits(heap, threads=4)
     small, national = 40_000_000, 320_000_000
     if zip_bytes < SMALL_FEED_BYTES:
-        return ValidatorLimits("768m", fast_start=True)
+        return ValidatorLimits("768m", threads=THREADS, fast_start=True)
     if zip_bytes < small:
-        return ValidatorLimits("2g")
+        return ValidatorLimits("2g", threads=THREADS)
     if zip_bytes < national:
         return ValidatorLimits("3g")
     return ValidatorLimits("5g")

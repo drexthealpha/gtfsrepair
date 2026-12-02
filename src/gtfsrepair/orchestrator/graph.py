@@ -13,6 +13,7 @@ import json
 import multiprocessing
 import os
 import signal
+import sys
 import tempfile
 import threading
 from collections.abc import Callable
@@ -53,6 +54,8 @@ FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 CODES = {item.name: item.codes for item in FAMILIES}
 EARLY = ("shapes", "stop_distances", "timepoints", "currency", "blocks")
 POLL_S = 0.2
+START = "fork" if sys.platform == "linux" else "spawn"
+"""How the early process starts: a fork has the modules loaded already, a spawn imports them."""
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
 NEEDS = {
     "shapes": ("shapes.txt", "shape_dist_traveled"),
@@ -592,7 +595,7 @@ class EarlyProcess:
     stops the process and its validator at once."""
 
     def __init__(self, root: Path, progress: Progress, size: int) -> None:
-        context = multiprocessing.get_context("spawn")
+        context: Any = multiprocessing.get_context(START)
         self.pipe, child = context.Pipe(duplex=False)
         inbox, self.outbox = context.Pipe(duplex=False)
         args = (child, inbox, str(root), progress.to_json(), size)

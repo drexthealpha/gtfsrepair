@@ -292,5 +292,5 @@ def test_a_feed_between_20_and_40_mb_starts_the_jvm_as_usual(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("GTFSREPAIR_HEAP", raising=False)
-    assert limits_for(30_000_000) == ValidatorLimits("2g")
+    assert limits_for(30_000_000) == ValidatorLimits("2g", threads=runner.THREADS)
     assert limits_for(1_000_000).fast_start

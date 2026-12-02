@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium && sudo apt-get install -yq ffmpeg
       - env: { URL: "${{ inputs.url }}" }
         run: |
           mkdir -p out

@@ -123,3 +123,18 @@ def test_once_the_report_is_known_only_its_families_run(tmp_path: Path) -> None:
     progress = graph_module.Progress(files=feed.files)
     assert graph._early(progress, lambda: frozenset({"duplicate_key"})).moved == []
     assert graph._early(progress, lambda: frozenset({BLOCK})).moved == ["blocks"]
+
+
+def test_a_pinned_feed_already_stored_is_not_downloaded_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    graph = build(tmp_path, by_content({}, {}))
+    digest = graph.job.upload_sha256
+
+    def no_download(*_args: object) -> None:
+        raise AssertionError
+
+    monkeypatch.setattr(graph_module, "download", no_download)
+    graph.job.upload_sha256, graph.job.sha256 = "", digest
+    graph.job.feed_url = "https://example.com/feed.zip"
+    assert graph._fetch().data["zip"] == digest

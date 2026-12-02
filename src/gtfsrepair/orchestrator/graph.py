@@ -197,6 +197,8 @@ class Graph:
     def _fetch(self) -> NodeOutput:
         if self.job.upload_sha256:
             digest = self.job.upload_sha256
+        elif self.job.sha256 and self.blobs.has(self.job.sha256):
+            digest = self.job.sha256
         else:
             with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
                 part = download(self.job.feed_url, Path(work) / "feed.zip", MAX_FEED_BYTES)

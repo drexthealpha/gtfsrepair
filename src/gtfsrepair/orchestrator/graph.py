@@ -106,6 +106,7 @@ class Early:
     after: NodeOutput = field(default_factory=lambda: NodeOutput({}))
     checked: NodeOutput = field(default_factory=lambda: NodeOutput({}))
     seconds: tuple[float, float] = (0.0, 0.0)
+    facts: dict[tuple[str, ...], FeedFacts] = field(default_factory=dict)
 
 
 def run_validator(feed: FeedState, limits: ValidatorLimits) -> Report:
@@ -298,7 +299,11 @@ class Graph:
         if not early.moved:
             return None
         repaired = time.monotonic() - started
-        early.after = self._validate(early.progress.files, size)
+        checking = _background(partial(self._validate, early.progress.files, size))
+        self._facts(progress.files)
+        self._facts(early.progress.files)
+        early.facts = dict(self.known_facts)
+        early.after = checking.result()
         early.seconds = (round(repaired, 2), round(time.monotonic() - started, 2))
         return early
 
@@ -308,6 +313,7 @@ class Graph:
         Every family that changed a row must answer a code of the input's report.
         """
         after = early.after.data
+        self.known_facts.update(early.facts)
         if not all(CODES[name] & set(report["errors"]) for name in early.moved):
             return False
         if _worse(report, after) or _in_scope(after, report) >= _in_scope(report, report):

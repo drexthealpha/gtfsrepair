@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"block_trips_with_overlapping_stop_times\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#block_trips_with_overlapping_stop_times-rule\", \"text\": \"Trips with the same block id have overlapping stop times.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies the block to which the trip belongs. A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id. A block_id may have trips with different service days, making distinct blocks. See the example below. To provide in-seat transfers information, transfers of transfer_type 4 should be provided instead.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"block_id ID Optional\"}], \"question\": \"Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\", \"file\": \"trips.txt\", \"field\": \"block_id\", \"wrong_value\": \"16-1\", \"rows_with_it\": 1, \"facts\": {\"block_id\": \"16-1\", \"trips_in_block\": \"10\", \"block_by_start_time\": \"CA_LA_ROCHELLE:VehicleJourney:C3527896 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 06:55 to 07:16; CA_LA_ROCHELLE:VehicleJourney:C3527892 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:14 to 07:46; CA_LA_ROCHELLE:VehicleJourney:C3527902 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:16 to 07:44; CA_LA_ROCHELLE:VehicleJourney:C3527893 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:44 to 08:16; CA_LA_ROCHELLE:VehicleJourney:C3527903 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:46 to 08:14; CA_LA_ROCHELLE:VehicleJourney:C3527889 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 08:14 to 08:46; CA_LA_ROCHELLE:VehicleJourney:C3527904 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 08:16 to 08:44; CA_LA_ROCHELLE:VehicleJourney:C3527905 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 08:46 to 09:14\"}, \"candidates\": [{\"choice\": 0, \"label\": \"move trip CA_LA_ROCHELLE:VehicleJourney:C3527889, route CA_LA_ROCHELLE:Line:16, 08:14 to 08:46\", \"evidence\": \"overlaps 2 trips of the block; 9 other trips share its route; it does start where the trip before it ends; it does not end where the trip after it starts\"}, {\"choice\": 1, \"label\": \"move trip CA_LA_ROCHELLE:VehicleJourney:C3527904, route CA_LA_ROCHELLE:Line:16, 08:16 to 08:44\", \"evidence\": \"overlaps 1 trips of the block; 9 other trips share its route; it does not start where the trip before it ends; it does not end where the trip after it starts\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The block's trips look like two interleaved chains. One chain is 06:55-07:16, 07:16-07:44, 07:44-08:16, 08:16-08:44. The other is 07:14-07:46, 07:46-08:14, 08:14-08:46, 08:46-09:14.\n\nEach chain links end to end: 06:55-07:16 leads to 07:16-07:44, then 07:44-08:16, then 08:16-08:44. In the second chain, 07:14-07:46 leads to 07:46-08:14, then 08:14-08:46, then 08:46-09:14.\n\nThe trips C3527896 (06:55-07:16) and C3527892 (07:14-07:46) overlap, so these two cannot be consecutive in one chain. Chain A would be 3527896, 3527902, 3527893, 3527904, which ends at 08:44. Chain B would be 3527892, 3527903, 3527889, 3527905. These have the following times:\n- 3527892 runs 07:14-07:46.\n- 3527903 runs 07:46-08:14.\n- 3527889 runs 08:14-08:46.\n- 3527905 runs 08:46-09:14.\n\nChain B is consistent. Chain A is also consistent: 3527896 ends 07:16, 3527902 runs 07:16-07:44, 3527893 runs 07:44-08:16, and 3527904 runs 08:16-08:44.\n\nThe block has 10 trips, but only 8 are listed. The two unseen trips could be before 06:55 or after 09:14.\n\nEither way, the block needs two vehicles, so one chain has to move. Moving a single trip does not fully fix this. Candidate 0 (3527889) overlaps 2 trips: 3527893 (07:44-08:16) and 3527904 (08:16-08:44). Moving it leaves chain B with a gap, but the chains are still mixed, with 3527903 ending 08:14 and 3527905 starting 08:46. Chain A is then 3527904 ending 08:44 and 3527905 starting 08:46, which works.\n\nCandidate 1 (3527904) overlaps 1 trip, which is 3527889 (08:14-08:46). Without it, the remaining trips still overlap each other: 3527893 (07:44-08:16) and 3527889 (08:14-08:46) still overlap. So moving 3527904 does not resolve all overlaps.\n\nMoving 3527889 removes both of its overlaps. The remaining trips then chain properly, since 3527903 ends 08:14 and 3527904 starts 08:16, with no overlap. Candidate 0 is the better choice.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01FSN4y5gFkgr9QqpsBtgoPy",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Trip C3527889 overlaps two trips in the block. Moving it removes both overlaps, whereas moving C3527904 would leave the C3527893/C3527889 overlap in place.",
+     "confidence": "medium"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1878,
+   1021
+  ],
+  "request_id": "req_011Chbw82sYbn4q1wCxsd8bf"
+ }
+}

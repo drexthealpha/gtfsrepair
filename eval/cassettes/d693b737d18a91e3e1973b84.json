@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Union / Albert' is at 0, 0. Which place is its own?\n0: 44.227200, -76.499890\n1: 44.226870, -76.502330"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The facts don't tell the two candidates apart. The stop is listed at 0, 0, which is a placeholder and gives no location. Both candidates are in the same area, which is Kingston, Ontario. Union and Albert streets are there. The two points are about 170 m apart. I have no other information on which one is the intersection of Union and Albert, so this is a guess and the agency should decide.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_012pv1A7FArzFC31Kdqso6Ak",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop's current coordinates are 0,0, so they give no hint. Both candidates are in Kingston near Union St, and nothing in the data separates them. This is a guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   621,
+   271
+  ],
+  "request_id": "req_011ChbwnLksezBEf7Rk7U6Li"
+ }
+}

@@ -1,0 +1,95 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of translations.txt share one primary key but differ. Which row is right?\", \"file\": \"translations.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'table_name': 'stop_times', 'field_name': 'stop_headsign', 'language': 'en', 'field_value': ''}\", \"columns_that_differ\": \"translation\", \"header\": \"table_name,field_name,field_value,language,translation\", \"rows\": \"row 531: stop_times,stop_headsign,,en,ARCS-chuo | row 535: stop_times,stop_headsign,,en,Nagano Sta. 「Via.Nisski」 | row 539: stop_times,stop_headsign,,en,Suzaka Sta.「Sinshu Medical Center」 | row 541: stop_times,stop_headsign,,en,Suzaka Sta.「Via Sinshu Medical Center」\", \"rows_next_to_them\": \"row 530: stop_times,stop_headsign,アークス中央,en,ARCS-chuo「Mizuno Museum」 | row 532: stop_times,stop_headsign,長野駅東口（日赤 経由）,en,Nagano Sta. 「Via Nisseki」 | row 534: stop_times,stop_headsign,長野駅東口（日赤 経由）,en,Nagano Sta. 「Via. Mizuno Museum/Nisski」 | row 536: stop_times,stop_headsign,長野駅東口（日赤 経由）,en,Nagano Sta. 「Via.Nisski」 | row 538: stop_times,stop_headsign,須坂駅（信州医療センター 経由）,en,Suzaka Sta.「Via Aeon Mall Suzaka/Sinshu Medical Center」 | row 540: stop_times,stop_headsign,須坂駅,en,Suzaka Sta. | row 540: stop_times,stop_headsign,須坂駅,en,Suzaka Sta. | row 542: stop_times,stop_headsign,須坂駅,en,Suzaka Sta.「Via Aeon Mall Suzaka」\", \"related_rows\": \"row 476: stop_times,stop_headsign,柳原（平林 経由）,en,Yanagihara「Via hirabayashi」 | row 477: stop_times,stop_headsign,柳原,en,Yanagihara | row 478: stop_times,stop_headsign,柳原（平林・市民病院 経由）,en,Yanagihara「Via  hirabayashi/Nagano municipal hospital」 | row 479: stop_times,stop_headsign,柳原（市民病院 経由）,en,Yanagihara「Via  Nagano municipal hospital」 | row 480: stop_times,stop_headsign,長野駅（平林 経由）,en,Nagano Sta.「Via hirabayashi」 | row 481: stop_times,stop_headsign,長野駅,en,Nagano Sta. | row 482: stop_times,stop_headsign,長野駅（市民病院・平林 経由）,en,Nagano Sta. 「Via  Nagano municipal hospital/Hirabayashi」 | row 483: stop_times,stop_headsign,長野駅（平林 経由）,en,Nagano Sta. 「Via  Hirabayashi」\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 531\", \"evidence\": \"translation=ARCS-chuo (in 2 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 535\", \"evidence\": \"translation=Nagano Sta. 「Via.Nisski」 (in 2 rows of the file)\"}, {\"choice\": 2, \"label\": \"keep row 539\", \"evidence\": \"translation=Suzaka Sta.「Sinshu Medical Center」 (in 1 rows of the file)\"}, {\"choice\": 3, \"label\": \"keep row 541\", \"evidence\": \"translation=Suzaka Sta.「Via Sinshu Medical Center」 (in 3 rows of the file)\"}, {\"choice\": 4, \"label\": \"keep row 543\", \"evidence\": \"translation=Suzaka Sta. (in 3 rows of the file)\"}, {\"choice\": 5, \"label\": \"keep row 545\", \"evidence\": \"translation=Nagano Sta. (in 3 rows of the file)\"}, {\"choice\": 6, \"label\": \"keep row 550\", \"evidence\": \"translation=Watauchi Sta. (in 2 rows of the file)\"}, {\"choice\": 7, \"label\": \"keep row 552\", \"evidence\": \"translation=Nagano Sta.East Exit (in 2 rows of the file)\"}, {\"choice\": 8, \"label\": \"keep row 558\", \"evidence\": \"translation=Nagano Sta. East Exit (in 2 rows of the file)\"}, {\"choice\": 9, \"label\": \"keep row 566\", \"evidence\": \"translation=Suzaka　Sta. (in 2 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The key has an empty field_value, so the duplicated rows can't be told apart by their key. The rows next to them show that each translation belongs to a specific Japanese field_value, but those values are blank in the duplicates. Many different translations share this one key, so no candidate is clearly the right one.\n\nThe right fix is probably to restore each row's original field_value. That is not one of the choices. The options only let me keep a single row, so I can't pick one with any confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01VRg5MEKAvPAeBwFLYK23jS",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 4,
+     "reason": "The key has an empty field_value, and the duplicates carry many different translations. The facts don't show which one is correct. Keeping the generic \"Suzaka Sta.\" row is a guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   2344,
+   294
+  ],
+  "request_id": "req_011ChbvprnqypX8dXCgpNAeM"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'TOUL - THEATRE DU MOULIN' is at 0, 0. Which place is its own?\n0: 27.140959, -3.404569\n1: 48.671417, 5.892026"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Toul is a town in Lorraine, France, at about 48.67°N, 5.89°E. Candidate 1 (48.671417, 5.892026) matches that. Candidate 0 (27.14, -3.40) is in the Sahara, in Algeria or Mali, so it can't be Toul. The stop's current coordinates of 0, 0 are a placeholder for missing data.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01BQShehgT9ALxbXXKqL86Yu",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Toul is in Lorraine, France (~48.67N, 5.89E), which matches candidate 1. Candidate 0 is in the Sahara.",
+     "confidence": "high"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   632,
+   268
+  ],
+  "request_id": "req_011Chbvhb9ZNxf7KoHKrBQVS"
+ }
+}

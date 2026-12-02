@@ -1,0 +1,88 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop 'Walldorf, Melkerser Straße' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0.000054000000\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"040006000801\", \"stop_name\": \"Walldorf, Melkerser Straße\"}, \"candidates\": [{\"choice\": 0, \"label\": \"50.605766, 10.380049\", \"evidence\": \"the place of stop de:16066:2200121::220012100, which has the same name\"}, {\"choice\": 1, \"label\": \"50.606103, 10.380441\", \"evidence\": \"the place of stop de:16066:2200121::220012101, which has the same name\"}, {\"choice\": 2, \"label\": \"50.607538, 10.389841\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The stop has a wrong latitude of 0.000054, so its real position is unknown. There are three candidates.\n\nCandidates 0 and 1 come from two same-name stops, which are probably the two directions of the same street stop. They are about 50 m apart. Candidate 2 is interpolated between the neighboring stops by scheduled time, and it lies about 0.009° of longitude (roughly 650 m) away from the other two. A stop named \"Melkerser Straße\" should sit near other stops of that name, so the interpolated position looks less likely.\n\nNothing in the facts separates candidate 0 from candidate 1. The stop_id 040006000801 doesn't map clearly to either ID ending (…00 or …01). The \"01\" suffix might loosely match the \"…801\" ending, but that is weak evidence. So I'm choosing candidate 1 with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_017Nj3MNnASfPuzaEmnUHbXp",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Same-name stops are the best evidence, but candidates 0 and 1 cannot be told apart. They are probably the two platforms of one stop. Candidate 2 is far from both, so it is less likely. The \"01\" ID suffix is a weak hint toward candidate 1.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1223,
+   461
+  ],
+  "request_id": "req_011ChbvsBGPwPJtDFGdCDtJ7"
+ }
+}

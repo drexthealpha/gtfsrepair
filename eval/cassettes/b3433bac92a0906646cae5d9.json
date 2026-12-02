@@ -1,0 +1,88 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Zella-Mehlis, Rathausplatz' is at 0, 0. Which place is its own?\n0: 50.655797, 10.664371\n1: 50.656027, 10.663389\n2: 50.657017, 10.663112"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The stop's feed coordinates are 0, 0, so they give no way to tell the candidates apart. Zella-Mehlis is in Thuringia at about 50.65 N, 10.66 E, and all three candidates sit in that area, a few hundred meters from each other.\n\nNothing in the facts points to one candidate over the others. I'll pick one and mark the confidence low so the agency decides.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_019rqvwJwCfYdiX9rgWy3znZ",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The stop's coordinates are 0,0, so there is no reference point. All three candidates are in Zella-Mehlis and a few hundred meters apart. Nothing separates them, so this is a guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   649,
+   285
+  ],
+  "request_id": "req_011ChbvXb9XgkFtbTu8yShuF"
+ }
+}

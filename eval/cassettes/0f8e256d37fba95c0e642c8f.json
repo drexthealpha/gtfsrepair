@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop '上向田' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"1500_01\", \"stop_name\": \"上向田\"}, \"candidates\": [{\"choice\": 0, \"label\": \"36.711004, 136.910006\", \"evidence\": \"the place of stop 1500_02, which has the same name\"}, {\"choice\": 1, \"label\": \"36.710718, 136.914819\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "两个候选坐标相距约 400 米(经度差 0.0048°)。\n\n候选 0 是同名站 1500_02 的坐标。同名站通常是同一条线路上相反方向的站点,位置一般在几十米以内。候选 0 正好符合这个特征。\n\n候选 1 是按发车时刻插值得到的位置,精度较低。\n\n不过,同名的对向站点也可能相距较远,比如单向环行线路,或者站点分设在不同的路口。站点 ID 是 1500_01 和 1500_02,说明它们属于同一组。插值得到的位置在前后站之间,但它是估算值,不如真实的同名站坐标可靠。\n\n候选 0 离同名站更近,也更符合常理。我选候选 0,但把握不算很高。",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01Rydsz2fUv6aCphrYNzhzFW",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "同名站 1500_02 的坐标是实测值,对向站点通常就在附近。按时刻插值只是估算,精度较低。",
+     "confidence": "medium"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1130,
+   400
+  ],
+  "request_id": "req_011ChbwvA6esmYZM41wvJimQ"
+ }
+}

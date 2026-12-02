@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip TRIP_12_ttbl_6_2_1, route 6, 12:37 to 14:00\n1: move trip TRIP_11_ttbl_6_1_1, route 6, 13:10 to 13:22"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Both trips are on route 6 and they overlap in time. Trip 12 runs 12:37 to 14:00. Trip 11 runs 13:10 to 13:22, which falls entirely inside trip 12.\n\nNothing in the facts says which of the two the agency wants moved, so I can't tell the candidates apart with any confidence.\n\nSome points weigh a little toward moving trip 11:\n- It is the short trip nested inside the long one.\n- It has the lower trip number, but it starts later than trip 12, which is odd. That ordering may suggest trip 11 is the misassigned one.\n\nMoving trip 12 is also plausible, because it is the long trip that blocks the vehicle for 83 minutes. The overlap alone doesn't settle it.\n\nI'll pick candidate 1 with low confidence and leave the final decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01K7wdSrQ31wpFddifboeEYw",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Trip 11 (13:10-13:22) is nested entirely within trip 12 (12:37-14:00). Moving the short trip is the smaller change, but the facts do not clearly show which trip the agency intends to move.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   676,
+   438
+  ],
+  "request_id": "req_011ChbvhncNu3UVVebV1efsE"
+ }
+}

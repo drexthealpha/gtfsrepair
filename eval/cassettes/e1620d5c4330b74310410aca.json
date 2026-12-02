@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of fare_transfer_rules.txt share one primary key but differ. Which row is right?\", \"file\": \"fare_transfer_rules.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'from_leg_group_id': 'lake_local', 'to_leg_group_id': 'lake_local', 'fare_product_id': '', 'duration_limit': ''}\", \"columns_that_differ\": \"rider_category_id\", \"header\": \"from_leg_group_id,to_leg_group_id,is_symmetrical,spanning_limit,transfer_id,transfer_sequence,duration_limit,duration_limit_type,fare_transfer_type,amount,min_amount,max_amount,currency,fare_product_id,fare_container_id,rider_category_id,eligible_cap_id\", \"rows\": \"row 3: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,senior, | row 4: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,disabled, | row 5: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,family, | row 6: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,children,\", \"rows_next_to_them\": \"row 2: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,, | row 4: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,disabled, | row 3: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,senior, | row 5: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,family, | row 4: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,disabled, | row 6: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,children, | row 5: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,family, | row 7: lake_local,lake_local,1,2,,,,,0,0,,,USD,month_lake,,,\", \"related_rows\": \"row 2: lake_local,lake_local,1,2,,,,,0,0,,,USD,,,, | row 7: lake_local,lake_local,1,2,,,,,0,0,,,USD,month_lake,,, | row 8: lake_local,lake_local,1,2,,,,,0,0,,,USD,system,,, | row 9: lake_local,lake_local,1,2,,,,,0,0,,,USD,summer_youth,,,\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 3\", \"evidence\": \"rider_category_id=senior (in 2 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 4\", \"evidence\": \"rider_category_id=disabled (in 2 rows of the file)\"}, {\"choice\": 2, \"label\": \"keep row 5\", \"evidence\": \"rider_category_id=family (in 2 rows of the file)\"}, {\"choice\": 3, \"label\": \"keep row 6\", \"evidence\": \"rider_category_id=children (in 2 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The rows differ only in rider_category_id (senior, disabled, family, children). Nothing in the facts shows which one is right. Each value appears in 2 rows of the file, so none stands out. The other columns are identical, and the feed could plausibly want all of them kept. I can't tell the candidates apart, so I'm choosing with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01GJvKwjZACJzob8NKof6k3t",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Rows differ only by rider_category_id, and nothing in the facts favors one category over another. Each value appears equally often. The agency needs to decide.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1740,
+   251
+  ],
+  "request_id": "req_011Chbw48sqS9Bp4Sn4kd5Xn"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of translations.txt share one primary key but differ. Which row is right?\", \"file\": \"translations.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'table_name': 'stop_times', 'field_name': 'stop_headsign', 'language': 'en', 'record_id': '', 'record_sub_id': '', 'field_value': '日和田'}\", \"columns_that_differ\": \"translation\", \"header\": \"table_name,field_name,language,translation,record_id,record_sub_id,field_value\", \"rows\": \"row 211: stop_times,stop_headsign,en,Iwakura,,,日和田 | row 214: stop_times,stop_headsign,en,Sawadani,,,日和田 | row 216: stop_times,stop_headsign,en,Shikibidani Onsen,,,日和田\", \"rows_next_to_them\": \"row 210: stop_times,stop_headsign,en,Harumori-kami,,,出原 | row 212: stop_times,stop_headsign,en,Kizawa Shinryosho-mae,,,出原 | row 213: stop_times,stop_headsign,en,Naka-cho Yakuba-mae,,,役場相生庁舎前 | row 215: stop_times,stop_headsign,en,Sawadani,,,木頭学校前 | row 215: stop_times,stop_headsign,en,Sawadani,,,木頭学校前 | row 217: stop_times,stop_headsign,en,Yakuba Aioi Chosha-mae,,,北川\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 211\", \"evidence\": \"translation=Iwakura (in 1 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 214\", \"evidence\": \"translation=Sawadani (in 2 rows of the file)\"}, {\"choice\": 2, \"label\": \"keep row 216\", \"evidence\": \"translation=Shikibidani Onsen (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The three rows share one key (stop_headsign, en, field_value 日和田) but give different translations. The facts don't show which one is correct.\n\nCandidate 1 (Sawadani) appears in 2 rows, but that count is weak evidence. Row 215 uses \"Sawadani\" for 木頭学校前, which is a different headsign. Row 215 is also listed twice in the neighbouring rows. That looks like a quirk of how the neighbours were listed, not a sign that 日和田 means Sawadani.\n\n日和田 (Hiwada) is a real place name, and the three translations are three different place names. Because of that, I can't tell which one the agency means. I'll pick the Sawadani row with low confidence and leave the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01T7sSxLq9TqG4fxs8QvDoN1",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The three translations are different place names and nothing in the facts says which one is right. Sawadani is the only value that appears more than once in the file, but that is weak evidence, because it also translates a different headsign, 木頭学校前.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1327,
+   402
+  ],
+  "request_id": "req_011ChbvrspuAYhJPSfdXBsvo"
+ }
+}

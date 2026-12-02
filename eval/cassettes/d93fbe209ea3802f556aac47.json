@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of calendar.txt share one primary key but differ. Which row is right?\", \"file\": \"calendar.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'service_id': 'SD'}\", \"columns_that_differ\": \"start_date, end_date\", \"header\": \"service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\", \"rows\": \"row 3: SD,1,1,1,1,1,0,0,20260329,20260606 | row 9: SD,1,1,1,1,1,0,0,20250111,20260328\", \"rows_next_to_them\": \"row 2: WEEKDAY,1,1,1,1,1,0,0,20260329,20260606 | row 4: SD_MTTHF,1,1,0,1,1,0,0,20260329,20260606 | row 8: WEEKDAY,1,1,1,1,1,0,0,20250111,20260328 | row 10: SD_MTTHF,1,1,0,1,1,0,0,20250111,20260328\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 3\", \"evidence\": \"start_date=20260329 (in 6 rows of the file), end_date=20260606 (in 6 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 9\", \"evidence\": \"start_date=20250111 (in 6 rows of the file), end_date=20260328 (in 6 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two rows cover consecutive, non-overlapping periods. Row 9 runs 20250111 to 20260328. Row 3 runs 20260329 to 20260606. The neighboring services, WEEKDAY and SD_MTTHF, follow the same pattern. Each has one row for each period.\n\nSo the file isn't wrong about which period is correct. Both rows are valid, and the real fault is that they share the key SD. Keeping only one would drop service for the other period. The feed would need one of the rows renamed, or the two merged into a single range from 20250111 to 20260606. Neither candidate is clearly the right one.\n\nIf I have to pick one, the later period is the current or upcoming schedule. The earlier one may already be over. The facts don't show today's date, though, so I can't be sure.\n\nI'll choose with low confidence and leave the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01U8ZAmTPfSkZaEcfUGy3gRT",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Rows cover consecutive non-overlapping date ranges (same pattern as WEEKDAY and SD_MTTHF), so both are legitimate; the duplicate is a split-period issue, not an error in one row. Cannot tell which to drop; the later range is the more current guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1153,
+   461
+  ],
+  "request_id": "req_011Chbw1E1KLxSrRvpB7pWGc"
+ }
+}

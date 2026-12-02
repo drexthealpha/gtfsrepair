@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip 2-19202079-S2629A-L______, route 1, 15:31 to 16:12\n1: move trip 2-336134179, route 20, 15:43 to 16:46"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell these two apart from the facts given. The trips overlap from 15:43 to 16:12, and the problem doesn't say which one belongs in a separate block. Nothing shows which trip was added to the block wrongly, so I'm choosing candidate 1 with low confidence and leaving the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01C97SU36Jft4tKxAc7Krgj3",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The facts don't distinguish the candidates. The trips overlap from 15:43 to 16:12, and either one could be moved to its own block. This is a guess, so the agency should decide.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   662,
+   254
+  ],
+  "request_id": "req_011ChbvjVHtdtbwC3f9Bdaie"
+ }
+}

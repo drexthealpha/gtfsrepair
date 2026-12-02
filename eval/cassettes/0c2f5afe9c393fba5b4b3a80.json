@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop '中央町一丁目' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"102_02_1\", \"stop_name\": \"中央町一丁目\"}, \"candidates\": [{\"choice\": 0, \"label\": \"33.595180, 131.191035\", \"evidence\": \"the place of stop 102_02_2, which has the same name\"}, {\"choice\": 1, \"label\": \"33.593923, 131.200162\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Both candidates are plausible, and the facts don't clearly favor one.\n\n- **Candidate 0:** This is the location of stop 102_02_2, which has the same name. A stop with the same name is usually on the opposite side of the same road, so it should be within about 10–50 m.\n- **Candidate 1:** This is an interpolated point between the neighboring stops. It is a rough estimate.\n\nThe longitude gap between the two candidates is about 0.009°, which is roughly 800 m. That is far enough that only one of them can be right.\n\nA paired stop with the same name is normally the stronger evidence. The stop IDs 102_02_1 and 102_02_2 look like the two directions of one stop. The other direction's stop is therefore likely very close to the true location.\n\nThe interpolated point comes from timing, so it is less precise. It could also be correct if the paired stop's location is itself wrong, but I have no sign of that.\n\nI'm choosing candidate 0 with medium confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01BwkfwZLtGnaCbDEdAM9Er7",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Stop 102_02_2 has the same name and looks like the opposite-direction pair of 102_02_1. Its coordinates are likely within tens of meters of the true location. The interpolated point is only a rough estimate based on timing.",
+     "confidence": "medium"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1140,
+   482
+  ],
+  "request_id": "req_011ChbwsTNPifEK3RUXGQ7Q2"
+ }
+}

@@ -103,26 +103,44 @@ fetch > unpack_guard > profile > validate > plan
 Labels come from the agencies: dataset N fails, the same feed's next dataset does not, and what the agency wrote there is the answer ([`eval/choices/real`](eval/choices/real), built by [`eval/build_real_cases.py`](eval/build_real_cases.py)).
 
 <!-- numbers:choices -->
+| real (97 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| product | 20 of 28 | 4 | 4 | 31 of 49 | 0 | 97 | 0.630 |
+| tools_only | 0 of 28 | 28 | 0 | 49 of 49 | 0 | 0 | 0.000 |
+| single_prompt | 0 of 28 | 28 | 0 | 48 of 49 | 0 | 97 | 0.340 |
+| facts_prompt | 8 of 28 | 15 | 5 | 32 of 49 | 0 | 97 | 0.639 |
+| free_write | 12 of 28 | 14 | 2 | 43 of 49 | 3 | 97 | 0.488 |
 
+| mutated (30 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| product | 25 of 30 | 1 | 4 | 0 of 0 | 0 | 30 | 0.154 |
+| tools_only | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 0 | 0.000 |
+| single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.094 |
+| facts_prompt | 13 of 30 | 13 | 4 | 0 of 0 | 0 | 30 | 0.188 |
+| free_write | 1 of 30 | 28 | 1 | 0 of 0 | 1 | 30 | 0.100 |
 <!-- /numbers -->
 
 ```sh
 python -m eval.run
 ```
 
-replays recorded replies offline. `python -m eval.run --live --runs 3` calls Claude with your key and prints the spread.
+`product` is this code. `tools_only` makes no call. `single_prompt` sees the question and the options, `facts_prompt` also every fact and rule sentence, both with the same model and strict tool but without our decision rules. `free_write` sees the facts and writes the value itself.
+
+The first run (1 Dec, [`choices-2026-12-01.json`](eval/results/choices-2026-12-01.json)) had 16 of 34 right and 7 wrong. After reading its errors the facts, the prompt and the baselines were changed, so the real set has been seen. The `mutated_heldout` set was drawn after the code freeze and was never read before it was scored.
+
+The command replays recorded replies offline. `python -m eval.run --live --runs 3` calls Claude with your key and prints the spread.
 
 ## The 20 eval feeds
 
 Drawn by rule with a seed, not picked ([`eval/draw.py`](eval/draw.py)).
 
 <!-- numbers:compare_eval -->
-| tool | feeds at 0 errors | trips lost | changes cited | certificates that verify | errors left |
-|---|---:|---:|---:|---:|---:|
-| gtfsrepair | 14 of 20 | 0 | 179,091 of 179,091 | 20 | 12,961 |
-| other tool A, safe fixes | 0 of 20 | 0 | none | 0 | 57,957 |
-| other tool A, all fixes | 0 of 20 | 15 | none | 0 | 58,191 |
-| other tool B, drop errors | 7 of 20 | 21 | none | 0 | 16,768 |
+| tool | wrote a feed | feeds at 0 errors | trips lost | changes cited | certificates that verify | errors left |
+|---|---:|---:|---:|---:|---:|---:|
+| gtfsrepair | 20 of 20 | 14 of 20 | 0 | 179,091 of 179,091 | 20 | 12,961 |
+| other tool A, safe fixes | 4 of 20 | 0 of 20 | 0 | none | 0 | 57,957 |
+| other tool A, all fixes | 6 of 20 | 0 of 20 | 15 | none | 0 | 58,191 |
+| other tool B, drop errors | 20 of 20 | 7 of 20 | 21 | none | 0 | 16,768 |
 <!-- /numbers -->
 
 ## Check it yourself

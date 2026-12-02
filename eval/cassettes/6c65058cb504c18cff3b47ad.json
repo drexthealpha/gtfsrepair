@@ -1,0 +1,82 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip 8217, route N3, 13:50 to 14:15\n1: move trip 8166, route B, 14:00 to 14:09"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_0145JAP7iHMu4GBuisGuQapg",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The facts don't say which trip is the right one to move. The two trips overlap from 14:00 to 14:09. Trip 8166 sits entirely inside trip 8217's time span. Moving either one removes the overlap. I picked trip 8217 on a weak guess, so the agency should confirm.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   647,
+   188
+  ],
+  "request_id": "req_011ChbvgqJptcuj5h5GBEP7F"
+ }
+}

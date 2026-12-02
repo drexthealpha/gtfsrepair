@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip 2-319160336-M5A-L______, route 19, 08:29 to 09:20\n1: move trip 2-85852173, route 5, 08:35 to 09:07"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The facts don't give me enough to tell these two apart. Both trips overlap in time (08:29–09:20 and 08:35–09:07), so either one could be moved to its own block and the overlap would be resolved. I don't know which route the rest of the block belongs to, or whether either trip is the odd one out. The trip ID formats also differ, but that doesn't show which one is wrong.\n\nThe one weak hint is that trip 1 (route 5) has an ID format unlike the other, but that isn't reliable. I'll pick one with low confidence and leave the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01JbKzKzh1QJkDReAgzvNfRA",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Either trip could be moved to resolve the overlap. Nothing in the data shows which one is misassigned, so this is a weak guess. Trip 1 is the shorter trip and sits entirely inside the other's time window, so moving it is the smaller change.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   661,
+   358
+  ],
+  "request_id": "req_011Chbviydvf2ZgwJvXuzYSp"
+ }
+}

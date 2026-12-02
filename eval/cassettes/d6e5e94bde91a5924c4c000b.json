@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip OLD_SERVICE-Weekday-02cdbb25-A-IB-1700-73f6f69, route 02cdbb25, 17:00 to 17:50\n1: move trip OLD_SERVICE-Weekday-02cdbb25-A-OB-1700-dd98439, route 02cdbb25, 17:00 to 17:58"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two trips can't be told apart from the facts given. Both are on route 02cdbb25 and both start at 17:00. One ends at 17:50 and the other at 17:58. They are the inbound (IB) and outbound (OB) trips of the same service. Moving either one to its own block would remove the overlap. Nothing in the data shows which one the agency intends to keep on the original block, so I'm choosing with low confidence and leaving the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01VbAVwFoGDuoKC32Luwk7kq",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Both trips start at 17:00 on the same route and overlap fully. Moving either one resolves the conflict, and the data doesn't show which one the agency wants moved. Choosing the longer OB trip is an arbitrary guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   721,
+   314
+  ],
+  "request_id": "req_011ChbvagfjtfxTbDDB5sXQX"
+ }
+}

@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of routes.txt share one primary key but differ. Which row is right?\", \"file\": \"routes.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'route_id': '2'}\", \"columns_that_differ\": \"route_long_name\", \"header\": \"route_id,agency_id,route_short_name,route_long_name,route_desc,route_type,route_url,route_color,route_text_color\", \"rows\": \"row 3: 2,1,2,Line 2,,3,,91278f,000000 | row 4: 2,1,2,Line 2 School,,3,,91278f,000000\", \"rows_next_to_them\": \"row 2: 1X,1,1X,Line 1X,,3,,ef4137,000000 | row 4: 2,1,2,Line 2 School,,3,,91278f,000000 | row 3: 2,1,2,Line 2,,3,,91278f,000000 | row 5: 3,1,3,Line 3,,3,,f8941e,000000\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 3\", \"evidence\": \"route_long_name=Line 2 (in 1 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 4\", \"evidence\": \"route_long_name=Line 2 School (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The facts don't show which row is right. Both rows have route_id 2 and the same short name, colors and agency. They differ only in route_long_name, \"Line 2\" versus \"Line 2 School\". The other routes are named \"Line N\", which favors row 3. But \"Line 2 School\" could be a deliberate, more specific name. Nothing in the data, such as related rows or trips, settles it, so I'm choosing row 3 with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01KgKvKSUbCH5BZtHYtAyKZp",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Rows differ only in route_long_name. \"Line 2\" matches the \"Line N\" pattern of the other routes, but \"Line 2 School\" could be intentional. No related rows or other evidence decide it.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1095,
+   297
+  ],
+  "request_id": "req_011Chbvy45y94aoMtdmdkD8m"
+ }
+}

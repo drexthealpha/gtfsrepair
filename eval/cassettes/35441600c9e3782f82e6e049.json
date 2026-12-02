@@ -1,0 +1,82 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of stops.txt share one primary key but differ. Which row is right?\", \"file\": \"stops.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'stop_id': '9783'}\", \"columns_that_differ\": \"stop_code\", \"header\": \"stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,location_type,wheelchair_boarding\", \"rows\": \"row 890: 9783,9783,103rd & 102nd Cir SE,,41.3228141417452,-96.0736307472347,0,0 | row 2155: 9783,3696,103rd & 102nd Cir SE,,41.3228141417452,-96.0736307472347,0,0\", \"rows_next_to_them\": \"row 889: 9705,3345,108th & Ida St SE,,41.3210020815272,-96.0814347171974,0,1 | row 891: 7382,2377,99th & Redick Ave SW,,41.31758,-96.0663,0,1 | row 2154: 8700,8700,Leavenworth & Saddle Creek SW,,41.25244,-95.985692,0,0 | row 2156: 7555,1751,Abbott Dr & Pratt Ct SE,,41.2911387162912,-95.9015430066186,0,1\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 890\", \"evidence\": \"stop_code=9783 (in 1 rows of the file; equals the key of its row, as in 55 of 2155 rows)\"}, {\"choice\": 1, \"label\": \"keep row 2155\", \"evidence\": \"stop_code=3696 (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_01VMhJPkejhLPwFrx2S9dYdD",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Row 2155's stop_code 3696 is a distinct code that is not simply a copy of the stop_id. Neighboring rows mostly have stop_codes different from their stop_ids. Only 55 of 2155 rows have a stop_code equal to the stop_id, and those look like fallback values. Still, nothing in the facts proves which row is correct.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1217,
+   207
+  ],
+  "request_id": "req_011ChbvxqMF5tXmYWMYC5axP"
+ }
+}

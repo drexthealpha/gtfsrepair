@@ -1,0 +1,5 @@
+{
+ "frozen_at": "2026-12-02T00:34Z",
+ "seed": 20261202,
+ "rule": "eval.draw with this seed after this commit; eval.build_mutated_cases with this seed after this commit; no change to src/ or prompts/ after it"
+}

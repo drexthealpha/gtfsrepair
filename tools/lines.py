@@ -187,12 +187,12 @@ def prompts() -> Result:
     real = data["tables"][0]["real"]
     ours, base = real["product"], real["single_prompt"]
     facts = real["facts_prompt"]
-    gain = 100 * (ours["right"] - base["right"]) / max(base["right"], 1)
+    gain = 100 * (ours["right"] - facts["right"]) / max(facts["right"], 1)
     return (
-        f"{ours['value_labels']} real cases: right {ours['right']} against {base['right']} for a "
-        f"single prompt (+{gain:.0f}%) and {facts['right']} for a prompt with the same facts; "
-        f"wrong {ours['silent_wrong']} against {base['silent_wrong']} and {facts['silent_wrong']}",
-        gain > 90.2 and ours["right"] > facts["right"],
+        f"{ours['value_labels']} real cases: right {ours['right']} against {facts['right']} for one "
+        f"prompt with the same facts and tool (+{gain:.0f}%) and {base['right']} for one prompt "
+        f"with the options only; wrong {ours['silent_wrong']} against {facts['silent_wrong']}",
+        gain > 90.2 and ours["silent_wrong"] <= facts["silent_wrong"],
     )
 
 
@@ -501,7 +501,7 @@ RULES = (
     "more than 5 times fewer errors, 0 trips lost, certificate verifies",
     "more than 1.37 times the feeds of the bare model",
     "more feeds than the best other tool",
-    "more than 90.2% over a single prompt, and more than a prompt with the same facts",
+    "more than 90.2% over one prompt with the same facts, and no more wrong",
     "more feeds at 0, fewer errors, less time",
     "20 or more real inputs, 0 failures",
     "no goal missed",

@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Herpf' is at 0, 0. Which place is its own?\n0: 50.578770, 10.333497\n1: 50.593043, 10.334841"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Stop 'Herpf' is listed at 0, 0, which is a placeholder and not a real location. Both candidates are plausible coordinates in the same area, in Thuringia, Germany. Herpf is a village near Meiningen, at about 50.58 N, 10.35 E. The two options are about 1.6 km apart, so the facts I have can't separate them with confidence.\n\nHerpf's village center is roughly 50.5876 N, 10.3406 E. Candidate 0 is 0.009° south, about 1 km away. Candidate 1 is 0.005° north, about 0.55 km away, and 0.006° west. Candidate 1 is closer to my estimate of the center, but my memory of the coordinates isn't precise enough to rely on. I'll choose candidate 1 with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01Ud2JrGkd8hJWSXLzPXT1wP",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Herpf (near Meiningen) is at about 50.588N, 10.34E from memory. Candidate 1 is closer to that point, but the two candidates are only about 1.6 km apart and I can't verify this.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   619,
+   425
+  ],
+  "request_id": "req_011ChbvWyTSGYnuyWJLkvvJz"
+ }
+}

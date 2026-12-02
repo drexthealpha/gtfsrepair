@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop 'Union / Albert' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"00107\", \"stop_name\": \"Union / Albert\"}, \"candidates\": [{\"choice\": 0, \"label\": \"44.227200, -76.499890\", \"evidence\": \"the place of stop 00433, which has the same name\"}, {\"choice\": 1, \"label\": \"44.226870, -76.502330\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two candidates are very close together, about 200 m apart. Candidate 0 is the location of stop 00433, which has the same name. That stop is probably the opposite-direction stop or a nearby stop at the same intersection, so it could be a different physical pole. Candidate 1 is interpolated from the stops before and after this one in the trip sequence. That fits this stop's own position on its route, but it is only an estimate.\n\nA same-named stop is usually the paired stop on the other side of the street or at the same intersection. Copying its coordinates would put this stop at its twin's pole. That is close but not exact. The interpolated position lies between the neighbouring stops, so it is consistent with the route, though it may not sit at the intersection.\n\nThe two sets of facts don't clearly favour one. Same-name evidence is a strong hint that the stop is at the intersection of Union and Albert. The interpolated point is also plausible. I'll go with the same-name match at low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_017RXn4HKfwKQTWa1kanJvm2",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Stop 00433 has the same name, so it marks the same intersection. The interpolated point is only an estimate from the neighbouring stops. The two candidates are about 200 m apart, so the evidence does not clearly separate them.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1133,
+   473
+  ],
+  "request_id": "req_011ChbwwJ9NPyuzNgSf5MBeS"
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "at": "2026-12-02T00:32Z",
+ "mode": "live",
+ "tables": [
+  {
+   "real": {
+    "product": {
+     "cases": 97,
+     "value_labels": 28,
+     "right": 20,
+     "accuracy": 0.7143,
+     "accuracy_when_answered": 0.8696,
+     "agency_decisions": 5,
+     "agency_rate": 0.1786,
+     "silent_wrong": 3,
+     "removed_labels": 49,
+     "removed_left_to_agency": 30,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 1.0,
+     "claude_calls": 97,
+     "dollars": 0.6191
+    }
+   },
+   "mutated": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 25,
+     "accuracy": 0.8333,
+     "accuracy_when_answered": 0.8621,
+     "agency_decisions": 1,
+     "agency_rate": 0.0333,
+     "silent_wrong": 4,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 1.0,
+     "claude_calls": 30,
+     "dollars": 0.1563
+    }
+   }
+  }
+ ],
+ "spread": {
+  "real": {
+   "low": 0.7143,
+   "high": 0.7143,
+   "silent_wrong": [
+    3
+   ]
+  },
+  "mutated": {
+   "low": 0.8333,
+   "high": 0.8333,
+   "silent_wrong": [
+    4
+   ]
+  }
+ }
+}

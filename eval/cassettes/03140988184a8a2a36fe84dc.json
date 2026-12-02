@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of translations.txt share one primary key but differ. Which row is right?\", \"file\": \"translations.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'table_name': 'stop_times', 'field_name': 'stop_headsign', 'language': 'en', 'record_id': '', 'record_sub_id': '', 'field_value': '右回り市役所'}\", \"columns_that_differ\": \"translation\", \"header\": \"table_name,field_name,language,translation,record_id,record_sub_id,field_value\", \"rows\": \"row 372: stop_times,stop_headsign,en,for Shiyakusho (Clockwise),,,右回り市役所 | row 382: stop_times,stop_headsign,en,Shiyakusho (Clockwise),,,右回り市役所\", \"rows_next_to_them\": \"row 371: stop_times,stop_headsign,en,for Negoro (Counterclockwise),,,左回り根来方面 | row 373: stop_times,stop_headsign,en,for Shiyakusho (Clockwise),,,右回り市役所方面 | row 381: stop_times,stop_headsign,en,Shiyakusho,,,市役所 | row 383: stop_times,stop_headsign,en,Shiyakusho (Counterclockwise),,,左回り市役所\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 372\", \"evidence\": \"translation=for Shiyakusho (Clockwise) (in 2 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 382\", \"evidence\": \"translation=Shiyakusho (Clockwise) (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two rows share the same key, with field_value 右回り市役所 (\"Clockwise Shiyakusho\"). The translations are \"for Shiyakusho (Clockwise)\" in row 372 and \"Shiyakusho (Clockwise)\" in row 382.\n\nThe neighboring rows point toward row 372:\n- Row 371 translates 左回り根来方面 as \"for Negoro (Counterclockwise)\".\n- Row 373 translates 右回り市役所方面 as \"for Shiyakusho (Clockwise)\".\n\nThose two use the \"for X\" pattern for headsigns. Rows 381 and 383, which have no 方面, use plain forms: \"Shiyakusho\" and \"Shiyakusho (Counterclockwise)\".\n\nThe source text 右回り市役所 has no 方面, so it fits the plain pattern in rows 381 and 383. Row 382 follows that pattern: \"Shiyakusho (Clockwise)\" sits between \"Shiyakusho\" and \"Shiyakusho (Counterclockwise)\" in the same style.\n\nRow 372 sits in the block with the \"for\" rows, so it could be the one that was copied there. The source lacks 方面, so the \"for\" wording is less faithful to it. Row 382 is the better match for the source, but the evidence is not conclusive, so my confidence is low to medium.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01GVuUAzC9HX2jqhKwXKvjHg",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The source text 右回り市役所 has no 方面 (\"toward\"), so it matches the plain pattern of rows 381 and 383, e.g. \"Shiyakusho (Counterclockwise)\". Row 382 follows that pattern. Row 372 sits in the block of \"for ...\" translations, which correspond to 方面 sources.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1221,
+   637
+  ],
+  "request_id": "req_011ChbvoETGtYYGs2LgDPNg6"
+ }
+}

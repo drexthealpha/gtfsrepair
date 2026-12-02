@@ -1,0 +1,93 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "stop_times.txt stop_id names a row that does not exist. Which row is meant?\n0: STA_ZCD_BT_QUAI_01_RIV\n1: STA_ZCD_BT_QUAI_03_RIV\n2: STA_ZCD_BT_QUAI_02_RIV\n3: STA_ZCD_BT_QUAI_01_SUN\n4: STA_ZCD_BT_QUAI_01_SDR\n5: STA_ZCD_BT_QUAI_01_RUI\n6: STA_ZCD_BT_QUAI_01_ROX\n7: STA_ZCD_BT_QUAI_01_PAN"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The problem statement doesn't give the stop_id that is missing, so I have nothing to match against the candidates. The eight candidates differ in quai number (01, 02, 03) and in suffix (RIV, SUN, SDR, RUI, ROX, PAN). Nothing in the facts favors one over another, so I'm choosing with low confidence and leaving the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01UCyF7M5AiGqLnQdkZX7LFo",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The missing stop_id value was not provided, so the candidates cannot be told apart. Index 0 is only a placeholder guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   803,
+   258
+  ],
+  "request_id": "req_011ChbvnKJD9wV8UsvTkqK6C"
+ }
+}

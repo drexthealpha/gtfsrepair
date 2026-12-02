@@ -108,10 +108,11 @@ def totals(prefix: str) -> list[list[Any]]:
     feeds = len(data["results"])
     for entry in data["results"]:
         for name, row in entry["tools"].items():
-            one = sums.setdefault(name, [0, 0, 0, 0, 0, 0])
+            one = sums.setdefault(name, [0, 0, 0, 0, 0, 0, 0])
             none = row.get("errors_left") is None
             left = entry["errors_before"] if none else row["errors_left"]
             one[0] += left == 0
+            one[6] += not none
             one[1] += 0 if none else row["trips_lost"]
             one[2] += left
             one[3] += row.get("certificate") == "verifies"
@@ -121,6 +122,7 @@ def totals(prefix: str) -> list[list[Any]]:
     return [
         [
             SHOWN.get(name, name),
+            f"{s[6]} of {feeds}",
             f"{s[0]} of {feeds}",
             s[1],
             f"{s[4]:,} of {s[5]:,}" if s[5] else "none",
@@ -133,6 +135,7 @@ def totals(prefix: str) -> list[list[Any]]:
 
 TOTALS = [
     "tool",
+    "#wrote a feed",
     "#feeds at 0 errors",
     "#trips lost",
     "#changes cited",

@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"block_trips_with_overlapping_stop_times\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#block_trips_with_overlapping_stop_times-rule\", \"text\": \"Trips with the same block id have overlapping stop times.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies the block to which the trip belongs. A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id. A block_id may have trips with different service days, making distinct blocks. See the example below. To provide in-seat transfers information, transfers of transfer_type 4 should be provided instead.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"block_id ID Optional\"}], \"question\": \"Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\", \"file\": \"trips.txt\", \"field\": \"block_id\", \"wrong_value\": \"552135\", \"rows_with_it\": 1, \"facts\": {\"block_id\": \"552135\", \"trips_in_block\": \"5\", \"block_by_start_time\": \"B351T1-15 route 4037 service 15 06:20 to 07:30; B351T2-15 route 4037 service 15 07:45 to 08:45; B351T3-15 route 4037 service 15 09:30 to 10:40; B351T4-15 route 4037 service 15 11:20 to 15:00; B351T5-15 route 4037 service 15 12:30 to 13:40\"}, \"candidates\": [{\"choice\": 0, \"label\": \"move trip B351T4-15, route 4037, 11:20 to 15:00\", \"evidence\": \"overlaps 1 trips of the block; 4 other trips share its route; it does start where the trip before it ends\"}, {\"choice\": 1, \"label\": \"move trip B351T5-15, route 4037, 12:30 to 13:40\", \"evidence\": \"overlaps 1 trips of the block; 4 other trips share its route; it does not start where the trip before it ends\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "T4 runs 11:20 to 15:00 and T5 runs 12:30 to 13:40, so they overlap. One of the two has to move.\n\nT4's 3.7-hour duration is far longer than the other trips, which run about 1 to 1.2 hours. That suggests T4's end time (15:00) may be a data error. If it were corrected to about 12:30, it would fit the sequence: T3 ends at 10:40, T4 would run 11:20 to about 12:30, and T5 would start at 12:30. Then the block would be consistent.\n\nThe evidence also points to T4. It starts where the preceding trip ends, so it chains properly with T3. T5 does not start where the trip before it ends, so T5 is the one that doesn't fit the chain. Moving T5 to its own block leaves T1 through T4 as a continuous block.\n\nMoving T5 is the better choice. T4 is chained with T3, while T5 is the odd one out. Its 12:30 to 13:40 span also has a normal duration. The reason to move T4 instead would be its odd duration, but that is a separate issue from block membership.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01M2KdW4QGseXAzJXhcztXAu",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "T5 does not start where the previous trip ends, so it is the one that breaks the chain. T4 connects to T3, so moving T5 keeps T1 to T4 continuous.",
+     "confidence": "medium"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1278,
+   510
+  ],
+  "request_id": "req_011ChbvyZTJsWkJV7u7HedwH"
+ }
+}

@@ -21,7 +21,7 @@ from gtfsrepair.agent.spend import Caps, SpendLedger
 from gtfsrepair.errors import GtfsRepairError
 from gtfsrepair.store.db import Database
 
-SETS = ("real", "mutated")
+SETS = ("real", "mutated", "mutated_heldout")
 COLUMNS = (
     "accuracy",
     "accuracy_when_answered",

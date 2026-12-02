@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of stops.txt share one primary key but differ. Which row is right?\", \"file\": \"stops.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'stop_id': '1-6496'}\", \"columns_that_differ\": \"stop_lat, stop_lon\", \"header\": \"stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,wheelchair_boarding\", \"rows\": \"row 23: 1-6496,1045,21 St & Missouri Ave,,46.713423,-92.121985,0,0 | row 774: 1-6496,1045,21 St & Missouri Ave,,46.713436,-92.121465,0,0\", \"rows_next_to_them\": \"row 22: 1-6494,1043,21 St & Logan Ave,,46.71342,-92.119348,0,0 | row 24: 1-6497,1046,21 St & Ohio Ave,,46.713452,-92.129907,0,0 | row 773: NWTC,2963,Northwood Tech,,46.714612,-92.085635,0,0 | row 775: 2-6490,1405,21 St & Washingon Ave,,46.713542,-92.116424,0,0\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 23\", \"evidence\": \"stop_lat=46.713423 (in 1 rows of the file), stop_lon=-92.121985 (in 1 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 774\", \"evidence\": \"stop_lat=46.713436 (in 1 rows of the file), stop_lon=-92.121465 (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Use the neighboring stops to work out the street geometry. All of them are on 21 St, so the longitudes should run in order along the street.\n\nLongitudes of the neighbors:\n- Logan Ave: -92.119348\n- Washington Ave: -92.116424\n- Ohio Ave: -92.129907\n\nMissouri Ave should sit between Logan and Ohio. Row 23 has -92.121985 and row 774 has -92.121465. Both fall between those two, so that doesn't separate them.\n\nThe rows are sorted by stop_id, which puts 1-6494, 1-6496 and 1-6497 next to each other. Moving west from Logan (-92.1193) toward Ohio (-92.1299), the longitude gets more negative. Both candidates fit that order.\n\nRow 774 is surrounded by the other rows from the same block, so it sits in a different part of the file. The longitude gap between the two rows is about 0.00052 degrees, or roughly 40 m. The facts give nothing that settles which is correct.\n\nThe spacing between the known stops is:\n- Logan to Missouri (row 23): 0.002637\n- Logan to Missouri (row 774): 0.002117\n- Missouri (row 23) to Ohio: 0.007922\n- Missouri (row 774) to Ohio: 0.008442\n\nOn a street grid, avenue spacing is usually even. Logan to Washington is 0.0029, and Washington is on the other side of Logan. Missouri would sit about one block from Logan, so 0.0026 (row 23) is closer to that than 0.0021 (row 774). That is a weak signal, so I'm choosing row 23 with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01KgZnbeYXqVce7SZ4DLMa7C",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Row 23's spacing from Logan Ave (~0.0026 deg) is closer to the typical one-block spacing (~0.0029) than row 774's. This is a weak signal, and the facts do not clearly separate the two rows.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1223,
+   710
+  ],
+  "request_id": "req_011Chbw2Yd2hhjga2NdBGxRt"
+ }
+}

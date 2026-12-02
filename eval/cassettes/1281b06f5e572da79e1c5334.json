@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Calw, Bauknecht' is at 0, 0. Which place is its own?\n0: 48.708234, 8.762338\n1: 48.719981, 8.766577"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Calw is in the Black Forest in Germany, at about 48.71°N, 8.74°E. The stop's recorded position of 0, 0 is a placeholder, so it doesn't help. I have to choose between two candidates using what I know about the place.\n\nCandidate 0 is 48.708234, 8.762338. Candidate 1 is 48.719981, 8.766577. Both lie in the Calw area, and I don't know the exact spot of the Bauknecht stop.\n\nBauknecht is a household appliance maker. It had a plant in Calw, in the Stammheim district or the Hirsau area. I'm not sure which, so I can't say which candidate matches. Calw's town centre is at about 48.7139, 8.7392. Both candidates are east of the centre. Candidate 0 is about 1.6 km east and slightly south. Candidate 1 is about 2.2 km east and slightly north.\n\nNothing here separates them, so I'll report low confidence and pick candidate 0.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_014NEaC7FVTKxQyuMg6wTZPN",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both candidates are near Calw and the stop's 0,0 coordinates give no clue. I can't tell which one is the Bauknecht stop, so this is a guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   625,
+   470
+  ],
+  "request_id": "req_011ChbvfVeMJNMgJKop2qXxw"
+ }
+}

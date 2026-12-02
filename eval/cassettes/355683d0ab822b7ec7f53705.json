@@ -1,0 +1,88 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"foreign_key_violation\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule\", \"text\": \"Wrong foreign key.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies a set of dates when service is available for one or more routes.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"service_id Foreign ID referencing calendar.service_id or calendar_dates.service_id Required\"}], \"question\": \"trips.txt service_id names a row that does not exist. Which row is meant?\", \"file\": \"trips.txt\", \"field\": \"service_id\", \"wrong_value\": \"5889_SO\", \"rows_with_it\": 1707, \"facts\": {\"rows_using_it\": \"1707\", \"parent_file\": \"calendar.txt\"}, \"candidates\": [{\"choice\": 0, \"label\": \"5890_SO\", \"evidence\": \"text similarity 0.86\"}, {\"choice\": 1, \"label\": \"5889_RO\", \"evidence\": \"text similarity 0.86\"}, {\"choice\": 2, \"label\": \"5888_SO\", \"evidence\": \"text similarity 0.86\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The facts don't separate the three candidates. Each has the same text similarity of 0.86 to \"5889_SO\". The data doesn't show what the suffixes \"SO\" and \"RO\" mean, and it doesn't show how the numeric prefixes relate to each other.\n\nKeeping the suffix \"SO\" and changing the number to 5888 or 5890 is one reading. Keeping the number 5889 and changing the suffix to \"RO\" is another. I can't pick between them with any confidence, so I'm choosing one and marking it low.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01MT5Yxw6yzMs6HXJejbF8RK",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "All three candidates have equal text similarity (0.86) and no other evidence separates them. 5889_RO keeps the same numeric ID and differs only in the suffix, so it is a weak guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   994,
+   324
+  ],
+  "request_id": "req_011ChbwDqUbvz1Q1gnG3Can6"
+ }
+}

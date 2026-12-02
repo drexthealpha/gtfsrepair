@@ -194,7 +194,7 @@ All code in this repository was written from 1 Dec 2026 for this hackathon. It b
 | [GTFS Schedule Reference](https://gtfs.org/documentation/schedule/reference/) | the rule sentences quoted in citations | Apache-2.0 |
 | [Mobility Database](https://mobilitydatabase.org/) | catalog, dated datasets, reports | feeds belong to their agencies |
 | [Anthropic Claude](https://www.anthropic.com/) `claude-sonnet-5-5`, `claude-haiku-5-5` and the [Python SDK](https://github.com/anthropics/anthropic-sdk-python) | choices and explanations | API terms; SDK MIT |
-| [FastAPI](https://github.com/fastapi/fastapi), [Uvicorn](https://github.com/encode/uvicorn), [python-multipart](https://github.com/Kludex/python-multipart) | server | MIT, BSD-3, Apache-2.0 |
+| [FastAPI](https://github.com/fastapi/fastapi), [Starlette](https://github.com/Kludex/starlette), [Uvicorn](https://github.com/encode/uvicorn), [python-multipart](https://github.com/Kludex/python-multipart) | server | MIT, BSD-3, BSD-3, Apache-2.0 |
 | [Pydantic](https://github.com/pydantic/pydantic), [HTTPX](https://github.com/encode/httpx) | schemas, HTTP | MIT, BSD-3 |
 | [Pyodide](https://pyodide.org/) | Python in the browser | MPL-2.0 |
 | [CheerpJ](https://cheerpj.com/) | Java in the browser. Built with CheerpJ | Community licence |

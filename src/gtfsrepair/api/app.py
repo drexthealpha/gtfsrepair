@@ -9,7 +9,7 @@ import secrets
 import sys
 import tempfile
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -18,8 +18,10 @@ import httpx
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from gtfsrepair import __version__
 from gtfsrepair.api.faults import check_fault
@@ -36,6 +38,8 @@ from gtfsrepair.errors import (
     JobRunningError,
     KeyRequiredError,
     KeyReusedError,
+    MethodNotAllowedError,
+    RouteNotFoundError,
     UnauthorizedError,
 )
 from gtfsrepair.http.client import make_client, require_public
@@ -51,6 +55,9 @@ FILES = frozenset(
     {"input.zip", "output.zip", "changes.json", "certificate.json", "agency_decisions.json"}
 )
 PAGE = 200
+EMPTY_BODY = "The request body is empty."
+NOT_JSON = "The request body is not valid JSON."
+NOT_OBJECT = "The request body must be a JSON object."
 MAX_UPLOAD = 200_000_000
 MAX_KEY = 255
 
@@ -108,7 +115,7 @@ def make_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="gtfsrepair", version=__version__, lifespan=life)
     app.state.service = service
-    _add_errors(app)
+    _add_errors(app, service)
     _add_health(app, service)
     _add_jobs(app, service)
     _add_uploads(app, service)
@@ -118,7 +125,7 @@ def make_app(settings: Settings | None = None) -> FastAPI:
     return app
 
 
-def _add_errors(app: FastAPI) -> None:
+def _add_errors(app: FastAPI, service: Service) -> None:
     """One error shape for every failure."""
 
     @app.exception_handler(GtfsRepairError)
@@ -126,8 +133,21 @@ def _add_errors(app: FastAPI) -> None:
         return JSONResponse(exc.as_dict(), exc.status, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
-    async def invalid(_request: Request, _exc: RequestValidationError) -> JSONResponse:
-        return JSONResponse(BadRequestError().as_dict(), BadRequestError.status)
+    async def invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        error = BadRequestError(_cause(exc.errors()))
+        return JSONResponse(error.as_dict(), error.status)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def routing(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        found: GtfsRepairError = GtfsRepairError()
+        allowed = _methods_at(app, request.url.path)
+        if exc.status_code == MethodNotAllowedError.status or (
+            allowed and request.method not in allowed
+        ):
+            found = MethodNotAllowedError(metadata={"allowed": allowed})
+        elif exc.status_code == RouteNotFoundError.status:
+            found = RouteNotFoundError(metadata={"path": request.url.path})
+        return JSONResponse(found.as_dict(), found.status, headers=exc.headers)
 
     @app.exception_handler(Exception)
     async def unknown(_request: Request, _exc: Exception) -> JSONResponse:
@@ -138,7 +158,31 @@ def _add_errors(app: FastAPI) -> None:
         reply = await call(request)
         reply.headers["x-content-type-options"] = "nosniff"
         reply.headers["referrer-policy"] = "no-referrer"
+        if request.url.path.startswith("/api/") and "x-ratelimit-limit" not in reply.headers:
+            reply.headers.update(service.limits.headers(service.owner(request)))
         return reply
+
+
+def _methods_at(app: FastAPI, path: str) -> list[str]:
+    """Return the methods the API routes take at a path."""
+    return sorted(
+        method
+        for route in app.routes
+        if isinstance(route, APIRoute) and route.path_regex.match(path)
+        for method in route.methods or ()
+    )
+
+
+def _cause(errors: Sequence[Any]) -> str:
+    """Name the first field problem of a request in one sentence."""
+    first = errors[0] if errors else {}
+    if first.get("type") == "json_invalid":
+        return NOT_JSON
+    where = [str(part) for part in first.get("loc", ())]
+    if where and where[0] in {"body", "query", "path", "header"}:
+        where = where[1:]
+    field = ".".join(where) or "body"
+    return f"Field {field}: {first.get('msg', 'not understood')}."
 
 
 def _add_health(app: FastAPI, service: Service) -> None:
@@ -178,11 +222,18 @@ def _add_jobs(app: FastAPI, service: Service) -> None:
         if not key or len(key) > MAX_KEY:
             raise KeyRequiredError
         raw = await request.body()
+        if not raw.strip():
+            raise BadRequestError(EMPTY_BODY)
         try:
             body = json.loads(raw)
+        except ValueError as exc:
+            raise BadRequestError(NOT_JSON) from exc
+        try:
             job = JobRequest.model_validate(body if not fault else {**body, "fault": fault})
-        except (ValidationError, ValueError, TypeError) as exc:
-            raise BadRequestError from exc
+        except ValidationError as exc:
+            raise BadRequestError(_cause(exc.errors())) from exc
+        except TypeError as exc:
+            raise BadRequestError(NOT_OBJECT) from exc
         owner = service.owner(request)
         job_id = job_id_for(owner, key)
         digest = hashlib.sha256(raw + fault.encode()).hexdigest()

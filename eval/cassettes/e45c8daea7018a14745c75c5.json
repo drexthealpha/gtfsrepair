@@ -1,0 +1,87 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means. The choice is checked against the list and the no-loss rules before any row is edited. Use confidence low when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "confidence": {
+       "enum": [
+        "high",
+        "medium",
+        "low"
+       ],
+       "type": "string"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Washington Ave & Oro Dam Blvd' is at 0, 0. Which place is its own?\n0: 39.507085, -121.546205\n1: 39.505893, -121.544867"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Oro Dam Blvd is in Oroville, CA, near 39.51, -121.55. Both candidates are in Oroville and sit about 170 m apart. The facts I have don't show which one is the stop at Washington Ave & Oro Dam Blvd, so I'm choosing with low confidence and leaving the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_017FXTPMJYbdTotFWWppH76A",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both candidates are in Oroville near Oro Dam Blvd, about 170 m apart. Nothing given separates them, so this is a guess.",
+     "confidence": "low"
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   632,
+   251
+  ],
+  "request_id": "req_011ChcSZ9Crn8JBniF6Y4hqt"
+ }
+}

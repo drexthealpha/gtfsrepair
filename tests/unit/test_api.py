@@ -95,7 +95,7 @@ def test_a_bad_upload_gets_one_sentence(live: TestClient, tmp_path: Path) -> Non
     path = tmp_path / "feed.zip"
     path.write_bytes(b"not a zip")
     job = wait(live, upload(live, path).json()["job_id"], "failed")
-    assert job["result"]["error"]["code"] == "feed_not_zip"
+    assert job["result"]["error"]["metadata"]["type"] == "feed_not_zip"
 
 
 def test_kill_and_resume_on_the_box(live: TestClient, tmp_path: Path) -> None:
@@ -130,7 +130,7 @@ def test_a_running_job_is_not_replayed(live: TestClient, tmp_path: Path) -> None
     assert reply.status_code in {409, 202}
     wait(live, job_id, "done", "failed")
     missing = live.post(f"/api/jobs/{job_id}/replay?checkpoint=999999")
-    assert missing.json()["error"]["code"] == "job_not_found"
+    assert missing.json()["error"]["metadata"]["type"] == "job_not_found"
 
 
 def test_a_finished_job_cannot_be_killed(live: TestClient, done: dict[str, Any]) -> None:
@@ -153,11 +153,14 @@ def test_a_finished_job_cannot_be_killed(live: TestClient, done: dict[str, Any])
 def test_bad_requests_share_one_shape(live: TestClient, body: Any) -> None:
     reply = live.post("/api/jobs", json=body, headers={"idempotency-key": uuid.uuid4().hex})
     assert reply.status_code == 400
-    assert set(reply.json()["error"]) == {"code", "message", "status"}
+    error = reply.json()["error"]
+    assert set(error) == {"code", "message", "metadata"}
+    assert error["code"] == 400
+    assert error["metadata"]["next_step"]
 
 
 def test_unknown_job(live: TestClient) -> None:
-    assert live.get("/api/jobs/j_none").json()["error"]["code"] == "job_not_found"
+    assert live.get("/api/jobs/j_none").json()["error"]["metadata"]["type"] == "job_not_found"
 
 
 def test_health(live: TestClient) -> None:
@@ -279,6 +282,6 @@ def test_the_same_idempotency_key_gives_the_same_job(
         json={"feed_url": "https://example.com/b.zip"},
         headers={"idempotency-key": "one"},
     )
-    assert other.json()["error"]["code"] == "idempotency_key_reused"
+    assert other.json()["error"]["metadata"]["type"] == "idempotency_key_reused"
     missing = client.post("/api/jobs", json=body)
-    assert missing.json()["error"]["code"] == "idempotency_key_required"
+    assert missing.json()["error"]["metadata"]["type"] == "idempotency_key_required"

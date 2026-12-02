@@ -1,6 +1,6 @@
 # Failures
 
-One shape everywhere: `{"error": {"code", "message", "status", "metadata"?}}`, as in [OpenRouter's errors page](https://openrouter.ai/docs/api/reference/errors-and-debugging); `tests/unit/test_error_cases.py` has one test for each case that page lists: 400, 401, 402, 403 with moderation details, 408, 429, 502, 503, a failure in the middle of a job, and an empty answer. The message is the sentence the user sees. Codes and sentences below are read from `src/gtfsrepair/errors.py` by a test.
+One shape everywhere: `{"error": {"code": <the HTTP status>, "message", "metadata": {"type", "next_step", ...}}}`, as in [OpenRouter's errors page](https://openrouter.ai/docs/api/reference/errors-and-debugging) ("HTTP Response will have the same status code as error.code"), plus `metadata.next_step` on every reply and X-RateLimit-Limit, -Remaining and -Reset on every API reply; `tests/unit/test_error_cases.py` has one test for each case that page lists: 400, 401, 402, 403 with moderation details, 408, 429, 502, 503, a failure in the middle of a job, and an empty answer. The message is the sentence the user sees. Codes and sentences below are read from `src/gtfsrepair/errors.py` by a test.
 
 | Failure | Code | What the system does | What the user sees |
 |---|---|---|---|
@@ -28,8 +28,10 @@ One shape everywhere: `{"error": {"code", "message", "status", "metadata"?}}`, a
 | A repair would lose a row | `invariant_broken` | rolled back | A repair would have broken a no-loss rule, so it was rolled back. |
 | Worker killed | `job_killed` | finished steps kept | Worker stopped. Finished steps are kept; press Resume to continue. |
 | Unknown job | `job_not_found` | 404 | No job has that id. |
-| Over 20 requests a minute or 50 a day | `too_many_jobs` | 429 with X-RateLimit-Limit, -Remaining and -Reset | You have used the 20 requests a minute or 50 a day this demo allows. X-RateLimit-Reset says when you can send again. |
-| Bad request, fault on another feed | `bad_request` | 400 | The request was not understood. Give a feed URL or upload one zip file. |
+| Over 20 requests a minute or 50 a day | `too_many_jobs` | 429 with X-RateLimit-Limit, -Remaining, -Reset and retry-after | You have used the 20 requests a minute or 50 a day this demo allows. X-RateLimit-Reset says when you can send again. |
+| Bad request, fault on another feed | `bad_request` | 400; the message names the cause (empty body, not JSON, or the field) | The request was not understood. Give a feed URL or upload one zip file. |
+| No route at the path | `route_not_found` | 404 | There is no route at this path. |
+| Route does not take the method | `method_not_allowed` | 405 | This route does not take this method. |
 | No Idempotency-Key on POST /api/jobs | `idempotency_key_required` | 400 | Send an Idempotency-Key header, so that a retried request makes no second job. |
 | Same key, other body | `idempotency_key_reused` | 400 | This Idempotency-Key was already used with another request body. |
 | Private network address | `feed_forbidden` | 403, metadata: reasons and flagged_input | The feed address points to a private network, so it was refused. |

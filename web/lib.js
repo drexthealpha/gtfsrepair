@@ -81,7 +81,9 @@ export async function call(path, init) {
   const reply = await fetch(path, init);
   const body = await reply.json().catch(() => null);
   if (!reply.ok) {
-    throw new Error(body?.error?.message ?? `The server answered ${reply.status}.`);
+    const next = body?.error?.metadata?.next_step;
+    const said = body?.error?.message ?? `The server answered ${reply.status}.`;
+    throw new Error(next ? `${said} ${next}` : said);
   }
   return body;
 }

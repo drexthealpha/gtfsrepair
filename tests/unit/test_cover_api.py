@@ -289,7 +289,7 @@ def test_cli_prints_an_error(
     monkeypatch.setattr(cli, "repair", fail)
     monkeypatch.setattr(sys, "argv", ["gtfsrepair", "repair", "x.zip", "--data", str(tmp_path)])
     assert cli.main() == 1
-    assert json.loads(capsys.readouterr().out)["error"]["code"] == "feed_not_found"
+    assert json.loads(capsys.readouterr().out)["error"]["metadata"]["type"] == "feed_not_found"
 
 
 # api
@@ -316,14 +316,19 @@ def test_feed_size_reads_the_length(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_invalid_and_unknown_failures_share_one_shape(tmp_path: Path) -> None:
     client, service = api(tmp_path)
-    assert client.post("/api/jobs/j_x/replay").json()["error"]["code"] == "bad_request"
+    assert client.post("/api/jobs/j_x/replay").json()["error"]["metadata"]["type"] == "bad_request"
 
     def broken() -> Any:
         raise RuntimeError
 
     service.health.models = broken  # type: ignore[method-assign]
     reply = client.get("/health/models")
-    assert (reply.status_code, reply.json()["error"]["code"]) == (500, "internal_error")
+    error = reply.json()["error"]
+    assert (reply.status_code, error["code"], error["metadata"]["type"]) == (
+        500,
+        500,
+        "internal_error",
+    )
     assert client.get("/favicon.ico", follow_redirects=False).headers["location"] == "/icon.svg"
 
 
@@ -353,7 +358,7 @@ def test_a_large_upload_is_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     client, _ = api(tmp_path)
     monkeypatch.setattr(app_module, "MAX_UPLOAD", 4)
     reply = client.post("/api/uploads", files={"feed": ("f.zip", b"0123456789")})
-    assert reply.json()["error"]["code"] == "feed_too_large"
+    assert reply.json()["error"]["metadata"]["type"] == "feed_too_large"
 
 
 POINT: dict[str, Any] = {
@@ -370,7 +375,7 @@ def test_runner_sized_jobs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setattr(app_module, "size_class", lambda _total: "runner")
     client, _ = api(tmp_path / "box")
     refused = client.post("/api/uploads", files={"feed": ("f.zip", b"PK")})
-    assert refused.json()["error"]["code"] == "feed_too_large"
+    assert refused.json()["error"]["metadata"]["type"] == "feed_too_large"
     client, service = api(tmp_path / "runner", runner=True)
     sent: list[str] = []
     monkeypatch.setattr(service.queue, "send_to_runner", sent.append)
@@ -390,9 +395,9 @@ def test_internal_routes_check_their_input(tmp_path: Path) -> None:
     nonce = client.post("/internal/jobs/j_r/hello").json()["nonce"]
     signed = {SIGNATURE_HEADER: sign("secret", "j_r", nonce)}
     wrong = client.post("/internal/jobs/j_r/checkpoints", json=POINT, headers=signed)
-    assert wrong.json()["error"]["code"] == "bad_request"
+    assert wrong.json()["error"]["metadata"]["type"] == "bad_request"
     missing = client.get("/internal/jobs/j_r/blobs/" + "0" * 64, headers=signed)
-    assert missing.json()["error"]["code"] == "job_not_found"
+    assert missing.json()["error"]["metadata"]["type"] == "job_not_found"
 
 
 def test_the_server_starts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

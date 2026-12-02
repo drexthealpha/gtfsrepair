@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,8 @@ JAR_URL = (
 )
 JAR_SHA256 = "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
 JAR_MAX_BYTES = 100_000_000
+JAR_LOCK = threading.Lock()
+"""Two validations of one job start together; one download serves both."""
 KILLED = 137
 OOM_TEXT = "java.lang.OutOfMemoryError"
 SMALL_FEED_BYTES = 20_000_000
@@ -47,11 +50,12 @@ def sha256_file(path: Path) -> str:
 def jar_path() -> Path:
     """Return the pinned JAR, downloading it once; refuse any other file."""
     path = Path(os.environ.get("GTFSREPAIR_JAR", Path.home() / ".cache/gtfsrepair/validator.jar"))
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        part = path.with_suffix(f".{os.getpid()}.part")
-        download(JAR_URL, part, JAR_MAX_BYTES)
-        part.replace(path)
+    with JAR_LOCK:
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            part = path.with_suffix(f".{os.getpid()}.part")
+            download(JAR_URL, part, JAR_MAX_BYTES)
+            part.replace(path)
     if sha256_file(path) != JAR_SHA256:
         detail = f"{path} is not gtfs-validator {VERSION}"
         raise ValidatorFailedError(detail)

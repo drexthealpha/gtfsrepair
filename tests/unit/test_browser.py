@@ -62,7 +62,7 @@ def test_a_bad_file_fails_with_one_sentence(tmp_path: Path) -> None:
     job = BrowserJob(str(tmp_path / "root"), "j_tab")
     job.create(str(path), "feed.zip")
     page = json.loads(job.step())
-    assert page["job"]["result"]["error"]["code"] == "feed_not_zip"
+    assert page["job"]["result"]["error"]["metadata"]["type"] == "feed_not_zip"
 
 
 def test_a_tab_job_replays_from_a_checkpoint_id(tmp_path: Path) -> None:

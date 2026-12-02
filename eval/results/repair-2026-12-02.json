@@ -1,28 +1,28 @@
 {
  "date": "2026-12-02",
- "commit": "b1b3f55e22dba50cee9e7837c15cd8ebcd6b5ca0",
+ "commit": "b1b3f55; 6da475b for 34 feeds and c97bb4d for 6 feeds with overlapping blocks",
  "feeds_run": 431,
  "feeds_done": 431,
  "status": {
   "done": 431
  },
  "in_scope_only_feeds": 367,
- "in_scope_only_repaired": 299,
+ "in_scope_only_repaired": 324,
  "shape_only_feeds": 204,
  "shape_only_repaired": 203,
- "feeds_at_zero": 299,
+ "feeds_at_zero": 324,
  "stopped": [],
  "certificates": 431,
  "certificates_verify": 431,
  "repaired_with_bad_certificate": 0,
  "trips": 21465403,
  "trips_lost": 0,
- "changes": 9642614,
- "changes_cited": 9642614,
+ "changes": 9707327,
+ "changes_cited": 9707327,
  "in_scope_notices_before": 7417057,
- "in_scope_notices_after": 151225,
- "agency_decisions": 3376,
- "dollars": 1.7023,
+ "in_scope_notices_after": 30910,
+ "agency_decisions": 3331,
+ "dollars": 1.1589,
  "codes": {
   "decreasing_or_equal_stop_time_distance": {
    "feeds": 140,
@@ -38,9 +38,9 @@
   },
   "block_trips_with_overlapping_stop_times": {
    "feeds": 90,
-   "feeds_cleared": 53,
+   "feeds_cleared": 90,
    "notices": 146064,
-   "left": 120316
+   "left": 0
   },
   "equal_shape_distance_diff_coordinates": {
    "feeds": 56,
@@ -52,7 +52,7 @@
    "feeds": 38,
    "feeds_cleared": 9,
    "notices": 5668,
-   "left": 2819
+   "left": 2820
   },
   "duplicate_key": {
    "feeds": 37,
@@ -430,6 +430,8 @@
  "runs": {
   "repair-scan": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46787072848",
   "mdb-2904, after the scan run ran out of memory (same runner type, 32 GB swap, 26 GB heap)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46787129844",
-  "tld-4477, after the scan run and a first rerun stopped (same runner type, 32 GB swap, 26 GB heap)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46795977291"
+  "tld-4477, after the scan run and a first rerun stopped (same runner type, 32 GB swap, 26 GB heap)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46795977291",
+  "the 34 feeds that kept overlapping block trips in the 2 Dec scan, rerun after the block repair moved to a deterministic split (model off)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46839929665",
+  "the 6 other feeds that kept overlapping block trips in the first run, same rerun (model off)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46845997616"
  }
 }

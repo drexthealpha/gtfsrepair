@@ -10,8 +10,9 @@ from __future__ import annotations
 import hashlib
 import json
 import tempfile
+import threading
 from collections.abc import Callable
-from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import Future
 from dataclasses import asdict, dataclass, field
 from functools import partial
 from pathlib import Path
@@ -46,6 +47,7 @@ MAX_CASES = 20  # Anthropic research lead prompt: no more than 20 subagents
 FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 CODES = {item.name: item.codes for item in FAMILIES}
 EARLY = ("shapes", "stop_distances", "timepoints", "currency", "blocks")
+EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
 """Families that find their rows without the report, so they run while the validator reads the
 input, and the validator then reads their output at the same time: never twice in series."""
 
@@ -70,7 +72,6 @@ class Early:
     steps: list[tuple[str, NodeOutput, NodeOutput]]
     progress: Progress
     moved: list[str]
-    check: Future[NodeOutput] | None = None
     after: NodeOutput = field(default_factory=lambda: NodeOutput({}))
     checked: NodeOutput = field(default_factory=lambda: NodeOutput({}))
 
@@ -110,11 +111,18 @@ class Graph:
         """Run every node and return the result."""
         job = self.nodes
         fetched = job.run(0, "fetch", self._fetch)
+        size, fresh = fetched["bytes"], not job.done(0, "unpack_guard")
+        first = self._zip_first(fetched["zip"], size) if fresh else None
         unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
+        ahead = _background(partial(self._early_checked, progress, size)) if fresh else None
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
-        before, early = self._first(progress, fetched["bytes"])
+        if fresh and first is None:
+            first = _background(partial(self._validate, progress.files, size))
+        work = first.result if first else partial(self._validate, progress.files, size)
+        before = job.run(0, "validate", work)
+        early = ahead.result() if ahead and set(before["errors"]) & EARLY_CODES else None
         job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
         report, kept = before, progress
@@ -173,20 +181,22 @@ class Graph:
             self.known_facts[key] = found
         return self.known_facts[key]
 
-    def _first(self, progress: Progress, size: int) -> tuple[dict[str, Any], Early | None]:
-        """Validate the input while the early families repair it, then validate their output."""
-        if self.nodes.done(0, "validate"):
-            return self.nodes.run(0, "validate", lambda: self._validate(progress.files, size)), None
-        pool = ThreadPoolExecutor(2)
-        try:
-            first = pool.submit(self._validate, progress.files, size)
-            early = self._early(progress)
-            if early.progress.files != progress.files:
-                early.check = pool.submit(self._validate, early.progress.files, size)
-            before = self.nodes.run(0, "validate", first.result)
-        finally:
-            pool.shutdown(wait=False)
-        return before, early if early.check else None
+    def _zip_first(self, digest: str, size: int) -> Future[NodeOutput] | None:
+        """Start the validator on the fetched zip at once, as the validator alone reads it.
+
+        Only the zip's directory is checked first; unpack and profile run while Java reads it.
+        """
+        if self.check is not run_validator:
+            return None
+        feed_zip = self.blobs.path(digest)
+        FeedState.guard(feed_zip)
+        limits = self.job.limits or limits_for(size)
+
+        def work() -> NodeOutput:
+            with tempfile.TemporaryDirectory(dir=self.blobs.root) as folder:
+                return NodeOutput(asdict(validate(feed_zip, Path(folder) / "out", limits)))
+
+        return _background(work)
 
     def _early_repair(self, name: str, files: dict[str, str]) -> NodeOutput:
         """Run one early family as if every code it answers were in the report; no choices."""
@@ -211,14 +221,19 @@ class Graph:
             steps.append((name, found, applied))
         return Early(steps, current, moved)
 
+    def _early_checked(self, progress: Progress, size: int) -> Early | None:
+        """Run the early families, then validate their output at once: None when nothing moved."""
+        early = self._early(progress)
+        if not early.moved:
+            return None
+        early.after = self._validate(early.progress.files, size)
+        return early
+
     def _early_fits(self, early: Early, report: dict[str, Any], profile: dict[str, Any]) -> bool:
         """Keep round 1 from the early families only when it lowered the ERRORs the input had.
 
         Every family that changed a row must answer a code of the input's report.
         """
-        if early.check is None or not report["errors"]:
-            return False
-        early.after = early.check.result()
         after = early.after.data
         if not all(CODES[name] & set(report["errors"]) for name in early.moved):
             return False
@@ -479,3 +494,17 @@ def _worse(before: dict[str, Any], after: dict[str, Any]) -> bool:
 def _same(output: NodeOutput) -> NodeOutput:
     """Return a node output worked out earlier, so a node stores it as its own."""
     return output
+
+
+def _background(work: Callable[[], Any]) -> Future[Any]:
+    """Run work on a daemon thread and hand its result, or its error, to whoever waits."""
+    future: Future[Any] = Future()
+
+    def body() -> None:
+        try:
+            future.set_result(work())
+        except BaseException as exc:  # noqa: BLE001 - passed to the thread that waits
+            future.set_exception(exc)
+
+    threading.Thread(target=body, daemon=True).start()
+    return future

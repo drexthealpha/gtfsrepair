@@ -81,7 +81,9 @@ test("a fault is refused on any other feed", async ({ request }) => {
     data: { feed_url: "https://example.com/x.zip" },
   });
   expect(reply.status()).toBe(400);
-  expect(((await reply.json()) as { error: { code: string } }).error.code).toBe(
-    "bad_request",
-  );
+  const { error } = (await reply.json()) as {
+    error: { code: number; metadata: { next_step: string } };
+  };
+  expect(error.code).toBe(400);
+  expect(error.metadata.next_step).toBeTruthy();
 });

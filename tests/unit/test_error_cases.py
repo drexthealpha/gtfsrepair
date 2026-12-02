@@ -11,6 +11,7 @@ from typing import Any
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from gtfsrepair.agent.caller import NoKeyCaller
 from gtfsrepair.agent.claude import ClaudeChooser
@@ -41,8 +42,9 @@ def app(tmp_path: Path) -> TestClient:
 def shape(reply: Any, status: int, code: str) -> dict[str, Any]:
     assert reply.status_code == status
     error: dict[str, Any] = reply.json()["error"]
-    assert (error["status"], error["code"]) == (status, code)
+    assert (error["code"], error["metadata"]["type"]) == (status, code)
     assert error["message"]
+    assert error["metadata"]["next_step"]
     return error
 
 
@@ -69,10 +71,8 @@ def test_402_the_budget_is_used_up(tmp_path: Path) -> None:
 def test_403_a_private_address_with_moderation_details(tmp_path: Path) -> None:
     body = {"feed_url": "http://127.0.0.1/feed.zip"}
     error = shape(app(tmp_path).post("/api/jobs", json=body, headers=KEY), 403, "feed_forbidden")
-    assert error["metadata"] == {
-        "reasons": ["private network address"],
-        "flagged_input": "127.0.0.1",
-    }
+    assert error["metadata"]["reasons"] == ["private network address"]
+    assert error["metadata"]["flagged_input"] == "127.0.0.1"
 
 
 def test_408_the_feed_host_is_too_slow(tmp_path: Path) -> None:
@@ -167,3 +167,48 @@ def test_an_empty_answer_goes_to_the_agency(tmp_path: Path) -> None:
     }
     answer, _ = chooser(tmp_path, Fixed(empty)).choose(CASE, "j")
     assert answer.choice is None
+
+
+def test_every_api_reply_names_the_cause_and_the_next_step(tmp_path: Path) -> None:
+    client = app(tmp_path)
+    cases = [
+        (client.post("/api/jobs", content=b'{"feed_url":', headers=KEY), "not valid JSON"),
+        (client.post("/api/jobs", content=b"", headers=KEY), "empty"),
+        (client.post("/api/jobs", json={"feed_url": 5}, headers=KEY), "Field feed_url"),
+        (client.get("/api/does-not-exist"), "no route"),
+        (client.get("/api/jobs"), "does not take"),
+    ]
+    for reply, cause in cases:
+        error = reply.json()["error"]
+        assert error["code"] == reply.status_code
+        assert cause.lower() in error["message"].lower()
+        assert error["metadata"]["next_step"]
+        assert reply.headers["x-ratelimit-limit"]
+
+
+def test_a_query_field_problem_is_named(tmp_path: Path) -> None:
+    reply = app(tmp_path).post("/api/uploads", headers=KEY)
+    assert reply.status_code == 400
+    assert reply.json()["error"]["message"].startswith("Field ")
+
+
+def test_429_says_when_to_send_again(tmp_path: Path) -> None:
+    client = app(tmp_path)
+    for _ in range(20):
+        client.post("/api/jobs", json={"feed_url": "http://127.0.0.1/a.zip"}, headers=KEY)
+    reply = client.post("/api/jobs", json={"feed_url": "http://127.0.0.1/a.zip"}, headers=KEY)
+    assert reply.status_code == 429
+    assert int(reply.headers["retry-after"]) >= 1
+
+
+def test_another_framework_status_keeps_the_shape(tmp_path: Path) -> None:
+    here = Settings(tmp_path / "data", "", "secret", "", "o/r", 4, "c", "i")
+    made = make_app(here)
+
+    def teapot() -> None:
+        raise StarletteHTTPException(418)
+
+    made.add_api_route("/api/teapot", teapot)
+    made.router.routes.insert(0, made.router.routes.pop())
+    reply = TestClient(made, raise_server_exceptions=False).get("/api/teapot")
+    assert reply.json()["error"]["metadata"]["type"] == "internal_error"

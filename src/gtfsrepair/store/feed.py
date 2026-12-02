@@ -34,6 +34,27 @@ def _check_entry(entry: zipfile.ZipInfo) -> None:
         raise FeedUnsafeError(entry.filename)
 
 
+def _open(feed_zip: Path) -> zipfile.ZipFile:
+    try:
+        return zipfile.ZipFile(feed_zip)
+    except (zipfile.BadZipFile, OSError) as exc:
+        raise FeedNotZipError(str(feed_zip)) from exc
+
+
+def _entries(archive: zipfile.ZipFile, feed_zip: Path) -> list[zipfile.ZipInfo]:
+    """Return the files of a zip after every check on its directory."""
+    entries = [entry for entry in archive.infolist() if not entry.is_dir()]
+    if len(entries) > MAX_ENTRIES:
+        raise FeedUnsafeError("too many files")  # noqa: TRY003 - short detail for the log
+    if sum(entry.file_size for entry in entries) > MAX_UNPACKED:
+        raise FeedTooLargeError(str(feed_zip))
+    for entry in entries:
+        _check_entry(entry)
+    if not any(entry.filename.endswith(".txt") for entry in entries):
+        raise FeedMissingFileError(str(feed_zip))
+    return entries
+
+
 @dataclass(frozen=True)
 class FeedState:
     """File name to sha256 of its bytes, plus the store that holds them."""
@@ -41,25 +62,19 @@ class FeedState:
     blobs: BlobStore
     files: dict[str, str]
 
+    @staticmethod
+    def guard(feed_zip: Path) -> None:
+        """Read only the zip's directory and refuse it on any limit; nothing is written."""
+        with _open(feed_zip) as archive:
+            _entries(archive, feed_zip)
+
     @classmethod
     def unpack(cls, feed_zip: Path, blobs: BlobStore) -> FeedState:
         """Unpack a zip into the store, entry by entry, inside the limits."""
-        try:
-            archive = zipfile.ZipFile(feed_zip)
-        except (zipfile.BadZipFile, OSError) as exc:
-            raise FeedNotZipError(str(feed_zip)) from exc
         files: dict[str, str] = {}
-        with archive:
-            entries = [entry for entry in archive.infolist() if not entry.is_dir()]
-            if len(entries) > MAX_ENTRIES:
-                raise FeedUnsafeError("too many files")  # noqa: TRY003 - short detail for the log
-            if sum(entry.file_size for entry in entries) > MAX_UNPACKED:
-                raise FeedTooLargeError(str(feed_zip))
-            for entry in entries:
-                _check_entry(entry)
+        with _open(feed_zip) as archive:
+            for entry in _entries(archive, feed_zip):
                 files[entry.filename] = _extract(archive, entry, blobs)
-        if not any(name.endswith(".txt") for name in files):
-            raise FeedMissingFileError(str(feed_zip))
         return cls(blobs, files)
 
     def has(self, name: str) -> bool:

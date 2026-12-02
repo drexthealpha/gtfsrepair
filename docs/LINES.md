@@ -123,7 +123,7 @@ World-best: [OpenRouter errors and debugging](https://openrouter.ai/docs/api/ref
 World-best: [OpenAI Agents SDK; the figure is from OpenAI's Structured Outputs post](https://openai.com/index/introducing-structured-outputs-in-the-api/). Read 2026-12-02: "scores a perfect 100%"
 
 - Its number: 100% on a schema-following eval (6 Aug 2024)
-- Ours, measured: citation-correct 9,642,614 of 9,642,614 changes; schema-valid replies 100.0%
+- Ours, measured: citation-correct 9,707,327 of 9,707,327 changes; schema-valid replies 100.0%
 - Beats when: 100% schema-valid like its eval, and every change cited
 - Verdict: beats
 - Reproduce: `just eval-citations`
@@ -134,7 +134,7 @@ World-best: [OpenAI Agents SDK; the figure is from OpenAI's Structured Outputs p
 | file search with max_num_results=3 | rule lookup returns at most 3 rule sentences with anchors | [`src/gtfsrepair/repairs/rules.py`](../src/gtfsrepair/repairs/rules.py) | `pytest tests/invariants/test_citations.py` | 22 of 22 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | tool schemas from code | tool schemas from Pydantic models, exported to schemas/ | [`src/gtfsrepair/protocol.py`](../src/gtfsrepair/protocol.py) | `just schemas-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | guardrails on outputs | a choice outside the list, or not sure, goes to the agency; no row is ever lost | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `just test-invariants` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
-| none: citations are not part of it | every change cites the GTFS rule, quote checked on the official page: 9,642,614 of 9,642,614 | [`src/gtfsrepair/repairs/rules.py`](../src/gtfsrepair/repairs/rules.py) | `just eval-citations` | 431 of 431 feeds ran, 97.96% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
+| none: citations are not part of it | every change cites the GTFS rule, quote checked on the official page: 9,707,327 of 9,707,327 | [`src/gtfsrepair/repairs/rules.py`](../src/gtfsrepair/repairs/rules.py) | `just eval-citations` | 431 of 431 feeds ran, 99.58% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
 
 ## 8. Freshness of the idea or technical approach
 
@@ -174,7 +174,7 @@ World-best: [Cursor Composer 2 technical report](https://cursor.com/blog/compose
 World-best: [Tiny Recursive Model](https://github.com/SamsungSAILMontreal/TinyRecursiveModels). Read 2026-12-02: "achieves amazing scores of 45% on ARC-AGI-1 and 8% on ARC-AGI-2"
 
 - Its number: 45% on ARC-AGI-1, 8% on ARC-AGI-2
-- Ours, measured: every failing feed of the catalog scan whose ERRORs are all in scope: 81.5% brought to 0 (299 of 367)
+- Ours, measured: every failing feed of the catalog scan whose ERRORs are all in scope: 88.3% brought to 0 (324 of 367)
 - Beats when: more than its 45% of held-out tasks solved
 - Verdict: beats
 - Reproduce: `just compare LOCK=eval/heldout/feeds.lock`
@@ -183,7 +183,7 @@ World-best: [Tiny Recursive Model](https://github.com/SamsungSAILMontreal/TinyRe
 |---|---|---|---|---|
 | the answer improved step by step, at most 16 steps | repair and validate again, at most 16 rounds | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `pytest tests/invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | halting: stop early when more steps do not help | stop once the ERRORs in scope stop falling; a round that makes them worse is dropped | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `pytest tests/invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
-| scored on held-out tasks | scored on every failing feed of the catalog scan | [`scan/`](../scan/) | `gh workflow run repair-scan.yml` | 431 of 431 feeds ran, 97.96% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
+| scored on held-out tasks | scored on every failing feed of the catalog scan | [`scan/`](../scan/) | `gh workflow run repair-scan.yml` | 431 of 431 feeds ran, 99.58% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
 
 ## 11. Effective prompt/agent design
 
@@ -258,16 +258,16 @@ World-best: [Kubernetes scalability limits and SLOs](https://github.com/kubernet
 World-best: [Claude Code; reliability figures from Intercom Fin](https://fin.ai/benchmarks). Read 2026-12-02: "Averages of the top 10 performers in each industry."
 
 - Its number: Fin: 85% average resolution of the top 10 in each industry; 98.2% for Software and Technology
-- Ours, measured: 97.96% of 7,417,057 in-scope notices resolved on 431 public feeds, beside Fin's 85% and 98.2%; 0 feeds marked repaired whose certificate fails
+- Ours, measured: 99.58% of 7,417,057 in-scope notices resolved on 431 public feeds, beside Fin's 85% and 98.2%; 0 feeds marked repaired whose certificate fails
 - Beats when: more than Fin's 98.2% resolved, 0 feeds marked repaired with a failing certificate
-- Verdict: does not beat
+- Verdict: beats
 - Reproduce: `gh workflow run repair-scan.yml`
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
 | loop: gather context, act, verify | detect, compute or choose, apply, validate again | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `just test-invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | checkpoints and rewind | checkpoints, resume and replay from a checkpoint id | [`src/gtfsrepair/orchestrator/checkpoint.py`](../src/gtfsrepair/orchestrator/checkpoint.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
-| resolution rate | share of in-scope notices resolved over the catalog: 97.96% | [`scan/merge_repairs.py`](../scan/merge_repairs.py) | `gh workflow run repair-scan.yml` | 431 of 431 feeds ran, 97.96% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
+| resolution rate | share of in-scope notices resolved over the catalog: 99.58% | [`scan/merge_repairs.py`](../scan/merge_repairs.py) | `gh workflow run repair-scan.yml` | 431 of 431 feeds ran, 99.58% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
 
 ## 16. Working end-to-end prototype functionality
 

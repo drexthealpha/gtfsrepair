@@ -1,11 +1,13 @@
 """Per-user limits, the numbers of OpenRouter's free tier: 20 requests a minute, 50 a day.
 
-Every POST of a user counts. A refusal is 429 with X-RateLimit-Limit, -Remaining and -Reset,
-and GET /api/limits shows what is used, the limit and what remains. Counts live in memory.
+Every POST of a user counts. Every API reply carries X-RateLimit-Limit, -Remaining and -Reset of
+the window closest to full; a refusal is 429 with those headers and retry-after, and GET /api/limits
+shows what is used, the limit and what remains. Counts live in memory.
 """
 
 from __future__ import annotations
 
+import math
 import time
 from collections import deque
 from collections.abc import Callable
@@ -47,17 +49,29 @@ class RateLimit:
             }
         return out
 
+    def headers(self, owner: str) -> dict[str, str]:
+        """Return the X-RateLimit headers of the window with the least left."""
+        windows = self.state(owner).values()
+        window = min(windows, key=lambda item: (item["remaining"], -item["limit"]))
+        return {
+            "X-RateLimit-Limit": str(window["limit"]),
+            "X-RateLimit-Remaining": str(window["remaining"]),
+            "X-RateLimit-Reset": str(window["reset"]),
+        }
+
     def take(self, owner: str) -> None:
         """Count one request, or refuse it with the headers of the window that is full."""
         state = self.state(owner)
         for name, window in state.items():
             if window["remaining"] == 0:
+                wait = max(1, math.ceil(window["reset"] / 1000 - self.clock()))
                 raise TooManyJobsError(
                     name,
                     headers={
                         "X-RateLimit-Limit": str(window["limit"]),
                         "X-RateLimit-Remaining": "0",
                         "X-RateLimit-Reset": str(window["reset"]),
+                        "retry-after": str(wait),
                     },
                 )
         self._times(owner, self.clock()).append(self.clock())

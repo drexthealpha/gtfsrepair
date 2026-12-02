@@ -56,7 +56,7 @@ On GitHub Pages the host is the visitor's tab: [health.html](https://drexthealph
 
 ## 5. Release and rollback
 
-The Pages deploy job needs the CI job of the same commit ([pages.yml](../.github/workflows/pages.yml)), so a commit with a failing test is not published. The footer shows commit, CI run, validator version and JAR sha256. Pages: `git revert <commit>` and push, or re-run the Pages workflow of an earlier commit. Agent37: instances pin a template revision; rollback is one call to update the instance to the earlier revision.
+The Pages deploy job needs the CI job of the same commit ([pages.yml](../.github/workflows/pages.yml)), so a commit with a failing test is not published. The footer shows commit, CI run, validator version and JAR sha256. Pages: `git revert <commit>` and push, or re-run the Pages workflow of an earlier commit. Agent37 (the planned server host, not running today): instances pin a template revision; rollback is one call to update the instance to the earlier revision.
 
 ## 6. Spend
 

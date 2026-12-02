@@ -33,6 +33,8 @@ Every number is measured by a committed run or is a limit the code enforces. `te
 | Errors at that level | 0 (`error_rate`) |
 | Dollars per small feed | 0.05 (`dollars_per_small_feed`) |
 
+The overflow goal needs a running server that sends jobs to runners. No server is running today, so it has not been measured; every other goal is measured below.
+
 You promise to stay inside the limits; we promise that jobs inside them complete. A job over a limit is refused with the limit named. `python -m bench.load` fails when a goal is missed.
 
 ## Measured

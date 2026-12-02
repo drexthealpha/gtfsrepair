@@ -5,6 +5,9 @@ on:
       scan:
         description: folder of a committed scan
         default: scan/results/2026-12-01
+      shares:
+        description: the caps are split by this number in each job
+        default: "60"
 permissions:
   contents: read
 jobs:
@@ -38,7 +41,7 @@ jobs:
           GTFSREPAIR_HEAP: 10g
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "60"
+          CLAUDE_CAP_SHARES: ${{ inputs.shares }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python -m scan.repair_shard --scan "$SCAN" --shard ${{ matrix.shard }} --shards 60 --out "out/${{ matrix.shard }}.jsonl"
       - uses: actions/upload-artifact@v4

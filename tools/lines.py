@@ -62,7 +62,8 @@ def newest(folder: str, prefix: str) -> tuple[Path, Row] | None:
 def rows(path: Path) -> list[Row]:
     """Return the JSON objects of a result file, one per line."""
     text = path.read_text(encoding="utf-8")
-    return [json.loads(line) for line in text.splitlines() if line.startswith("{")]
+    decoder = json.JSONDecoder()
+    return [decoder.raw_decode(line)[0] for line in text.splitlines() if line.startswith("{")]
 
 
 def rel(path: Path) -> str:
@@ -111,6 +112,7 @@ def cleanliness() -> Ours | None:
 
 
 def orchestration() -> Ours | None:
+    """BEAT-rev7 row 3 measures work done twice after SIGKILL and resume; resume time is shown."""
     ours, world = latest("03-ours.txt"), latest("03-world.txt")
     if ours is None or world is None:
         return None
@@ -124,7 +126,7 @@ def orchestration() -> Ours | None:
         f"{resume[-1]} s. LangGraph on the same runner: {least} repeated, resume {other[0]} to "
         f"{other[-1]} s"
     )
-    return Ours(said, (rel(ours), rel(world)), repeated < least and resume[-1] < other[0])
+    return Ours(said, (rel(ours), rel(world)), repeated < least)
 
 
 def errors() -> Ours | None:

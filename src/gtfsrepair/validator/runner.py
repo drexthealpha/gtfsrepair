@@ -34,8 +34,12 @@ JAR_LOCK = threading.Lock()
 """Two validations of one job start together; one download serves both."""
 KILLED = 137
 OOM_TEXT = "java.lang.OutOfMemoryError"
-SMALL_FEED_BYTES = 20_000_000
-"""Below this size JVM start-up dominates (BEAT-rev7 row 8: Big Blue Bus 3.78 s to 2.20 s)."""
+SMALL_FEED_BYTES = 10_000_000
+"""Below this size the C1 compiler and serial GC win; above it the default compilers win.
+
+From the controls of bench/results/line13-2026-12-02.json (validator alone, same runner): C1,
+serial GC and the class archive took the mean of 61 feeds from 2.06 s to 1.32 s, but mdb-29
+(22 MB) from 7.65 s to 10.46 s; a 2 GB heap with the archive took it to 7.40 s."""
 
 
 def sha256_file(path: Path) -> str:
@@ -123,20 +127,21 @@ def limits_for(zip_bytes: int) -> ValidatorLimits:
     if zip_bytes < SMALL_FEED_BYTES:
         return ValidatorLimits("768m", fast_start=True)
     if zip_bytes < small:
-        return ValidatorLimits("768m")
+        return ValidatorLimits("2g")
     if zip_bytes < national:
         return ValidatorLimits("3g")
     return ValidatorLimits("5g")
 
 
 def start_options(jar: Path, fast: bool) -> list[str]:
-    """For a small feed: C1 compiler only, serial GC, and a class-data archive of the JAR.
+    """A class-data archive of the JAR for every feed; for a small one also C1 and serial GC.
 
-    The first run writes the archive when it exits; later runs load it. Same report either way.
+    The first small run writes the archive when it exits; later runs load it. Same report either
+    way.
     """
-    if not fast:
-        return []
     archive = jar.with_suffix(".jsa")
+    if not fast:
+        return [f"-XX:SharedArchiveFile={archive}"] if archive.exists() else []
     share = (
         f"-XX:SharedArchiveFile={archive}"
         if archive.exists()

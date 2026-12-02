@@ -1,0 +1,24 @@
+{"case": "no Idempotency-Key, valid body", "method": "POST", "path": "/api/jobs", "status": 400, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886611"}, "ms": 8, "body": "{\"error\":{\"code\":400,\"message\":\"Send an Idempotency-Key header, so that a retried request makes no second job.\",\"metadata\":{\"type\":\"idempotency_key_required\",\"next_step\":\"Add a header Idempotency-Key: <any unique string> and send again.\"}}}"}
+{"case": "body not JSON", "method": "POST", "path": "/api/jobs", "status": 400, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886612"}, "ms": 1, "body": "{\"error\":{\"code\":400,\"message\":\"The request body is not valid JSON.\",\"metadata\":{\"type\":\"bad_request\",\"next_step\":\"Send JSON {\\\"feed_url\\\": \\\"https://.../feed.zip\\\"} with an Idempotency-Key header.\"}}}"}
+{"case": "empty body", "method": "POST", "path": "/api/jobs", "status": 400, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886613"}, "ms": 1, "body": "{\"error\":{\"code\":400,\"message\":\"The request body is empty.\",\"metadata\":{\"type\":\"bad_request\",\"next_step\":\"Send JSON {\\\"feed_url\\\": \\\"https://.../feed.zip\\\"} with an Idempotency-Key header.\"}}}"}
+{"case": "field of wrong type", "method": "POST", "path": "/api/jobs", "status": 400, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886613"}, "ms": 1, "body": "{\"error\":{\"code\":400,\"message\":\"Field feed_url: Input should be a valid string.\",\"metadata\":{\"type\":\"bad_request\",\"next_step\":\"Send JSON {\\\"feed_url\\\": \\\"https://.../feed.zip\\\"} with an Idempotency-Key header.\"}}}"}
+{"case": "job status, unknown id", "method": "GET", "path": "/api/jobs/j_unknown", "status": 404, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886615"}, "ms": 1, "body": "{\"error\":{\"code\":404,\"message\":\"No job has that id.\",\"metadata\":{\"type\":\"job_not_found\",\"next_step\":\"Use the job_id that POST /api/jobs returned.\"}}}"}
+{"case": "unknown route", "method": "GET", "path": "/api/does-not-exist", "status": 404, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886616"}, "ms": 1, "body": "{\"error\":{\"code\":404,\"message\":\"There is no route at this path.\",\"metadata\":{\"type\":\"route_not_found\",\"next_step\":\"Routes are listed in docs/PRODUCTION.md; jobs start with POST /api/jobs.\",\"path\":\"/api/does-not-exist\"}}}"}
+{"case": "wrong method", "method": "GET", "path": "/api/jobs", "status": 405, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "20", "x-ratelimit-reset": "1796212886617"}, "ms": 1, "body": "{\"error\":{\"code\":405,\"message\":\"This route does not take this method.\",\"metadata\":{\"type\":\"method_not_allowed\",\"next_step\":\"Send the method the route takes; docs/PRODUCTION.md lists each route with it.\",\"allowed\":[\"POST\"]}}}"}
+{"case": "feed on a private address", "method": "POST", "path": "/api/jobs", "status": 403, "matches_shape": true, "ratelimit_headers": {"x-ratelimit-limit": "20", "x-ratelimit-remaining": "19", "x-ratelimit-reset": "1796212946617"}, "ms": 1, "body": "{\"error\":{\"code\":403,\"message\":\"The feed address points to a private network, so it was refused.\",\"metadata\":{\"type\":\"feed_forbidden\",\"next_step\":\"Give a public https address for the feed, or upload the zip to /api/uploads.\",\"reasons\":[\"private network address\"],\"flagged_input\":\"10.0.0.1\"}}}"}
+{"cases": 8, "matching_one_error_shape": 8, "with_a_next_step_field": 8}
+== 429 case (22nd POST from one client inside a minute) ==
+HTTP/1.1 429 Too Many Requests
+date: Wed, 02 Dec 2026 12:01:25 GMT
+server: uvicorn
+x-ratelimit-limit: 20
+x-ratelimit-remaining: 0
+x-ratelimit-reset: 1796212946633
+retry-after: 60
+content-length: 284
+content-type: application/json
+x-content-type-options: nosniff
+referrer-policy: no-referrer
+
+{"error":{"code":429,"message":"You have used the 20 requests a minute or 50 a day this demo allows. X-RateLimit-Reset says when you can send again.","metadata":{"type":"too_many_jobs","next_step":"Wait until X-RateLimit-Reset, then send again. GET /api/limits shows what is left."}}}== GET /api/limits ==
+{"minute":{"used":20,"limit":20,"remaining":0,"reset":1796212946633},"day":{"used":20,"limit":50,"remaining":30,"reset":1796299286633}}

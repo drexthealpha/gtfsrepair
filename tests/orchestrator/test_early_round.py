@@ -105,6 +105,7 @@ def test_small_feeds_start_the_jvm_fast(tmp_path: Path) -> None:
     assert first[2] == f"-XX:ArchiveClassesAtExit={jar.with_suffix('.jsa')}"
     jar.with_suffix(".jsa").write_bytes(b"x")
     assert start_options(jar, fast=True)[2] == f"-XX:SharedArchiveFile={jar.with_suffix('.jsa')}"
+    assert start_options(jar, fast=False) == [f"-XX:SharedArchiveFile={jar.with_suffix('.jsa')}"]
 
 
 def test_an_early_process_that_died_found_nothing(tmp_path: Path) -> None:
@@ -114,3 +115,11 @@ def test_an_early_process_that_died_found_nothing(tmp_path: Path) -> None:
     ahead.process.kill()
     ahead.process.join()
     assert ahead.result() is None
+
+
+def test_once_the_report_is_known_only_its_families_run(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({BLOCK: 1}, {}))
+    feed = FeedState.unpack(make_feed(tmp_path / "f.zip", **OVERLAP), graph.blobs)
+    progress = graph_module.Progress(files=feed.files)
+    assert graph._early(progress, lambda: frozenset({"duplicate_key"})).moved == []
+    assert graph._early(progress, lambda: frozenset({BLOCK})).moved == ["blocks"]

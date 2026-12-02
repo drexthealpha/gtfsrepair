@@ -1,0 +1,10 @@
+1.26.1
+functions: 614; CCN>15: 8 (1.30%); CCN>10: 33; max CCN: 29; mean CCN: 3.67
+  above 15: 29 main@tools/live_numbers.py
+  above 15: 22 _interpolate@src/gtfsrepair/repairs/shape_dist.py
+  above 15: 20 _repair_shape@src/gtfsrepair/repairs/shape_dist.py
+  above 15: 19 _options@src/gtfsrepair/repairs/required.py
+  above 15: 18 read@src/gtfsrepair/repairs/duplicates.py
+  above 15: 18 all_changes@src/gtfsrepair/orchestrator/refine.py
+  above 15: 17 _repair_trip@src/gtfsrepair/repairs/shape_dist.py
+  above 15: 16 check_file@tools/verify_certificate.py

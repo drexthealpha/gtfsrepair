@@ -77,6 +77,7 @@ class Chooser(Protocol):
 
 
 Check = Callable[[FeedState, ValidatorLimits], Report]
+Told = Callable[[], frozenset[str] | None]
 
 
 @dataclass
@@ -130,8 +131,10 @@ class Graph:
         unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
-        profile = job.run(0, "profile", lambda: self._profile(progress.files))
         ahead = self._ahead(progress, size) if fresh else None
+        if fresh:
+            _yield_cpu()
+        profile = job.run(0, "profile", lambda: self._profile(progress.files))
         if fresh and first is None:
             first = _background(partial(self._validate, progress.files, size))
         work = first.result if first else partial(self._validate, progress.files, size)
@@ -140,6 +143,7 @@ class Graph:
         if ahead is not None:
             needed = set(before["errors"]) & EARLY_CODES
             if needed:
+                ahead.tell(frozenset(needed))
                 early = ahead.result()
             else:
                 ahead.stop()
@@ -227,14 +231,20 @@ class Graph:
         found.data |= {"cases": [], "decisions": []}
         return found
 
-    def _early(self, progress: Progress) -> Early:
-        """Run the early families on the input, each on the last one's output."""
+    def _early(self, progress: Progress, told: Told = lambda: None) -> Early:
+        """Run the early families on the input, each on the last one's output.
+
+        A family runs when its column is there and, once the input's report is known, only when
+        the report holds one of its codes.
+        """
         steps: list[tuple[str, NodeOutput, NodeOutput]] = []
         current, moved = progress, []
         for name in EARLY:
             file, column = NEEDS[name]
             feed = FeedState(self.blobs, current.files)
-            if column in feed.header(file):
+            known = told()
+            wanted = known is None or bool(CODES[name] & known)
+            if wanted and column in feed.header(file):
                 found = self._early_repair(name, current.files)
             else:
                 blob = write_outcome(Outcome(), self.blobs)
@@ -254,9 +264,11 @@ class Graph:
             return EarlyProcess(self.blobs.root, progress, size)
         return EarlyThread(_background(partial(self._early_checked, progress, size)))
 
-    def _early_checked(self, progress: Progress, size: int) -> Early | None:
+    def _early_checked(
+        self, progress: Progress, size: int, told: Told = lambda: None
+    ) -> Early | None:
         """Run the early families, then validate their output at once: None when nothing moved."""
-        early = self._early(progress)
+        early = self._early(progress, told)
         if not early.moved:
             return None
         early.after = self._validate(early.progress.files, size)
@@ -546,6 +558,9 @@ def _background(work: Callable[[], Any]) -> Future[Any]:
 class Ahead(Protocol):
     """The early families, started before the first report."""
 
+    def tell(self, codes: frozenset[str]) -> None:
+        """Pass the early codes of the input's report."""
+
     def result(self) -> Early | None:
         """Wait for them and return what they found."""
 
@@ -558,6 +573,9 @@ class EarlyThread:
     """The early families on a thread, for a check that is not the real validator."""
 
     future: Future[Early | None]
+
+    def tell(self, codes: frozenset[str]) -> None:
+        """The thread runs every family it can."""
 
     def result(self) -> Early | None:
         """Wait for the thread."""
@@ -576,10 +594,17 @@ class EarlyProcess:
     def __init__(self, root: Path, progress: Progress, size: int) -> None:
         context = multiprocessing.get_context("spawn")
         self.pipe, child = context.Pipe(duplex=False)
-        args = (child, str(root), progress.to_json(), size)
+        inbox, self.outbox = context.Pipe(duplex=False)
+        args = (child, inbox, str(root), progress.to_json(), size)
         self.process = context.Process(target=_early_child, args=args, daemon=True)
         self.process.start()
         child.close()
+        inbox.close()
+
+    def tell(self, codes: frozenset[str]) -> None:
+        """Send the codes; a process that already ended does not need them."""
+        with contextlib.suppress(OSError):
+            self.outbox.send(codes)
 
     def result(self) -> Early | None:
         """Wait for the process. One that died found nothing: the rounds then run the same
@@ -604,10 +629,26 @@ def _nothing(*_args: object) -> None:
     """Stands for a call this platform does not have."""
 
 
-def _early_child(pipe: Connection, root: str, files: dict[str, Any], size: int) -> None:
+def _early_child(
+    pipe: Connection, inbox: Connection, root: str, files: dict[str, Any], size: int
+) -> None:
     """In the early process: its own process group, lowest priority, then the early families."""
     getattr(os, "setpgrp", _nothing)()
     getattr(os, "nice", _nothing)(19)
     blobs = BlobStore(Path(root))
     graph = Graph(JobInput("early"), cast(NodeRunner, None), blobs, cast(Chooser, None))
-    pipe.send(graph._early_checked(Progress.from_json(files), size))
+    heard: list[frozenset[str]] = []
+
+    def told() -> frozenset[str] | None:
+        if not heard and inbox.poll():
+            heard.append(inbox.recv())
+        return heard[0] if heard else None
+
+    pipe.send(graph._early_checked(Progress.from_json(files), size, told))
+
+
+def _yield_cpu() -> None:
+    """Lower this thread's priority on Linux, so the validator keeps the CPU while the feed is
+    counted; the counts are needed only once the validator is done."""
+    with contextlib.suppress(AttributeError, OSError):
+        os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), 10)

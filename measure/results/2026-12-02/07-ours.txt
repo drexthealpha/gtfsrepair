@@ -1,0 +1,9 @@
+{"reply": "R1 valid", "bad": false, "stopped": false, "result": {"accepted": true, "value": "general"}}
+{"reply": "R2 not JSON", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 1, "why": "reply is not JSON"}}
+{"reply": "R3 wrong type", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 2, "why": "schema"}}
+{"reply": "R4 missing field", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 2, "why": "schema"}}
+{"reply": "R5 extra field", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 2, "why": "schema"}}
+{"reply": "R6 choice outside candidates", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 3, "why": "index"}}
+{"reply": "R7 invented rule quote", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 4, "why": "quote"}}
+{"reply": "R8 low confidence", "bad": true, "stopped": true, "result": {"accepted": false, "layer": 5, "why": "confidence under 0.5: sent to the agency"}}
+{"bad_replies": 7, "bad_stopped_before_use": 7}

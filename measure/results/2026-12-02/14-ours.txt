@@ -1,0 +1,5 @@
+{"target": "ours", "concurrency": 1, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 1.77, "throughput_rps": 1128.4, "p50_ms": 0.42, "p95_ms": 0.65, "p99_ms": 7.78, "max_ms": 167.9}
+{"target": "ours", "concurrency": 5, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 2.36, "throughput_rps": 847.8, "p50_ms": 1.32, "p95_ms": 2.95, "p99_ms": 171.59, "max_ms": 351.03}
+{"target": "ours", "concurrency": 20, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 1.36, "throughput_rps": 1471.4, "p50_ms": 6.18, "p95_ms": 23.56, "p99_ms": 239.98, "max_ms": 253.76}
+{"target": "ours", "concurrency": 20, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 1.88, "throughput_rps": 1064.3, "p50_ms": 6.38, "p95_ms": 34.88, "p99_ms": 310.72, "max_ms": 609.57}
+{"target": "ours", "concurrency": 20, "requests": 5000, "errors": 0, "error_kinds": [], "duration_s": 5.36, "throughput_rps": 932.0, "p50_ms": 6.37, "p95_ms": 104.84, "p99_ms": 444.27, "max_ms": 487.01}

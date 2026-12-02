@@ -75,6 +75,7 @@ def test_a_lost_early_node_is_worked_out_again(tmp_path: Path) -> None:
         ({"duplicate_key": 1}, {}),
         ({BLOCK: 1}, {BLOCK: 1}),
         ({BLOCK: 1}, {BLOCK: 2}),
+        ({"decreasing_shape_distance": 1}, {}),
     ],
 )
 def test_the_early_round_is_dropped(tmp_path: Path, before: Errors, after: Errors) -> None:

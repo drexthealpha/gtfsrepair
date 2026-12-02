@@ -16,6 +16,7 @@ from gtfsrepair.agent.factory import make_chooser
 from gtfsrepair.agent.nokey import NoKeyChooser
 from gtfsrepair.agent.spend import Caps, SpendLedger, price
 from gtfsrepair.errors import ModelReplyInvalidError, SpendCapReachedError
+from gtfsrepair.repairs.rules import on_reference_page
 from gtfsrepair.store.db import Database
 
 CASE: dict[str, Any] = {
@@ -221,3 +222,9 @@ def test_claude_errors_map(
 def test_the_choice_must_be_in_the_list() -> None:
     with pytest.raises(ModelReplyInvalidError):
         read_choice(tool_reply(choice=2, reason="", rule_quote=QUOTE, confidence=0.9), 2)
+
+
+def test_a_rule_quote_must_be_a_real_sentence_of_the_reference() -> None:
+    assert on_reference_page(QUOTE)
+    assert not on_reference_page("Identifies a")
+    assert not on_reference_page("The default rider category must be the cheapest one.")

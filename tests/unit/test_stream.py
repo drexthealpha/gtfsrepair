@@ -88,3 +88,12 @@ def test_zip_bomb_and_paths_are_refused(tmp_path: Path) -> None:
         entry.filename = name
         with pytest.raises(FeedUnsafeError):
             _check_entry(entry)
+
+
+def test_select_skips_blank_lines_before_the_header_and_reads_quoted_rows(tmp_path: Path) -> None:
+    path = tmp_path / "stops.txt"
+    path.write_text('\n\nstop_id,stop_name\nS1,"Main, North"\n\nS2,South\n', encoding="utf-8")
+    assert list(select(path, ("stop_name", "stop_id"))) == [
+        (4, ["Main, North", "S1"]),
+        (6, ["South", "S2"]),
+    ]

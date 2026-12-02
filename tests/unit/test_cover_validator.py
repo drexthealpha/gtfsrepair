@@ -286,3 +286,11 @@ def test_an_empty_edit_keeps_the_file(tmp_path: Path) -> None:
     assert state.apply({"x.txt": FileEdits()}).files == state.files
     folder = state.materialize(tmp_path / "folder")
     assert (folder / "x.txt").read_bytes() == b"a\n1\n"
+
+
+def test_a_feed_between_20_and_40_mb_starts_the_jvm_as_usual(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GTFSREPAIR_HEAP", raising=False)
+    assert limits_for(30_000_000) == ValidatorLimits("768m")
+    assert limits_for(1_000_000).fast_start

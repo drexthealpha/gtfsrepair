@@ -25,7 +25,7 @@ from gtfsrepair.errors import (
     UpstreamTimeoutError,
     UpstreamUnavailableError,
 )
-from gtfsrepair.http.client import download, make_client
+from gtfsrepair.http.client import download, make_client, require_address
 from gtfsrepair.protocol import JobStatus
 from gtfsrepair.store.db import Database
 from tests.feeds import BROKEN, make_feed
@@ -238,3 +238,13 @@ def test_the_app_starts_with_the_store_down_and_names_the_cause(tmp_path: Path) 
         assert reply.json()["checks"]["sqlite"].startswith("down: ")
         blocked.unlink()
         assert client.get("/health/readiness").json()["checks"]["sqlite"] == "ok"
+
+
+def test_a_body_that_is_not_an_object_is_named(tmp_path: Path) -> None:
+    reply = app(tmp_path).post("/api/jobs?fault=429", json=[], headers=KEY)
+    assert reply.json()["error"]["message"] == "The request body must be a JSON object."
+
+
+def test_private_addresses_pass_when_tests_allow_them(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GTFSREPAIR_ALLOW_PRIVATE", "1")
+    require_address("http://10.0.0.1/a.zip")

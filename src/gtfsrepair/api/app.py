@@ -192,8 +192,6 @@ def _methods_at(app: FastAPI, path: str) -> list[str]:
 def _cause(errors: Sequence[Any]) -> str:
     """Name the first field problem of a request in one sentence."""
     first = errors[0] if errors else {}
-    if first.get("type") == "json_invalid":
-        return NOT_JSON
     where = [str(part) for part in first.get("loc", ())]
     if where and where[0] in {"body", "query", "path", "header"}:
         where = where[1:]

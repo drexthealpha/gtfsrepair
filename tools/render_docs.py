@@ -383,12 +383,15 @@ def key_note() -> str:
     if data is None:
         return ""
     paid = sum(row["tools"]["gtfsrepair"].get("dollars", 0) for row in data["results"])
-    if paid > 0:
-        return f"Claude cost over the 20 eval feeds: ${paid:.2f}."
-    return (
-        "These runs were made without a Claude key, so every choice was left to the agency and "
-        "counts as an error left."
-    )
+    done = newest("eval/results", "repair") or {}
+    if done.get("dollars") is None:
+        scan_note = (
+            f"The catalog repair run of {done.get('date', '')} was made before the Claude key was "
+            "set, so every choice in it was left to the agency and counts as an error left."
+        )
+    else:
+        scan_note = f"Claude cost over the catalog repair run: ${done['dollars']:.2f}."
+    return f"Claude cost over the 20 eval feeds: ${paid:.2f}. {scan_note}"
 
 
 BLOCKS = {

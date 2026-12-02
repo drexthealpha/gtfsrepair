@@ -18,6 +18,7 @@ from typing import Any
 
 from gtfsrepair.cli import repair
 from gtfsrepair.errors import GtfsRepairError
+from gtfsrepair.orchestrator.checkpoint import LocalLedger
 from gtfsrepair.repairs.changes import read_changes
 from gtfsrepair.repairs.scope import IN_SCOPE
 from gtfsrepair.validator.runner import jar_path
@@ -85,6 +86,11 @@ def repair_one(row: dict[str, Any], keep: Path) -> dict[str, Any]:
         "changes_cited": certificate["invariants"]["I3_citations"]["cited"],
         "rules": rules,
         "certificate_verifies": passed,
+        "dollars": round(
+            sum(node["dollars"] for node in graph.nodes.ledger.db.checkpoints(graph.job.job_id)), 4
+        )
+        if isinstance(graph.nodes.ledger, LocalLedger)
+        else 0.0,
         "verify_line": line,
         "seconds": seconds,
     }

@@ -83,6 +83,9 @@ def summarize(rows: list[Row]) -> Row:
         "in_scope_notices_after": unread
         + sum(min(in_scope(row["errors_after"]), in_scope(row["errors_before"])) for row in done),
         "agency_decisions": sum(row["agency_decisions"] for row in done),
+        "dollars": round(sum(row.get("dollars", 0.0) for row in done), 4)
+        if any("dollars" in row for row in done)
+        else None,
         "codes": per_code(done),
         "rules": [
             {

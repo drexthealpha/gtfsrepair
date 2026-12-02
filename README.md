@@ -56,7 +56,7 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes c
 <!-- /numbers -->
 
 <!-- numbers:key_note -->
-Claude cost over the 20 eval feeds: $0.02.
+Claude cost over the 20 eval feeds: $0.02. The catalog repair run of 2026-12-01 was made before the Claude key was set, so every choice in it was left to the agency and counts as an error left.
 <!-- /numbers -->
 
 Every feed that is not at 0 errors is listed with its reasons in [`eval/results/`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).

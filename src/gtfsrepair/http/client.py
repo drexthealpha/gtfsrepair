@@ -125,7 +125,7 @@ def call_with_retries[T](
             extra = {"code": failure.error.code, "request_id": request_id(exc)}
             log.warning("retrying", extra={"wait_s": round(wait, 3), **extra})
             sleep(wait)
-    raise UpstreamUnavailableError
+    raise UpstreamUnavailableError  # pragma: no cover - unreachable: the last try returns or raises
 
 
 def classify_http(exc: Exception) -> Failure:

@@ -84,9 +84,11 @@ def orchestration() -> Result:
         "the Claude choice"
         + ("" if data.get("resume_after_choice") else " (not run)")
         + "; finished steps run again, Claude choice included, read from the trace: "
-        f"{data['finished_steps_run_again']}; the same tests run on the server and on a runner",
+        f"{data['finished_steps_run_again']}; replay from an earlier checkpoint id on the live "
+        f"site: {'passes' if data.get('replay_passed') else 'not run'}",
         data["resume_passed"]
         and bool(data.get("resume_after_choice"))
+        and bool(data.get("replay_passed"))
         and data["finished_steps_run_again"] == 0,
     )
 

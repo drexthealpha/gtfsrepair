@@ -47,7 +47,7 @@ World-best: [OpenAI Codex CLI, codex-rs workspace](https://github.com/openai/cod
 World-best: [LangGraph checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers). Read 2026-12-02: "Invoke the graph with a prior `checkpoint_id` to re-run nodes after that checkpoint."
 
 - Its number: resume from the last step and replay from any earlier checkpoint id, shown in doc examples
-- Ours, measured: live site: worker killed and resumed, once before any model call and once after the Claude choice (not run); finished steps run again, Claude choice included, read from the trace: 0; the same tests run on the server and on a runner
+- Ours, measured: live site: worker killed and resumed, once before any model call and once after the Claude choice (not run); finished steps run again, Claude choice included, read from the trace: 0; replay from an earlier checkpoint id on the live site: not run
 - Beats when: 0 finished steps run again on the live site, a Claude choice included, and replay from a checkpoint id passes
 - Verdict: does not beat
 - Reproduce: `npx playwright test -g resumes`

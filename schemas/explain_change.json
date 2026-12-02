@@ -7,7 +7,6 @@
       "type": "string"
     },
     "text": {
-      "maxLength": 300,
       "title": "Text",
       "type": "string"
     }

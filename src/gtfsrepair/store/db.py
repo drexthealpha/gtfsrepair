@@ -181,28 +181,34 @@ class Database:
         )
         return [dict(row) for row in self.rows(query, job_id)]
 
-    def copy_checkpoints(self, source: str, target: str, upto: int) -> int:
+    def copy_checkpoints(
+        self, source: str, target: str, upto: int, into: Database | None = None
+    ) -> int:
         """Copy the checkpoints of a job up to one checkpoint id into another job."""
-        with self.write() as db:
-            found = db.execute(
-                "SELECT rowid FROM checkpoints WHERE job_id = ? AND rowid = ?", (source, upto)
-            ).fetchone()
-            if found is None:
-                raise JobNotFoundError(source)
-            done = db.execute(
-                "INSERT OR IGNORE INTO checkpoints SELECT ?, round, node, inputs_sha256,"
-                " output_sha256, ms, model, tokens, dollars, request_id, at FROM checkpoints"
-                " WHERE job_id = ? AND rowid <= ? ORDER BY rowid",
-                (target, source, upto),
-            )
-            db.execute(
-                "INSERT OR IGNORE INTO executions SELECT ?, e.round, e.node, e.inputs_sha256,"
-                " e.execution FROM executions e JOIN checkpoints c ON c.job_id = e.job_id"
-                " AND c.round = e.round AND c.node = e.node"
-                " AND c.inputs_sha256 = e.inputs_sha256 WHERE c.job_id = ? AND c.rowid <= ?",
-                (target, source, upto),
-            )
-            return done.rowcount
+        points = self.rows(
+            "SELECT * FROM checkpoints WHERE job_id = ? AND rowid <= ? ORDER BY rowid", source, upto
+        )
+        if not self.rows("SELECT 1 FROM checkpoints WHERE job_id = ? AND rowid = ?", source, upto):
+            raise JobNotFoundError(source)
+        runs = self.rows(
+            "SELECT e.* FROM executions e JOIN checkpoints c ON c.job_id = e.job_id"
+            " AND c.round = e.round AND c.node = e.node AND c.inputs_sha256 = e.inputs_sha256"
+            " WHERE c.job_id = ? AND c.rowid <= ?",
+            source,
+            upto,
+        )
+        with (into or self).write() as db:
+            for point in points:
+                db.execute(
+                    "INSERT OR IGNORE INTO checkpoints VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (target, *tuple(point)[1:]),
+                )
+            for run in runs:
+                db.execute(
+                    "INSERT OR IGNORE INTO executions VALUES (?, ?, ?, ?, ?)",
+                    (target, *tuple(run)[1:]),
+                )
+        return len(points)
 
     def challenge(self, job_id: str, nonce: str) -> str:
         """Store a job's challenge once and return the stored one."""

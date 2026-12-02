@@ -63,3 +63,17 @@ def test_a_bad_file_fails_with_one_sentence(tmp_path: Path) -> None:
     job.create(str(path), "feed.zip")
     page = json.loads(job.step())
     assert page["job"]["result"]["error"]["code"] == "feed_not_zip"
+
+
+def test_a_tab_job_replays_from_a_checkpoint_id(tmp_path: Path) -> None:
+    job = BrowserJob(str(tmp_path / "root"), "j_tab")
+    job.create(str(make_feed(tmp_path / "feed.zip", **BROKEN)), "feed.zip")
+    nodes = play(job, tmp_path)["trace"]["nodes"]  # type: ignore[index]
+    validate_row = next(row for row in nodes if row["node"] == "validate")
+    job.replay(str(tmp_path / "again"), "j_again", validate_row["checkpoint_id"])
+    again = BrowserJob(str(tmp_path / "again"), "j_again")
+    page = play(again, tmp_path)
+    assert page["job"]["result"]["verdict"] == "repaired"  # type: ignore[index]
+    rows = page["trace"]["nodes"]  # type: ignore[index]
+    assert all(row["runs"] == 1 for row in rows)
+    assert {row["node"] for row in rows} >= {"fetch", "validate", "deliver"}

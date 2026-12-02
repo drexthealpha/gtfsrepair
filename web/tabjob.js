@@ -45,10 +45,13 @@ export function known() {
  */
 async function open(id, say) {
   const py = await loadPython(say);
-  if (!py.FS.analyzePath(`${JOBS}/${id}`).exists) throw new Error("No job with that id is in this browser.");
+  if (!py.FS.analyzePath(`${JOBS}/${id}`).exists)
+    throw new Error("No job with that id is in this browser.");
   if (!py.FS.analyzePath("/cassettes").exists) {
     py.FS.mkdirTree("/cassettes");
-    const list = await fetch("./cassettes.json").then((r) => (r.ok ? r.json() : {}));
+    const list = await fetch("./cassettes.json").then((r) =>
+      r.ok ? r.json() : {},
+    );
     for (const [name, body] of Object.entries(list)) {
       py.FS.writeFile(`/cassettes/${name}`, JSON.stringify(body));
     }
@@ -95,6 +98,25 @@ export async function runJob(id, say, show) {
 }
 
 /**
+ * Starts a new job in this tab that keeps every checkpoint up to one checkpoint id.
+ * @param {string} id
+ * @param {number} checkpoint
+ * @param {(text: string) => void} say
+ * @returns {Promise<string>}
+ */
+export async function replayJob(id, checkpoint, say) {
+  const py = await open(id, say);
+  const fresh = `t_${crypto.randomUUID().slice(0, 12)}`;
+  py.globals.set("replay_args", py.toPy([fresh, checkpoint]));
+  py.runPython(
+    `${handle(id)}.replay(f"${JOBS}/{replay_args[0]}", replay_args[0], int(replay_args[1]))`,
+  );
+  await sync(py, false);
+  localStorage.setItem(KEEP, JSON.stringify([fresh, ...known()].slice(0, 5)));
+  return fresh;
+}
+
+/**
  * Logs a change as wrong, in this browser.
  * @param {string} id
  * @param {string} change
@@ -113,5 +135,7 @@ export async function feedback(id, change) {
  */
 export async function readFile(id, name) {
   const py = await open(id, () => {});
-  return py.FS.readFile(py.runPython(`${handle(id)}.file(${JSON.stringify(name)})`));
+  return py.FS.readFile(
+    py.runPython(`${handle(id)}.file(${JSON.stringify(name)})`),
+  );
 }

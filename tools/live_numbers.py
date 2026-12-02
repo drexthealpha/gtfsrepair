@@ -59,6 +59,7 @@ def main() -> int:
                 "Big Blue Bus",
                 "resumes",
                 "after its Claude choice",
+                "replays from an earlier checkpoint",
                 "a Claude choice on ./ ",
                 "fault=429",
             )
@@ -69,6 +70,9 @@ def main() -> int:
             for row in rows
         ),
         "fault_passed": bool(fault) and all(row["passed"] for row in fault),
+        "replay_passed": any(
+            "replays from an earlier checkpoint" in row["name"] and row["passed"] for row in rows
+        ),
         "resume_after_choice": any(
             "after its Claude choice" in row["name"] and row["passed"] for row in rows
         ),

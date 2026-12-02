@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -103,6 +104,19 @@ class BrowserJob:
         done = result.model_dump() | {"files": graph.delivered, "explanations": graph.explain()}
         self.db.set_job(self.job_id, status=JobStatus.DONE, result=json.dumps(done))
         return self._page("done")
+
+    def replay(self, root: str, job_id: str, checkpoint: int) -> None:
+        """Start a new job in this tab that keeps every checkpoint up to one checkpoint id."""
+        new = BrowserJob(root, job_id, str(self.recorded))
+        shutil.copytree(self.blobs.root, new.blobs.root, dirs_exist_ok=True)
+        shutil.copytree(self.reports, new.reports, dirs_exist_ok=True)
+        request = self.db.job(self.job_id)["request"]
+        new.db.add_job(
+            job_id, OWNER, request | {"replay_of": self.job_id, "checkpoint": checkpoint}
+        )
+        self.db.copy_checkpoints(self.job_id, job_id, checkpoint, into=new.db)
+        new.db.add_event(job_id, "queue", f"Replay of {self.job_id} from checkpoint {checkpoint}.")
+        new.db.close()
 
     def feedback(self, change_id: str) -> None:
         """Log a change the reader marked as wrong, in this browser."""

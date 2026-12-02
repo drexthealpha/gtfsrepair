@@ -1,5 +1,7 @@
 {
- "frozen_at": "2026-12-02T00:34Z",
- "seed": 20261202,
- "rule": "eval.draw with this seed after this commit; eval.build_mutated_cases with this seed after this commit; no change to src/ or prompts/ after it"
+ "frozen_at": "2026-12-02T06:27Z",
+ "commit": "edb089c6225f9537557e7618df95b40b3476cfca",
+ "seed": 20261203,
+ "previous": {"frozen_at": "2026-12-02T00:34Z", "commit": "58538480", "seed": 20261202, "lifted_because": "the founder replaced every limit we had set with a published number of a world-best product (timeouts, rate limits, rounds, runners, choices per job, explanation length); the held-out cases of seed 20261202 were seen before this change and are kept only as history"},
+ "rule": "eval.build_mutated_cases with this seed after this commit; no change to src/ or prompts/ after it; held-out feeds are every in-scope failing feed of the catalog scan"
 }

@@ -41,7 +41,7 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes c
 "No output" means the tool wrote no repaired feed. The Netherlands input, output, change list and certificate are in the release [data-2026-12-02](https://github.com/drexthealpha/gtfsrepair/releases/tag/data-2026-12-02), with a copy of every pinned feed, so anyone can run `tools/verify_certificate.py` on them. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
-551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 298 of the 551 were brought to 0 errors: 298 of the 367 that fail only on codes in scope. 1 runs stopped. Trips lost: 0 of 21,411,310. Certificates that verify: 430 of 430.
+551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 298 of the 551 were brought to 0 errors: 298 of the 367 that fail only on codes in scope. 1 run stopped. Trips lost: 0 of 21,411,310. Certificates that verify: 430 of 430.
 <!-- /numbers -->
 
 <!-- numbers:reliability -->

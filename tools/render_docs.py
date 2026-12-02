@@ -155,6 +155,11 @@ def compare_heldout() -> str:
     return table(TOTALS, totals("compare-heldout"))
 
 
+def stopped(count: int) -> str:
+    """Say how many runs stopped."""
+    return f"{count} run stopped" if count == 1 else f"{count} runs stopped"
+
+
 def scan() -> str:
     """The scan line."""
     _, data = scan_summary()
@@ -168,7 +173,7 @@ def scan() -> str:
             f" {done['feeds_at_zero']:,} of the {data['feeds_failing']:,} were brought to 0 "
             f"errors: {done['in_scope_only_repaired']:,} of the {done['in_scope_only_feeds']:,} "
             "that fail "
-            f"only on codes in scope. {len(done['stopped'])} runs stopped. Trips lost: "
+            f"only on codes in scope. {stopped(len(done['stopped']))}. Trips lost: "
             f"{done['trips_lost']:,} of {done['trips']:,}. Certificates that verify: "
             f"{done['certificates_verify']:,} of {done['certificates']:,}."
         )

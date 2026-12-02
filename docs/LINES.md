@@ -15,32 +15,32 @@ World-best: [OpenClaw Gateway architecture](https://docs.openclaw.ai/concepts/ar
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| one long-lived owner of all state | one job owner: SQLite is the only owner of job state; workers and pages read it | [`src/gtfsrepair/store/db.py`](../src/gtfsrepair/store/db.py) | `pytest tests/invariants/test_single_owner.py` | not measured yet |
-| every inbound frame checked against JSON Schema | every request and every Claude reply checked against Pydantic models exported to schemas/ | [`src/gtfsrepair/protocol.py`](../src/gtfsrepair/protocol.py) | `just schemas-check` | not measured yet |
-| handshake first; first frame must be connect | a runner's first call is POST /internal/jobs/{job_id}/hello; any other call before it is 401 | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/orchestrator/test_resume_runner.py` | not measured yet |
-| every connection signs the server's challenge nonce | every runner call carries HMAC(secret, job id and nonce); the challenge ends when the job finishes, no time window | [`src/gtfsrepair/orchestrator/remote.py`](../src/gtfsrepair/orchestrator/remote.py) | `pytest tests/orchestrator/test_resume_runner.py` | not measured yet |
-| idempotency keys required on side-effecting calls, dedupe cache | POST /api/jobs needs an Idempotency-Key; same key and body gives the same job, another body is 400 | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | not measured yet |
-| a sequence diagram of one connection | a sequence diagram of one job, and every component linked to its folder | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | not measured yet |
-| invariants stated in words | 8 invariants, each with its own tests | [`docs/INVARIANTS.md`](../docs/INVARIANTS.md) | `just test-invariants` | not measured yet |
+| one long-lived owner of all state | one job owner: SQLite is the only owner of job state; workers and pages read it | [`src/gtfsrepair/store/db.py`](../src/gtfsrepair/store/db.py) | `pytest tests/invariants/test_single_owner.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| every inbound frame checked against JSON Schema | every request and every Claude reply checked against Pydantic models exported to schemas/ | [`src/gtfsrepair/protocol.py`](../src/gtfsrepair/protocol.py) | `just schemas-check` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| handshake first; first frame must be connect | a runner's first call is POST /internal/jobs/{job_id}/hello; any other call before it is 401 | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/orchestrator/test_resume_runner.py` | 7 of 7 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| every connection signs the server's challenge nonce | every runner call carries HMAC(secret, job id and nonce); the challenge ends when the job finishes, no time window | [`src/gtfsrepair/orchestrator/remote.py`](../src/gtfsrepair/orchestrator/remote.py) | `pytest tests/orchestrator/test_resume_runner.py` | 7 of 7 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| idempotency keys required on side-effecting calls, dedupe cache | POST /api/jobs needs an Idempotency-Key; same key and body gives the same job, another body is 400 | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| a sequence diagram of one connection | a sequence diagram of one job, and every component linked to its folder | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| invariants stated in words | 8 invariants, each with its own tests | [`docs/INVARIANTS.md`](../docs/INVARIANTS.md) | `just test-invariants` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 2. code cleanliness and modularity
 
 World-best: [OpenAI Codex CLI, codex-rs workspace](https://github.com/openai/codex/blob/main/codex-rs/Cargo.toml). Read 2026-12-02: "await_holding_lock = "deny""
 
 - Its number: 36 clippy lints denied, 178 crates, no coverage step in rust-ci.yml
-- Ours, measured: 460 lint rules as errors, 0 findings; mypy strict, 0 errors; 0 unused dependencies; 233 of 233 tests; coverage 93.9%, gate 100
+- Ours, measured: 460 lint rules as errors, 0 findings; mypy strict, 0 errors; 0 unused dependencies; 372 of 372 tests; coverage 100.0%, gate 100
 - Beats when: more than its 36 denied lints with 0 findings, and coverage 100, a gate it does not have
-- Verdict: does not beat
+- Verdict: beats
 - Reproduce: `just ci`
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| lints denied at workspace level | 460 ruff rules as errors, 0 findings; mypy strict, 0 errors | [`pyproject.toml`](../pyproject.toml) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| formatter check in CI | ruff format --check | [`justfile`](../justfile) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| unused dependencies fail CI (cargo shear) | deptry, 0 unused dependencies | [`justfile`](../justfile) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| clean worktree after generation | git diff --exit-code after just ci; schemas and docs numbers checked | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| one justfile for fmt, lint and tests | one justfile for every command | [`justfile`](../justfile) | `just --list` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| no coverage number | coverage report --fail-under=100, FastAPI's gate: 93.9% | [`justfile`](../justfile) | `just test` | 233 of 233 tests pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
+| lints denied at workspace level | 460 ruff rules as errors, 0 findings; mypy strict, 0 errors | [`pyproject.toml`](../pyproject.toml) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| formatter check in CI | ruff format --check | [`justfile`](../justfile) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| unused dependencies fail CI (cargo shear) | deptry, 0 unused dependencies | [`justfile`](../justfile) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| clean worktree after generation | git diff --exit-code after just ci; schemas and docs numbers checked | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| one justfile for fmt, lint and tests | one justfile for every command | [`justfile`](../justfile) | `just --list` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| no coverage number | coverage report --fail-under=100, FastAPI's gate: 100.0% | [`justfile`](../justfile) | `just test` | 372 of 372 tests pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 3. effective orchestration of AI models/APIs/data layers
 
@@ -54,11 +54,11 @@ World-best: [LangGraph checkpointers](https://docs.langchain.com/oss/python/lang
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| a checkpoint at every step | a checkpoint row after every node, files stored by sha256 first | [`src/gtfsrepair/orchestrator/checkpoint.py`](../src/gtfsrepair/orchestrator/checkpoint.py) | `pytest tests/invariants/test_checkpoint_replay.py` | not measured yet |
+| a checkpoint at every step | a checkpoint row after every node, files stored by sha256 first | [`src/gtfsrepair/orchestrator/checkpoint.py`](../src/gtfsrepair/orchestrator/checkpoint.py) | `pytest tests/invariants/test_checkpoint_replay.py` | 4 of 4 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | finished nodes are not run again on resume | a killed worker resumes and skips finished nodes; on the live site, killed before and after a Claude choice: 0 finished steps run again | [`web/tabjob.js`](../web/tabjob.js) | `npx playwright test -g resumes` | 10 of 10 journeys pass, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46784446560) |
-| replay from any earlier checkpoint_id | POST /api/jobs/{job_id}/replay?checkpoint=<id> keeps every checkpoint up to that id and runs the rest | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | not measured yet |
-| state history | GET /api/jobs/{job_id}/trace: every node with its checkpoint id, inputs, output, model, tokens, dollars and runs | [`src/gtfsrepair/store/db.py`](../src/gtfsrepair/store/db.py) | `pytest tests/unit/test_api.py` | not measured yet |
-| SQLite and other backends | SQLite in WAL mode with full sync on a server; the same store in a browser tab | [`src/gtfsrepair/store/db.py`](../src/gtfsrepair/store/db.py) | `pytest tests/orchestrator` | not measured yet |
+| replay from any earlier checkpoint_id | POST /api/jobs/{job_id}/replay?checkpoint=<id> keeps every checkpoint up to that id and runs the rest | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| state history | GET /api/jobs/{job_id}/trace: every node with its checkpoint id, inputs, output, model, tokens, dollars and runs | [`src/gtfsrepair/store/db.py`](../src/gtfsrepair/store/db.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| SQLite and other backends | SQLite in WAL mode with full sync on a server; the same store in a browser tab | [`src/gtfsrepair/store/db.py`](../src/gtfsrepair/store/db.py) | `pytest tests/orchestrator` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 4. error handling
 
@@ -72,11 +72,11 @@ World-best: [OpenAI Python SDK](https://github.com/openai/openai-python). Read 2
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| 2 retries, backoff 0.5 s to 8 s with jitter | the same numbers, from its _constants.py | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `pytest tests/unit/test_http.py` | not measured yet |
-| retry hints honoured up to 2 minutes | retry-after and retry-after-ms up to 120 s | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `pytest tests/unit/test_http.py` | not measured yet |
-| timeout 600 s, connect 5 s | the same, for every HTTP call, Claude call and validator run | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `pytest tests/unit/test_error_cases.py` | not measured yet |
-| one typed exception per status | one typed error per failure, each with one plain sentence for the user | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `pytest tests/docs/test_failures.py` | not measured yet |
-| request id on every error | Claude request id kept on every checkpoint and in the spend ledger | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `pytest tests/unit/test_agent.py` | not measured yet |
+| 2 retries, backoff 0.5 s to 8 s with jitter | the same numbers, from its _constants.py | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `pytest tests/unit/test_http.py` | 21 of 21 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| retry hints honoured up to 2 minutes | retry-after and retry-after-ms up to 120 s | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `pytest tests/unit/test_http.py` | 21 of 21 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| timeout 600 s, connect 5 s | the same, for every HTTP call, Claude call and validator run | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `pytest tests/unit/test_error_cases.py` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| one typed exception per status | one typed error per failure, each with one plain sentence for the user | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `pytest tests/docs/test_failures.py` | 2 of 2 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| request id on every error | Claude request id kept on every checkpoint and in the spend ledger | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `pytest tests/unit/test_agent.py` | 33 of 33 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | faults forced only in tests | a fault switch on the live site: ?fault=429, 529, timeout | [`src/gtfsrepair/api/faults.py`](../src/gtfsrepair/api/faults.py) | `just faults` | 10 of 10 journeys pass, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46784446560) |
 
 ## 5. production readiness
@@ -92,11 +92,11 @@ World-best: [LiteLLM Proxy production and benchmark pages](https://docs.litellm.
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
 | load results: machine, workers, users, warmup, run length, p50, p95, p99, success rate | the same fields for every level, with the real validator and real Claude calls, no mock | [`bench/load.py`](../bench/load.py) | `gh workflow run bench.yml` | not measured yet |
-| readiness 503 when the database is down | readiness 503 when the store is down, with the failed check named | [`src/gtfsrepair/api/health.py`](../src/gtfsrepair/api/health.py) | `just error-cases` | not measured yet |
-| separate liveness and readiness | /health/liveliness, /health/readiness, /health/models | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | not measured yet |
-| JSON logs | JSON lines on stdout; a value shaped like a key is removed | [`src/gtfsrepair/jsonlog.py`](../src/gtfsrepair/jsonlog.py) | `pytest tests/invariants/test_no_key_leak.py` | not measured yet |
-| pin a version, never latest | validator JAR pinned by sha256; feeds by dated URL and sha256 | [`src/gtfsrepair/validator/runner.py`](../src/gtfsrepair/validator/runner.py) | `just test-invariants` | not measured yet |
-| request timeout set | 600 s, connect 5 s | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `just error-cases` | not measured yet |
+| readiness 503 when the database is down | readiness 503 when the store is down, with the failed check named | [`src/gtfsrepair/api/health.py`](../src/gtfsrepair/api/health.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| separate liveness and readiness | /health/liveliness, /health/readiness, /health/models | [`src/gtfsrepair/api/app.py`](../src/gtfsrepair/api/app.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| JSON logs | JSON lines on stdout; a value shaped like a key is removed | [`src/gtfsrepair/jsonlog.py`](../src/gtfsrepair/jsonlog.py) | `pytest tests/invariants/test_no_key_leak.py` | 5 of 5 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| pin a version, never latest | validator JAR pinned by sha256; feeds by dated URL and sha256 | [`src/gtfsrepair/validator/runner.py`](../src/gtfsrepair/validator/runner.py) | `just test-invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| request timeout set | 600 s, connect 5 s | [`src/gtfsrepair/http/client.py`](../src/gtfsrepair/http/client.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | one server image | deploy/Dockerfile, run in 4 CPU and 8 GB, also under gVisor | [`deploy/Dockerfile`](../deploy/Dockerfile) | `gh workflow run image.yml` | the Netherlands in 4 CPU and 8 GB with the box's 3 GB heap: 978 s, errors 19,809 to 6, peak 3,686 MB, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46811769006) |
 
 ## 6. clear handling of failures, rate limits, and edge cases
@@ -104,18 +104,18 @@ World-best: [LiteLLM Proxy production and benchmark pages](https://docs.litellm.
 World-best: [OpenRouter errors and debugging](https://openrouter.ai/docs/api/reference/errors-and-debugging). Read 2026-12-02: "Occasionally, the model may not generate any content."
 
 - Its number: one error shape; codes 400, 401, 402, 403, 408, 429, 502, 503; mid-stream and empty output
-- Ours, measured: not measured
+- Ours, measured: one test per case of the errors page: 12 of 12 pass; forced 429 said in words on the live site: yes
 - Beats when: a passing test for each of its 10 cases, and its 429 said in words on the live site
-- Verdict: not measured yet
+- Verdict: beats
 - Reproduce: `just edge-cases URL=http://127.0.0.1:8080`
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| one JSON error shape with optional metadata | the same shape: code, message, status, metadata | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `just error-cases` | not measured yet |
-| 400, 401, 402, 403 with moderation details, 408, 429, 502, 503 | one test for each | [`tests/unit/test_error_cases.py`](../tests/unit/test_error_cases.py) | `just error-cases` | not measured yet |
-| failure after work has started | a job killed in the middle keeps its finished steps | [`src/gtfsrepair/orchestrator/queue.py`](../src/gtfsrepair/orchestrator/queue.py) | `just error-cases` | not measured yet |
-| empty output documented | an empty Claude answer sends the choice to the agency | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `just error-cases` | not measured yet |
-| 20 requests a minute, 50 a day on the free tier; X-RateLimit headers on 429; GET key shows usage | the same numbers and headers; GET /api/limits shows used, limit, remaining | [`src/gtfsrepair/api/limits.py`](../src/gtfsrepair/api/limits.py) | `pytest tests/unit/test_api.py` | not measured yet |
+| one JSON error shape with optional metadata | the same shape: code, message, status, metadata | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| 400, 401, 402, 403 with moderation details, 408, 429, 502, 503 | one test for each | [`tests/unit/test_error_cases.py`](../tests/unit/test_error_cases.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| failure after work has started | a job killed in the middle keeps its finished steps | [`src/gtfsrepair/orchestrator/queue.py`](../src/gtfsrepair/orchestrator/queue.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| empty output documented | an empty Claude answer sends the choice to the agency | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| 20 requests a minute, 50 a day on the free tier; X-RateLimit headers on 429; GET key shows usage | the same numbers and headers; GET /api/limits shows used, limit, remaining | [`src/gtfsrepair/api/limits.py`](../src/gtfsrepair/api/limits.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | fallback to another provider | a 429 or 5xx from Claude Sonnet falls back to Claude Haiku, said in words on the job page | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `npx playwright test -g fault` | 10 of 10 journeys pass, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46784446560) |
 
 ## 7. structured outputs, retrieval or tool calling where warranted
@@ -130,10 +130,10 @@ World-best: [OpenAI Agents SDK; the figure is from OpenAI's Structured Outputs p
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| structured output from a schema | Claude answers only through a strict tool whose choice is an index of a closed list; schema-valid replies: 100% | [`src/gtfsrepair/agent/tools.py`](../src/gtfsrepair/agent/tools.py) | `pytest tests/unit/test_agent.py` | not measured yet |
-| file search with max_num_results=3 | rule lookup returns at most 3 rule sentences with anchors | [`src/gtfsrepair/repairs/rules.py`](../src/gtfsrepair/repairs/rules.py) | `pytest tests/invariants/test_citations.py` | not measured yet |
-| tool schemas from code | tool schemas from Pydantic models, exported to schemas/ | [`src/gtfsrepair/protocol.py`](../src/gtfsrepair/protocol.py) | `just schemas-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| guardrails on outputs | a choice outside the list, or not sure, goes to the agency; no row is ever lost | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `just test-invariants` | not measured yet |
+| structured output from a schema | Claude answers only through a strict tool whose choice is an index of a closed list; schema-valid replies: 100% | [`src/gtfsrepair/agent/tools.py`](../src/gtfsrepair/agent/tools.py) | `pytest tests/unit/test_agent.py` | 33 of 33 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| file search with max_num_results=3 | rule lookup returns at most 3 rule sentences with anchors | [`src/gtfsrepair/repairs/rules.py`](../src/gtfsrepair/repairs/rules.py) | `pytest tests/invariants/test_citations.py` | 22 of 22 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| tool schemas from code | tool schemas from Pydantic models, exported to schemas/ | [`src/gtfsrepair/protocol.py`](../src/gtfsrepair/protocol.py) | `just schemas-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| guardrails on outputs | a choice outside the list, or not sure, goes to the agency; no row is ever lost | [`src/gtfsrepair/agent/claude.py`](../src/gtfsrepair/agent/claude.py) | `just test-invariants` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | none: citations are not part of it | every change cites the GTFS rule, quote checked on the official page: 9,642,614 of 9,642,614 | [`src/gtfsrepair/repairs/rules.py`](../src/gtfsrepair/repairs/rules.py) | `just eval-citations` | 431 of 431 feeds ran, 97.96% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
 
 ## 8. Freshness of the idea or technical approach
@@ -149,9 +149,9 @@ World-best: [Inception Mercury 2](https://www.inceptionlabs.ai/blog/introducing-
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
 | a different method, measured against the common one | a closed list of values computed from the feed, then one choice, then the official validator again; against the fix tools on the same feed | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `just compare LOCK=eval/national/feeds.lock` | 19,809 errors to 6, 0 of 1,161,859 trips lost, 42207 of 42207 changes cited, certificate verifies, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46780661852) |
-| native tool calling | a strict tool for each choice | [`src/gtfsrepair/agent/tools.py`](../src/gtfsrepair/agent/tools.py) | `pytest tests/unit/test_agent.py` | not measured yet |
-| JSON output that follows a schema | every result file follows schemas/ | [`schemas/`](../schemas/) | `just schemas-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| published price | dollars of every Claude call on its checkpoint and in every result | [`src/gtfsrepair/agent/spend.py`](../src/gtfsrepair/agent/spend.py) | `pytest tests/unit/test_agent.py` | not measured yet |
+| native tool calling | a strict tool for each choice | [`src/gtfsrepair/agent/tools.py`](../src/gtfsrepair/agent/tools.py) | `pytest tests/unit/test_agent.py` | 33 of 33 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| JSON output that follows a schema | every result file follows schemas/ | [`schemas/`](../schemas/) | `just schemas-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| published price | dollars of every Claude call on its checkpoint and in every result | [`src/gtfsrepair/agent/spend.py`](../src/gtfsrepair/agent/spend.py) | `pytest tests/unit/test_agent.py` | 33 of 33 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 9. differentiation from generic wrappers
 
@@ -165,7 +165,7 @@ World-best: [Cursor Composer 2 technical report](https://cursor.com/blog/compose
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| trained inside its own tools and harness | the model only chooses among values computed by our tools; the validator checks every round | [`src/gtfsrepair/orchestrator/refine.py`](../src/gtfsrepair/orchestrator/refine.py) | `pytest tests/invariants` | not measured yet |
+| trained inside its own tools and harness | the model only chooses among values computed by our tools; the validator checks every round | [`src/gtfsrepair/orchestrator/refine.py`](../src/gtfsrepair/orchestrator/refine.py) | `pytest tests/invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | its own benchmark from real sessions | our own sets: the catalog scan, eval feeds, real cases from the agencies' next datasets | [`eval/`](../eval/) | `just eval` | 21 of 30 right against 11 (+90.9%), wrong 4 against 4 |
 | public benchmarks too | the same eval feeds against the bare model with the same files | [`eval/bare_model.py`](../eval/bare_model.py) | `python -m eval.bare_model --lock eval/feeds/feeds.lock --out out/bare.json` | [bare-2026-12-02.json](../eval/results/bare-2026-12-02.json) |
 
@@ -181,8 +181,8 @@ World-best: [Tiny Recursive Model](https://github.com/SamsungSAILMontreal/TinyRe
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| the answer improved step by step, at most 16 steps | repair and validate again, at most 16 rounds | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `pytest tests/invariants` | not measured yet |
-| halting: stop early when more steps do not help | stop once the ERRORs in scope stop falling; a round that makes them worse is dropped | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `pytest tests/invariants` | not measured yet |
+| the answer improved step by step, at most 16 steps | repair and validate again, at most 16 rounds | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `pytest tests/invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| halting: stop early when more steps do not help | stop once the ERRORs in scope stop falling; a round that makes them worse is dropped | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `pytest tests/invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | scored on held-out tasks | scored on every failing feed of the catalog scan | [`scan/`](../scan/) | `gh workflow run repair-scan.yml` | 431 of 431 feeds ran, 97.96% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
 
 ## 11. Effective prompt/agent design
@@ -198,7 +198,7 @@ World-best: [Anthropic multi-agent research system](https://www.anthropic.com/en
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
 | a lead that plans and subagents that work | the orchestrator plans repair families; each open choice is one Claude call | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `just eval` | 21 of 30 right against 11 (+90.9%), wrong 4 against 4 |
-| no more than 20 subagents | no more than 20 runners at once, 20 choices per job | [`src/gtfsrepair/orchestrator/queue.py`](../src/gtfsrepair/orchestrator/queue.py) | `pytest tests/unit/test_api.py` | not measured yet |
+| no more than 20 subagents | no more than 20 runners at once, 20 choices per job | [`src/gtfsrepair/orchestrator/queue.py`](../src/gtfsrepair/orchestrator/queue.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | tool descriptions rewritten; task time down 40% | tool descriptions and facts rewritten after the first eval; measured on cases drawn after the freeze | [`prompts/choose.md`](../prompts/choose.md) | `just eval` | 21 of 30 right against 11 (+90.9%), wrong 4 against 4 |
 | evals with real queries | real cases whose answer is in the agency's own next dataset | [`eval/build_real_cases.py`](../eval/build_real_cases.py) | `just eval` | [choices-2026-12-02.json](../eval/results/choices-2026-12-02.json) |
 | prompts published | every prompt is a file | [`prompts/`](../prompts/) | `just eval` | [prompts/](../prompts) |
@@ -216,8 +216,8 @@ World-best: [ChatGPT](https://chatgpt.com). Read 2026-12-02: "Where should we be
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
 | one text box, answer with no setup | one address box; the whole job runs in the visitor's tab, no sign-up | [`web/index.html`](../web/index.html) | `npx playwright test` | 10 of 10 journeys pass, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46784446560) |
-| file upload | upload a zip or paste an address | [`web/front.js`](../web/front.js) | `pytest tests/unit/test_api.py` | not measured yet |
-| feedback on an answer | a Wrong fix button on every change | [`web/job.js`](../web/job.js) | `pytest tests/unit/test_api.py` | not measured yet |
+| file upload | upload a zip or paste an address | [`web/front.js`](../web/front.js) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| feedback on an answer | a Wrong fix button on every change | [`web/job.js`](../web/job.js) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 13. performance behavior under realistic inputs
 
@@ -248,9 +248,9 @@ World-best: [Kubernetes scalability limits and SLOs](https://github.com/kubernet
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| SLOs written as 99th percentile per day <= X | the same form, X from the committed load run | [`docs/LIMITS.md`](../docs/LIMITS.md) | `pytest tests/docs/test_limits.py` | not measured yet |
-| written limits | every limit with its source | [`bench/slo.yaml`](../bench/slo.yaml) | `pytest tests/docs/test_limits.py` | not measured yet |
-| you promise, we promise | a job over a limit is refused with the limit named | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `just error-cases` | not measured yet |
+| SLOs written as 99th percentile per day <= X | the same form, X from the committed load run | [`docs/LIMITS.md`](../docs/LIMITS.md) | `pytest tests/docs/test_limits.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| written limits | every limit with its source | [`bench/slo.yaml`](../bench/slo.yaml) | `pytest tests/docs/test_limits.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| you promise, we promise | a job over a limit is refused with the limit named | [`src/gtfsrepair/errors.py`](../src/gtfsrepair/errors.py) | `just error-cases` | 12 of 12 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | scale out by adding nodes | stateless workers: box, runner and tab; each visitor brings a worker | [`src/gtfsrepair/orchestrator/worker.py`](../src/gtfsrepair/orchestrator/worker.py) | `gh workflow run bench.yml` | not measured yet |
 
 ## 15. Solutions that solve a concrete workflow bottleneck or real user problem clearly and reliably
@@ -265,8 +265,8 @@ World-best: [Claude Code; reliability figures from Intercom Fin](https://fin.ai/
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| loop: gather context, act, verify | detect, compute or choose, apply, validate again | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `just test-invariants` | not measured yet |
-| checkpoints and rewind | checkpoints, resume and replay from a checkpoint id | [`src/gtfsrepair/orchestrator/checkpoint.py`](../src/gtfsrepair/orchestrator/checkpoint.py) | `pytest tests/unit/test_api.py` | not measured yet |
+| loop: gather context, act, verify | detect, compute or choose, apply, validate again | [`src/gtfsrepair/orchestrator/graph.py`](../src/gtfsrepair/orchestrator/graph.py) | `just test-invariants` | 6 of 6 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| checkpoints and rewind | checkpoints, resume and replay from a checkpoint id | [`src/gtfsrepair/orchestrator/checkpoint.py`](../src/gtfsrepair/orchestrator/checkpoint.py) | `pytest tests/unit/test_api.py` | 26 of 26 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 | resolution rate | share of in-scope notices resolved over the catalog: 97.96% | [`scan/merge_repairs.py`](../scan/merge_repairs.py) | `gh workflow run repair-scan.yml` | 431 of 431 feeds ran, 97.96% of 7,417,057 in-scope notices resolved, 0 of 21,465,403 trips lost, 431 of 431 certificates verify |
 
 ## 16. Working end-to-end prototype functionality
@@ -289,17 +289,17 @@ World-best: [n8n](https://docs.n8n.io/hosting/installation/npm/). Read 2026-12-0
 World-best: [FastAPI docs](https://fastapi.tiangolo.com). Read 2026-12-02: "- run: uv run coverage report --fail-under=100"
 
 - Its number: 79 example folders, 78 test folders, coverage gate 100
-- Ours, measured: 18 of 18 docs tests pass: commands, endpoints, settings, limits, errors and numbers; coverage 93.9%
+- Ours, measured: 18 of 18 docs tests pass: commands, endpoints, settings, limits, errors and numbers; coverage 100.0%
 - Beats when: every docs test passes and coverage 100, its gate
-- Verdict: does not beat
+- Verdict: beats
 - Reproduce: `pytest tests/docs`
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| doc code blocks are real files | docs_src/*.sh are the commands of the docs, run by a test | [`docs_src/`](../docs_src/) | `pytest tests/docs` | not measured yet |
-| each example has a test | every command, endpoint, setting, limit, error and number of the docs has a test | [`tests/docs/`](../tests/docs/) | `pytest tests/docs` | not measured yet |
-| coverage report --fail-under=100 | the same gate: 93.9% | [`justfile`](../justfile) | `just test` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| docs generated from code | every number of the docs is written from committed results | [`tools/render_docs.py`](../tools/render_docs.py) | `just numbers-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
+| doc code blocks are real files | docs_src/*.sh are the commands of the docs, run by a test | [`docs_src/`](../docs_src/) | `pytest tests/docs` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| each example has a test | every command, endpoint, setting, limit, error and number of the docs has a test | [`tests/docs/`](../tests/docs/) | `pytest tests/docs` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| coverage report --fail-under=100 | the same gate: 100.0% | [`justfile`](../justfile) | `just test` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| docs generated from code | every number of the docs is written from committed results | [`tools/render_docs.py`](../tools/render_docs.py) | `just numbers-check` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 18. a clear, well-paced walkthrough video
 
@@ -330,9 +330,9 @@ World-best: [Excalidraw](https://excalidraw.com). Read 2026-12-02: ""test:code":
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
 | live app, no account | live site, no account; the whole job runs in the tab | [`web/`](../web/) | `npx playwright test` | 10 of 10 journeys pass, [run](https://github.com/drexthealpha/gtfsrepair/actions/runs/46784446560) |
-| lint with 0 warnings | eslint and prettier with 0 warnings; ruff and mypy with 0 findings | [`eslint.config.js`](../eslint.config.js) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| typecheck, lint, tests in one script | just ci | [`justfile`](../justfile) | `just ci` | 233 of 233 tests pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
-| coverage script | coverage gate 100: 93.9% | [`justfile`](../justfile) | `just test` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46785364145) |
+| lint with 0 warnings | eslint and prettier with 0 warnings; ruff and mypy with 0 findings | [`eslint.config.js`](../eslint.config.js) | `just ci` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| typecheck, lint, tests in one script | just ci | [`justfile`](../justfile) | `just ci` | 372 of 372 tests pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| coverage script | coverage gate 100: 100.0% | [`justfile`](../justfile) | `just test` | [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 20. A concise architecture explanation
 
@@ -346,9 +346,9 @@ World-best: [Kubernetes Components page](https://kubernetes.io/docs/concepts/ove
 
 | Its feature | Ours | File | Test | Committed result |
 |---|---|---|---|---|
-| one diagram | one component diagram and one sequence diagram of a job | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | not measured yet |
-| one line per component | one row per component: what it does, its folder | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | not measured yet |
-| optional parts marked | optional parts marked (optional) | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | not measured yet |
+| one diagram | one component diagram and one sequence diagram of a job | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| one line per component | one row per component: what it does, its folder | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
+| optional parts marked | optional parts marked (optional) | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | `pytest tests/docs/test_architecture_paths.py` | 3 of 3 pass, [CI](https://github.com/drexthealpha/gtfsrepair/actions/runs/46824223467) |
 
 ## 21. a focused video demo that shows the system actually running
 

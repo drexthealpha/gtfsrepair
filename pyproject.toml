@@ -37,6 +37,8 @@ packages = ["src/gtfsrepair"]
 line-length = 100
 target-version = "py312"
 src = ["src", "."]
+# measure/ holds the BEAT-rev7 measurement scripts, kept as they were run so each method is the same
+extend-exclude = ["measure"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "BLE", "S", "UP", "N", "SIM", "RUF", "PL", "T20", "ERA", "PTH", "RET", "TRY"]

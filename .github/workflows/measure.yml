@@ -1,0 +1,92 @@
+name: measure
+# BEAT-rev7 rows measured on one runner with the scripts of measure/, both sides where the
+# machine changes the number (rows 3, 5, 14). No Claude key is passed to any step.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - run: pip install -q . coverage pytest "langgraph==1.2.25" langgraph-checkpoint-sqlite
+      - name: validator JAR, pinned
+        run: |
+          mkdir -p ~/.cache/gtfsrepair
+          curl -fsSL -o ~/.cache/gtfsrepair/validator.jar https://github.com/MobilityData/gtfs-validator/releases/download/v9.0.0/gtfs-validator-9.0.0-cli.jar
+          echo "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350  $HOME/.cache/gtfsrepair/validator.jar" | sha256sum -c
+      - name: row 4 stall case, in the background (600 s)
+        run: |
+          mkdir -p out
+          nohup python measure/fault_server.py 8199 > /dev/null 2>&1 &
+          sleep 1
+          (date -u +"start %FT%TZ"; python measure/row04_ours.py 8199 cstall; date -u +"end %FT%TZ") > out/04-stall.txt 2>&1 &
+      - name: rows 1 and 20
+        run: |
+          python measure/doc_links.py docs/ARCHITECTURE.md > out/01-20.txt
+          python -m pytest -v tests/invariants -p no:cacheprovider >> out/01-20.txt 2>&1 || true
+      - name: row 3, three runs each
+        run: |
+          for i in 1 2 3; do python measure/kill_resume.py langgraph 15 python; done > out/03-world.txt
+          for i in 1 2 3; do python measure/kill_resume.py ours 15 python; done > out/03-ours.txt
+      - name: row 4 fast cases
+        run: python measure/row04_ours.py 8199 c503x2,c400,c429ra2,c429ra300,c500always,cbadjson,crefused > out/04-ours.txt
+      - name: row 5, start to ready and the store down
+        run: |
+          for i in 1 2 3; do PORT=8091 GTFSREPAIR_DATA=$(mktemp -d) python measure/start_to_ready.py http://127.0.0.1:8091/health/readiness python -m gtfsrepair.api.app; done > out/05-ours.txt
+          PORT=8092 GTFSREPAIR_DATA=/proc/gtfsrepair-store python measure/first_answer.py http://127.0.0.1:8092/health/readiness python -m gtfsrepair.api.app >> out/05-ours.txt
+      - name: our app for rows 6 and 14, jobs queued but not run
+        run: |
+          GTFSREPAIR_WORKERS=0 GTFSREPAIR_DATA=$(mktemp -d) nohup python -m gtfsrepair.api.app > app.log 2>&1 &
+          for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/liveliness && break; sleep 1; done
+      - name: row 6
+        run: |
+          python measure/error_shape_probe.py http://127.0.0.1:8080 ours > out/06-ours.txt
+          for i in $(seq 21); do curl -s -o /dev/null -X POST -H 'content-type: application/json' -H "idempotency-key: r$i" -H 'x-forwarded-for: 192.0.2.77' -d '{"feed_url":"http://10.0.0.2/a.zip"}' http://127.0.0.1:8080/api/jobs; done
+          echo "== 429 case (22nd POST from one client inside a minute) ==" >> out/06-ours.txt
+          curl -s -i -X POST -H 'content-type: application/json' -H 'idempotency-key: r22' -H 'x-forwarded-for: 192.0.2.77' -d '{"feed_url":"http://10.0.0.2/a.zip"}' http://127.0.0.1:8080/api/jobs >> out/06-ours.txt
+          echo; echo "== GET /api/limits ==" >> out/06-ours.txt
+          curl -s -H 'x-forwarded-for: 192.0.2.77' http://127.0.0.1:8080/api/limits >> out/06-ours.txt
+      - name: row 14, Kubernetes v1.37.3 and etcd 3.6.8 on this runner
+        run: |
+          curl -fsSL -o kube-apiserver https://dl.k8s.io/release/v1.37.3/bin/linux/amd64/kube-apiserver && chmod +x kube-apiserver
+          curl -fsSL https://github.com/etcd-io/etcd/releases/download/v3.6.8/etcd-v3.6.8-linux-amd64.tar.gz | tar xz
+          nohup ./etcd-v3.6.8-linux-amd64/etcd --data-dir "$(mktemp -d)" > etcd.log 2>&1 &
+          openssl genrsa -out sa.key 2048 && openssl rsa -in sa.key -pubout -out sa.pub
+          echo "local-loadtest-token,loadtest,1" > tokens.csv
+          nohup ./kube-apiserver --etcd-servers=http://127.0.0.1:2379 --token-auth-file=tokens.csv --authorization-mode=AlwaysAllow --service-account-issuer=https://kubernetes.default.svc --service-account-key-file=sa.pub --service-account-signing-key-file=sa.key --cert-dir="$(mktemp -d)" --secure-port=6443 --bind-address=127.0.0.1 > kube.log 2>&1 &
+          for i in $(seq 120); do curl -fsk -H 'authorization: Bearer local-loadtest-token' https://127.0.0.1:6443/api/v1/namespaces/default > /dev/null && break; sleep 1; done
+          for target in kube ours; do
+            for run in "1 2000" "5 2000" "20 2000" "20 2000" "20 5000"; do python measure/intake.py $target $run; done > "out/14-$target.txt"
+          done
+      - name: wait for the stall case
+        run: for i in $(seq 700); do grep -q '^end' out/04-stall.txt && break; sleep 1; done; cat out/04-stall.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: measure-server, path: out }
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - name: rows 12, 16 and 19 on the live site, and Excalidraw on this runner
+        run: |
+          mkdir -p out
+          SITE=https://drexthealpha.github.io/gtfsrepair/
+          python measure/page_load.py "$SITE" '#go' 3 > out/19-ours.txt
+          python measure/find_commit.py "$SITE" >> out/19-ours.txt
+          python measure/page_load.py https://excalidraw.com canvas.excalidraw__canvas 3 > out/19-world.txt || true
+          python measure/find_commit.py https://excalidraw.com >> out/19-world.txt || true
+          python measure/first_screen.py "$SITE" > out/12-ours.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: measure-pages, path: out }

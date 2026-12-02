@@ -1,0 +1,55 @@
+{
+ "site": "https://drexthealpha.github.io/gtfsrepair/",
+ "seconds": 79.0,
+ "tasks": 1,
+ "numbers": 13,
+ "mismatches": 0,
+ "steps": [
+  {
+   "at": 0,
+   "step": "site"
+  },
+  {
+   "at": 2.1,
+   "step": "paste",
+   "feed": "https://files.mobilitydatabase.org/tdg-82415/tdg-82415-202512101445/tdg-82415-202512101445.zip"
+  },
+  {
+   "at": 4.9,
+   "step": "repair"
+  },
+  {
+   "at": 6.8,
+   "step": "job page"
+  },
+  {
+   "at": 43.7,
+   "step": "before",
+   "errors": "1,381"
+  },
+  {
+   "at": 58.9,
+   "step": "after",
+   "errors": "0",
+   "trips": "80 of 80 trips kept \u00b7 1,461 changes"
+  },
+  {
+   "at": 60.5,
+   "step": "download"
+  },
+  {
+   "at": 61.6,
+   "step": "verify"
+  },
+  {
+   "at": 77,
+   "step": "verified",
+   "output": "hashes match\n1,461 changes replayed, each cited\ntrips 80 to 80\nvalidator 9.0.0: 0 errors\nPASS"
+  },
+  {
+   "at": 79,
+   "step": "end"
+  }
+ ],
+ "fastest": 1
+}

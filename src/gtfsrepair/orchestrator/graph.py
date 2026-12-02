@@ -7,16 +7,21 @@ then certify, deliver, claude_explain.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
+import multiprocessing
+import os
+import signal
 import tempfile
 import threading
 from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import asdict, dataclass, field
 from functools import partial
+from multiprocessing.connection import Connection
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from gtfsrepair.errors import FeedHashMismatchError, InvariantBrokenError
 from gtfsrepair.http.client import download
@@ -125,12 +130,18 @@ class Graph:
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
-        ahead = _background(partial(self._early_checked, progress, size)) if fresh else None
+        ahead = self._ahead(progress, size) if fresh else None
         if fresh and first is None:
             first = _background(partial(self._validate, progress.files, size))
         work = first.result if first else partial(self._validate, progress.files, size)
         before = job.run(0, "validate", work)
-        early = ahead.result() if ahead and set(before["errors"]) & EARLY_CODES else None
+        early = None
+        if ahead is not None:
+            needed = set(before["errors"]) & EARLY_CODES
+            if needed:
+                early = ahead.result()
+            else:
+                ahead.stop()
         job.say("validate", f"{_total(before):,} errors, {profile['facts']['trips']:,} trips")
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
         report, kept = before, progress
@@ -235,6 +246,12 @@ class Graph:
             current = done
             steps.append((name, found, applied))
         return Early(steps, current, moved)
+
+    def _ahead(self, progress: Progress, size: int) -> Ahead:
+        """Start the early families: in a low-priority process with the real validator."""
+        if self.check is run_validator:
+            return EarlyProcess(self.blobs.root, progress, size)
+        return EarlyThread(_background(partial(self._early_checked, progress, size)))
 
     def _early_checked(self, progress: Progress, size: int) -> Early | None:
         """Run the early families, then validate their output at once: None when nothing moved."""
@@ -523,3 +540,81 @@ def _background(work: Callable[[], Any]) -> Future[Any]:
 
     threading.Thread(target=body, daemon=True).start()
     return future
+
+
+class Ahead(Protocol):
+    """The early families, started before the first report."""
+
+    def result(self) -> Early | None:
+        """Wait for them and return what they found."""
+
+    def stop(self) -> None:
+        """Stop them: the report does not need them."""
+
+
+@dataclass
+class EarlyThread:
+    """The early families on a thread, for a check that is not the real validator."""
+
+    future: Future[Early | None]
+
+    def result(self) -> Early | None:
+        """Wait for the thread."""
+        found: Early | None = self.future.result()
+        return found
+
+    def stop(self) -> None:
+        """Leave the thread; it ends by itself."""
+
+
+class EarlyProcess:
+    """The early families in their own process at the lowest priority, so the validator of the
+    input keeps the CPU; that process also validates their output. A report without their codes
+    stops the process and its validator at once."""
+
+    def __init__(self, root: Path, progress: Progress, size: int) -> None:
+        context = multiprocessing.get_context("spawn")
+        self.pipe, child = context.Pipe(duplex=False)
+        args = (child, str(root), progress.to_json(), size)
+        self.process = context.Process(target=_early_child, args=args, daemon=True)
+        self.process.start()
+        child.close()
+
+    def result(self) -> Early | None:
+        """Wait for the process and return what it found."""
+        found = self.pipe.recv()
+        self.process.join()
+        if isinstance(found, BaseException):
+            raise found
+        return cast(Early | None, found)
+
+    def stop(self) -> None:
+        """Stop the process and the validator it may have started."""
+        if hasattr(os, "killpg"):
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(self.process.pid or 0, signal.SIGKILL)
+        self.process.kill()
+        self.process.join()
+
+
+class _NoChooser:
+    """The early process asks no question."""
+
+    def choose(self, case: dict[str, Any], job_id: str) -> tuple[Answer, Usage]:
+        raise NotImplementedError(job_id)
+
+    def explain(self, groups: list[dict[str, Any]], job_id: str) -> tuple[dict[str, str], Usage]:
+        raise NotImplementedError(job_id)
+
+
+def _early_child(pipe: Connection, root: str, files: dict[str, Any], size: int) -> None:
+    """In the early process: lowest priority, its own process group, then the early families."""
+    if hasattr(os, "setpgrp"):
+        os.setpgrp()
+        os.nice(19)
+    blobs = BlobStore(Path(root))
+    graph = Graph(JobInput("early"), cast(NodeRunner, None), blobs, _NoChooser())
+    try:
+        pipe.send(graph._early_checked(Progress.from_json(files), size))
+    except Exception as exc:  # noqa: BLE001 - handed to the job, which raises it
+        pipe.send(exc)

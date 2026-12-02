@@ -460,3 +460,14 @@ def test_a_feed_size_is_asked_once_in_ten_minutes(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(app_module, "SIZES", {})
     assert [app_module.sized("https://example.com/b.zip") for _ in range(3)] == [7, 7, 7]
     assert asked == ["https://example.com/b.zip"]
+
+
+def test_a_url_of_known_size_is_placed_in_the_same_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, service = api(tmp_path)
+    url = "https://example.com/known.zip"
+    monkeypatch.setattr(app_module, "SIZES", {url: (time.monotonic(), 10)})
+    reply = client.post("/api/jobs", json={"feed_url": url}, headers={"idempotency-key": "known"})
+    job = service.db.job(reply.json()["job_id"])
+    assert (job["place"], job["request"]["size"]) == ("box", "small")

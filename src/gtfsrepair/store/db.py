@@ -57,10 +57,16 @@ def now_text() -> str:
 
 
 class Database:
-    """One SQLite file. SQLite allows one writer at a time; writes are short."""
+    """One SQLite file. SQLite allows one writer at a time; writes are short.
 
-    def __init__(self, path: Path) -> None:
+    Workers write checkpoints with synchronous=FULL. The API takes jobs with synchronous=NORMAL,
+    which in WAL mode stays consistent (sqlite.org/pragma.html#pragma_synchronous); a job lost to a
+    power cut comes back when the client sends it again with the same Idempotency-Key.
+    """
+
+    def __init__(self, path: Path, *, durable: bool = True) -> None:
         self.path = path
+        self.sync = "FULL" if durable else "NORMAL"
         self._local = threading.local()
         self.broken = ""
         self.setup()
@@ -86,7 +92,7 @@ class Database:
             found = sqlite3.connect(self.path, timeout=30, isolation_level=None)
             found.row_factory = sqlite3.Row
             found.execute("PRAGMA journal_mode=WAL")
-            found.execute("PRAGMA synchronous=FULL")
+            found.execute(f"PRAGMA synchronous={self.sync}")
             self._local.connection = found
         return found
 

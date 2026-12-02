@@ -16,6 +16,8 @@ dependencies = [
   "python-multipart>=0.0.12",
   "starlette>=0.40",
   "uvicorn>=0.30",
+  "uvloop>=0.19; sys_platform != 'win32'",
+  "httptools>=0.6",
 ]
 
 [project.scripts]
@@ -71,9 +73,10 @@ source = ["src/gtfsrepair"]
 branch = true
 parallel = true
 patch = ["subprocess"]
+concurrency = ["thread", "multiprocessing"]
 
 [tool.deptry]
 pep621_dev_dependency_groups = ["dev"]
 
 [tool.deptry.per_rule_ignores]
-DEP002 = ["python-multipart", "uvicorn"]
+DEP002 = ["python-multipart", "uvicorn", "uvloop", "httptools"]

@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -22,7 +22,9 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Resp
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from gtfsrepair import __version__
 from gtfsrepair.api.faults import check_fault
@@ -72,7 +74,7 @@ class Service:
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self.db = Database(settings.data / "gtfsrepair.db")
+        self.db = Database(settings.data / "gtfsrepair.db", durable=False)
         self.blobs = BlobStore(settings.data / "blobs")
         self.queue = Queue(settings, self.db)
         self.health = Health(self.db)
@@ -169,14 +171,36 @@ def _add_errors(app: FastAPI, service: Service) -> None:
     async def unknown(_request: Request, _exc: Exception) -> JSONResponse:
         return JSONResponse(GtfsRepairError().as_dict(), GtfsRepairError.status)
 
-    @app.middleware("http")
-    async def headers(request: Request, call: Callable[[Request], Awaitable[Response]]) -> Response:
-        reply = await call(request)
-        reply.headers["x-content-type-options"] = "nosniff"
-        reply.headers["referrer-policy"] = "no-referrer"
-        if request.url.path.startswith("/api/") and "x-ratelimit-limit" not in reply.headers:
-            reply.headers.update(service.limits.headers(service.owner(request)))
-        return reply
+    app.add_middleware(Headers, service=service)
+
+
+class Headers:
+    """Safety headers on every reply, and the X-RateLimit headers on every API reply.
+
+    A plain ASGI middleware: it only edits the start of the reply.
+    """
+
+    def __init__(self, app: ASGIApp, service: Service) -> None:
+        self.app = app
+        self.service = service
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        api = str(scope["path"]).startswith("/api/")
+
+        async def sending(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers["x-content-type-options"] = "nosniff"
+                headers["referrer-policy"] = "no-referrer"
+                if api and "x-ratelimit-limit" not in headers:
+                    owner = self.service.owner(Request(scope))
+                    headers.update(self.service.limits.headers(owner))
+            await send(message)
+
+        await self.app(scope, receive, sending)
 
 
 def _methods_at(app: FastAPI, path: str) -> list[str]:
@@ -257,6 +281,10 @@ def _add_create(app: FastAPI, service: Service) -> None:
         check_fault(job)
         require_address(job.feed_url)
         request_body = job.model_dump() | {"body_sha256": digest}
+        known = SIZES.get(job.feed_url)
+        if known is not None and time.monotonic() - known[0] <= SIZE_TTL_S:
+            size = size_class(known[1])
+            return add_job(service, owner, request_body | {"size": size}, size, job_id)
         service.db.add_job(job_id, owner, request_body, SIZING, "Waiting for a worker.")
         background.add_task(place, service, job_id, job.feed_url)
         return {"job_id": job_id, "url": f"/jobs/{job_id}"}
@@ -522,7 +550,8 @@ def main() -> int:
 
     setup_logging()
     port = int(os.environ.get("PORT") or 8080)
-    uvicorn.run(make_app(), host="0.0.0.0", port=port, log_config=None)  # noqa: S104 - container
+    app = make_app()
+    uvicorn.run(app, host="0.0.0.0", port=port, log_config=None, access_log=False)  # noqa: S104
     return 0
 
 

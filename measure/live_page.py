@@ -20,10 +20,15 @@ def pass_notice(browser):
     context = browser.new_context()
     page = context.new_page()
     page.goto(url, wait_until="domcontentloaded")
+    print(json.dumps({"notice_title": page.title(), "notice_url": page.url}), file=sys.stderr)
     notice = page.get_by_role("button", name="Continue")
     if notice.count():
         notice.first.click()
-        page.wait_for_load_state("domcontentloaded")
+        page.wait_for_load_state("networkidle")
+    page.screenshot(path=str(out / "after-notice.png"))
+    print(json.dumps({"after_title": page.title(), "after_url": page.url,
+                      "cookies": [c["name"] for c in context.cookies()],
+                      "text": page.inner_text("body")[:300]}), file=sys.stderr)
     state = context.storage_state()
     context.close()
     return state

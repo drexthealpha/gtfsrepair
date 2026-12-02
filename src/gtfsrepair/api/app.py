@@ -26,6 +26,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from gtfsrepair import __version__
@@ -175,6 +176,16 @@ def _add_errors(app: FastAPI, service: Service) -> None:
         return JSONResponse(GtfsRepairError().as_dict(), GtfsRepairError.status)
 
     app.add_middleware(Headers, service=service)
+    app.add_middleware(GZipMiddleware, minimum_size=1024, exclude_content_types=NOT_GZIPPED)
+
+
+NOT_GZIPPED = (
+    "text/event-stream",
+    "application/zip",
+    "application/x-zip-compressed",
+    "application/octet-stream",
+)
+"""Replies that are compressed already or streamed."""
 
 
 class Headers:
@@ -198,12 +209,20 @@ class Headers:
                 headers = MutableHeaders(scope=message)
                 headers["x-content-type-options"] = "nosniff"
                 headers["referrer-policy"] = "no-referrer"
+                headers.setdefault("cache-control", _cache_rule(str(scope["path"])))
                 if api and "x-ratelimit-limit" not in headers:
                     owner = self.service.owner(Request(scope))
                     headers.update(self.service.limits.headers(owner))
             await send(message)
 
         await self.app(scope, receive, sending)
+
+
+def _cache_rule(path: str) -> str:
+    """Hashed assets never change; pages are checked again; API replies are not kept."""
+    if path.startswith("/assets/"):
+        return "public, max-age=31536000, immutable"
+    return "no-store" if path.startswith("/api/") else "no-cache"
 
 
 def _methods_at(app: FastAPI, path: str) -> list[str]:

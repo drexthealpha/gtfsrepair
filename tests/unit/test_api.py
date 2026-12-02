@@ -1,5 +1,6 @@
 """The public API end to end: upload, worker process, files, verify, limits, health."""
 
+import re
 import time
 import uuid
 from collections.abc import Iterator
@@ -285,3 +286,16 @@ def test_the_same_idempotency_key_gives_the_same_job(
     assert other.json()["error"]["metadata"]["type"] == "idempotency_key_reused"
     missing = client.post("/api/jobs", json=body)
     assert missing.json()["error"]["metadata"]["type"] == "idempotency_key_required"
+
+
+def test_assets_are_kept_and_compressed(live: TestClient, done: dict[str, Any]) -> None:
+    page = live.get("/", headers={"accept-encoding": "gzip"})
+    asset = re.search(r'/?(assets/main-[^"]+\.js)', page.text)
+    assert asset is not None
+    script = live.get(f"/{asset.group(1)}", headers={"accept-encoding": "gzip"})
+    assert script.headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert script.headers["content-encoding"] == "gzip"
+    assert page.headers["cache-control"] == "no-cache"
+    assert live.get("/api/version").headers["cache-control"] == "no-store"
+    output = live.get(f"/api/jobs/{done['job_id']}/files/output.zip")
+    assert "content-encoding" not in output.headers

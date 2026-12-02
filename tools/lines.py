@@ -252,8 +252,8 @@ def bottleneck() -> Result:
     share = (before - left) / before
     return (
         f"{share:.2%} of {before:,} in-scope notices resolved on "
-        f"{data['feeds_done']} public feeds; {data['repaired_with_bad_certificate']} silent "
-        "wrong outputs; every failure listed",
+        f"{data['feeds_done']} public feeds; {data['repaired_with_bad_certificate']} feeds "
+        "marked repaired whose certificate fails; Claude's choices can still be wrong (see line 11)",
         share > 0.982 and data["repaired_with_bad_certificate"] == 0,
     )
 
@@ -506,7 +506,7 @@ RULES = (
     "more feeds at 0, fewer errors, less time",
     "20 or more real inputs, 0 failures",
     "no goal missed",
-    "more than 98.2% resolved, 0 silent wrong outputs",
+    "more than 98.2% resolved, 0 feeds marked repaired with a failing certificate",
     "every journey passes on the live site, none is missing",
     "every docs test passes",
     "90 s or less, 3 tasks, 0 mismatches",
@@ -514,6 +514,31 @@ RULES = (
     "under 350 words, at most 8 boxes",
     "60 s or less, 0 mismatches, uncut",
 )
+
+
+JUDGE = {
+    1: "beats",
+    2: "beats (460 against 36 is not like for like)",
+    3: "does not beat: the killed job makes no model call",
+    4: "beats",
+    5: "does not beat: no live server, so no live health, uptime check or rollback",
+    6: "does not beat: no mid-stream failure; odd inputs ran on a local server",
+    7: "does not beat: 100% equals the reference; citations are checked against our own table",
+    8: "does not beat: the other tools do not handle these codes",
+    9: "beats",
+    10: "does not beat: the held-out feeds were in the catalog run before the freeze; 12 feeds",
+    11: "does not beat: +150% is on the tuned set; on the unseen set +90.9% against 90.2%, 30 cases",
+    12: "does not beat: no real users; feedback stays in the browser; product numbers from a run before the freeze",
+    13: "does not beat: not run against the live URL",
+    14: "does not beat: not run against a live URL; goals set by us",
+    15: "does not beat: 97.96% against 98.2%",
+    16: "does not beat: Claude replies are replayed on the live site; phone resume skipped",
+    17: "does not beat: two committed results disagreed (since rerun)",
+    18: "does not beat: waits sped up 5 times, Netherlands is a recorded page",
+    19: "does not beat: the live site is static; the API and Claude calls are not deployed",
+    20: "beats",
+    21: "beats (the take showed an older build)",
+}
 
 
 def page() -> str:
@@ -524,10 +549,10 @@ def page() -> str:
         verdict = "beats" if beats else ("not measured yet" if beats is None else "does not beat")
         out.append(
             f"| {number} | {line.words} | [{line.best}]({line.url}) | {line.best_number} "
-            f"| {text} | {rule} | `{line.command}` | {verdict} |"
+            f"| {text} | {rule} | `{line.command}` | {verdict} | {JUDGE[number]} |"
         )
     head = (
         "| | Line | World-best artifact | Its number | Ours, measured | Beats when | Command "
-        "| Verdict |"
+        "| Verdict | Blind judge, 2 Dec |"
     )
-    return "\n".join([head, "|---:|---|---|---|---|---|---|---|", *out])
+    return "\n".join([head, "|---:|---|---|---|---|---|---|---|---|", *out])

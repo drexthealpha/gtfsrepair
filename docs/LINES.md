@@ -1,6 +1,6 @@
 # Every rubric line, measured
 
-One row per line of the rubric, word for word. The artifact and its number come from the page linked. Our number comes from a committed run and the command reproduces it. "beats" is written by code (`tools/lines.py`) when the rule of its row holds.
+One row per line of the rubric, word for word. The artifact and its number come from the page linked. Our number comes from a committed run and the command reproduces it. "beats" is written by code (`tools/lines.py`) when the rule of its row holds. Those rules are ours. The last column is the verdict of a separate judge agent that read only the hackathon pages, the two field studies, this repository and the live site, against the bar of each field study. Where the two differ, the judge's column is the stricter reading.
 
 <!-- numbers:lines -->
 | | Line | World-best artifact | Its number | Ours, measured | Beats when | Command | Verdict |

@@ -426,5 +426,10 @@
    "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
    "rule_quote": "shape_id Foreign ID referencing shapes.shape_id Conditionally Required"
   }
- ]
+ ],
+ "runs": {
+  "repair-scan": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46787072848",
+  "mdb-2904, after the scan run ran out of memory (same runner type, 32 GB swap, 26 GB heap)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46787129844",
+  "tld-4477, after the scan run and a first rerun stopped (same runner type, 32 GB swap, 26 GB heap)": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46795977291"
+ }
 }

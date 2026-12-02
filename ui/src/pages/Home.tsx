@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { call, notify, num, site, text, type Demo, type Recorded, type Site } from "@/lib/api";
+import { boot, call, notify, num, site, text, type Demo, type Recorded, type Site } from "@/lib/api";
 import { count, text as textColumn } from "@/lib/columns";
 import { engine, tabjob } from "@/lib/runtime";
 
@@ -94,8 +94,8 @@ export function Home({
   onTabJob: (id: string) => void;
   onServerJob: (href: string) => void;
 }) {
-  const [here, setHere] = React.useState<Site | null>(null);
-  const [demos, setDemos] = React.useState<Demo[] | null>(null);
+  const [here, setHere] = React.useState<Site | null>(boot?.site ?? null);
+  const [demos, setDemos] = React.useState<Demo[] | null>(boot?.demos ?? null);
   const [results, setResults] = React.useState<Results | null>(null);
   const [jobs, setJobs] = React.useState<Recorded[] | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -211,7 +211,7 @@ export function Home({
 
   React.useEffect(() => {
     void site().then(setHere, show);
-    void call<Demo[]>("./demo_feeds.json").then(setDemos, () => setDemos([]));
+    if (!boot) void call<Demo[]>("./demo_feeds.json").then(setDemos, () => setDemos([]));
     void call<Results>("./results.json").then(setResults, () => setResults({}));
     void call<Recorded[]>("./recorded/index.json").then(setJobs, () => setJobs([]));
   }, [show]);

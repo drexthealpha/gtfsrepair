@@ -16,7 +16,7 @@ def test_the_docs_list_the_route_table(tmp_path: Path) -> None:
     routes = {r.path for r in app.routes if isinstance(r, APIRoute)} - {"/favicon.ico"}
     text = (ROOT / "docs" / "PRODUCTION.md").read_text(encoding="utf-8")
     section = text.split("## 8. Every endpoint")[1].split("\n## ")[0]
-    named = set(re.findall(r"`(/[^`?]*)`", section)) - {"/"}
+    named = set(re.findall(r"`(/[^`?]*)`", section))
     assert named == routes
 
 

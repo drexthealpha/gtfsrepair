@@ -20,7 +20,13 @@ from typing import Annotated, Any
 import httpx
 from fastapi import BackgroundTasks, FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    RedirectResponse,
+    Response,
+)
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
@@ -143,7 +149,7 @@ def make_app(settings: Settings | None = None) -> FastAPI:
     _add_uploads(app, service)
     _add_actions(app, service)
     _add_internal(app, service)
-    _add_pages(app)
+    _add_pages(app, service)
     return app
 
 
@@ -262,13 +268,18 @@ def _add_health(app: FastAPI, service: Service) -> None:
 
     @app.get("/api/version")
     def version() -> dict[str, Any]:
-        here = service.settings
-        return {
-            "commit": here.commit,
-            "image": here.image,
-            "repo": here.repo,
-            "validator": service.health.validator(),
-        }
+        return _version(service)
+
+
+def _version(service: Service) -> dict[str, Any]:
+    """The running commit, image, repository and validator."""
+    here = service.settings
+    return {
+        "commit": here.commit,
+        "image": here.image,
+        "repo": here.repo,
+        "validator": service.health.validator(),
+    }
 
 
 def _add_create(app: FastAPI, service: Service) -> None:
@@ -546,8 +557,13 @@ def _add_internal(app: FastAPI, service: Service) -> None:
         return {"stored": True}
 
 
-def _add_pages(app: FastAPI) -> None:
+def _add_pages(app: FastAPI, service: Service) -> None:
     web = web_folder()
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def home() -> HTMLResponse:
+        return HTMLResponse(_home_page(web, _version(service)))
 
     @app.get("/jobs/{job_id}", include_in_schema=False)
     def job_page(job_id: str) -> FileResponse:
@@ -564,6 +580,17 @@ def _add_pages(app: FastAPI) -> None:
         return RedirectResponse("/icon.svg")
 
     app.mount("/", StaticFiles(directory=web, html=True), name="web")
+
+
+def _home_page(web: Path, version: dict[str, Any]) -> str:
+    """The first page with the site facts and demo feeds written in, so it asks for neither."""
+    site = json.loads((web / "site.json").read_text(encoding="utf-8")) | version | {"api": ""}
+    demos = json.loads((web / "demo_feeds.json").read_text(encoding="utf-8"))
+    data = json.dumps({"site": site, "demos": demos}).replace("<", "\\u003c")
+    script = f'<script id="boot" type="application/json">{data}</script>'
+    return (
+        (web / "index.html").read_text(encoding="utf-8").replace("</head>", script + "</head>", 1)
+    )
 
 
 def main() -> int:

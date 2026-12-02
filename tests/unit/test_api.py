@@ -1,5 +1,6 @@
 """The public API end to end: upload, worker process, files, verify, limits, health."""
 
+import json
 import re
 import time
 import uuid
@@ -299,3 +300,14 @@ def test_assets_are_kept_and_compressed(live: TestClient, done: dict[str, Any]) 
     assert live.get("/api/version").headers["cache-control"] == "no-store"
     output = live.get(f"/api/jobs/{done['job_id']}/files/output.zip")
     assert "content-encoding" not in output.headers
+
+
+def test_the_first_page_carries_the_site_facts(live: TestClient) -> None:
+    page = live.get("/").text
+    found = re.search(r'<script id="boot" type="application/json">(.*?)</script>', page)
+    assert found is not None
+    boot = json.loads(found.group(1))
+    assert boot["site"]["api"] == ""
+    assert boot["site"]["validator"]["version"] == "9.0.0"
+    assert [demo["name"] for demo in boot["demos"]][:1] == ["Lons, 1,381 errors"]
+    assert live.get("/index.html").text == page

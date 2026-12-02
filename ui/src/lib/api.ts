@@ -53,7 +53,14 @@ export function notify(error: unknown) {
 
 let fixed: Promise<Site> | null = null;
 
+/** What the app wrote into the page it served: the site facts and the demo feeds. */
+export const boot: { site: Site; demos: Demo[] } | null = (() => {
+  const found = document.getElementById("boot")?.textContent;
+  return found ? JSON.parse(found) : null;
+})();
+
 export function site(): Promise<Site> {
+  if (boot) return Promise.resolve(boot.site);
   fixed ??= (async () => {
     const here = await fetch(`${root}site.json`).then((r) => r.json());
     if (here.api === "same") {

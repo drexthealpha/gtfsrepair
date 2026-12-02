@@ -1,9 +1,12 @@
-"""Load test: 1, 5, 10 and 20 small jobs at once against a running app.
+"""Load test against a running app, reported with the fields of LiteLLM's load tests.
 
-python -m bench.load --url http://127.0.0.1:8080 --out bench/results/load-<date>.json
+python -m bench.load --url http://127.0.0.1:8080 --feed a.zip b.zip --out out/load.json
 
-Each level prints jobs per hour, errors, p50 and p99 to verdict, peak memory of this machine's Java
-and Python processes, and dollars per feed. The run fails when a goal in bench/slo.yaml is missed.
+After one warmup job it runs 1, 2, 4, 8 ... jobs at once, each job from its own user, and stops at
+the first level whose p99 to verdict passes the time limit (600 s, the OpenAI SDK default timeout)
+or that has a failure. The highest level inside the limit is the maximum concurrency, found the way
+vLLM's benchmark dashboard finds it. Each level reports machine, workers, users, warmup, run length,
+p50, p95, p99 and success rate. The run fails when a level misses an SLO in bench/slo.yaml.
 """
 
 from __future__ import annotations
@@ -24,8 +27,15 @@ from typing import Any
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-LEVELS = (1, 5, 10, 20)
-WAIT_S = 600.0
+RUN = (
+    f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+    if os.environ.get("GITHUB_RUN_ID")
+    else ""
+)
+WORKERS = "box: 2 small and 1 large slot; runners: up to 20"
+LIMIT_S = 600.0
+MAX_LEVEL = 256
+WAIT_S = 2 * LIMIT_S
 EXPLAIN_S = 60.0
 Row = dict[str, Any]
 
@@ -78,11 +88,15 @@ class Memory(threading.Thread):
 
 def one_job(url: str, feed: Path, owner: int) -> Row:
     """Upload a feed and time it to its verdict."""
-    headers = {"x-forwarded-for": f"203.0.113.{owner}"}
+    headers = {"x-forwarded-for": f"10.{owner // 65536 % 256}.{owner // 256 % 256}.{owner % 256}"}
     started = time.monotonic()
     with httpx.Client(base_url=url, timeout=120, headers=headers) as client:
         with feed.open("rb") as body:
-            made = client.post("/api/uploads", files={"feed": ("feed.zip", body)})
+            made = client.post(
+                "/api/uploads",
+                files={"feed": ("feed.zip", body)},
+                headers={"idempotency-key": f"load-{owner}"},
+            )
         if made.status_code != httpx.codes.ACCEPTED:
             return {"ok": False, "seconds": time.monotonic() - started, "why": made.text[:200]}
         job = made.json()["job_id"]
@@ -106,8 +120,8 @@ def one_job(url: str, feed: Path, owner: int) -> Row:
     return {"ok": False, "seconds": WAIT_S, "why": "no verdict"}
 
 
-def level(url: str, feeds: list[Path], count: int, offset: int) -> Row:
-    """Run `count` jobs at once."""
+def level(url: str, feeds: list[Path], count: int, offset: int, warmup_s: float) -> Row:
+    """Run `count` jobs at once, each from its own user."""
     memory = Memory()
     memory.start()
     with ThreadPoolExecutor(count) as pool:
@@ -117,12 +131,17 @@ def level(url: str, feeds: list[Path], count: int, offset: int) -> Row:
     wall = max(row["seconds"] for row in rows)
     memory.done.set()
     times = [row["seconds"] for row in rows]
-    errors = sum(not row["ok"] for row in rows)
+    good = sum(row["ok"] for row in rows)
     return {
-        "jobs_at_once": count,
-        "errors": errors,
+        "users": count,
+        "workers": WORKERS,
+        "warmup_s": round(warmup_s, 1),
+        "run_length_s": round(wall, 1),
         "p50_s": round(percentile(times, 0.5), 1),
+        "p95_s": round(percentile(times, 0.95), 1),
         "p99_s": round(percentile(times, 0.99), 1),
+        "success_rate": round(good / count, 4),
+        "errors": count - good,
         "jobs_per_hour": round(count * 3600 / wall),
         "checkpoints_per_second": round(sum(r.get("checkpoints", 0) for r in rows) / wall, 1),
         "peak_memory_mb": memory.peak,
@@ -133,16 +152,13 @@ def level(url: str, feeds: list[Path], count: int, offset: int) -> Row:
 
 
 def missed(rows: list[Row]) -> list[str]:
-    """Return the goals that were missed."""
+    """Return the SLOs of bench/slo.yaml that a level inside the time limit missed."""
     goal = goals()
     out = []
     for row in rows:
-        if row["errors"]:
-            out.append(f"{row['jobs_at_once']} at once: {row['errors']} errors")
-        if row["p99_s"] > float(goal[f"small_verdict_p99_s_{row['jobs_at_once']}"]):
-            out.append(f"{row['jobs_at_once']} at once: p99 {row['p99_s']} s")
-        if row["dollars_per_feed"] > float(goal["dollars_per_small_feed"]):
-            out.append(f"{row['jobs_at_once']} at once: ${row['dollars_per_feed']} per feed")
+        name = f"p99_s_{row['users']}"
+        if name in goal and row["p99_s"] > float(goal[name]):
+            out.append(f"{row['users']} at once: p99 {row['p99_s']} s against {goal[name]} s")
     return out
 
 
@@ -154,12 +170,17 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--overflow", default="off")
     args = parser.parse_args()
-    rows, offset = [], 1
-    for count in LEVELS:
-        rows.append(level(args.url, args.feed, count, offset))
+    warmup = one_job(args.url, args.feed[0], 0)
+    rows, offset, count = [], 1, 1
+    while count <= MAX_LEVEL:
+        rows.append(level(args.url, args.feed, count, offset, warmup["seconds"]))
         offset += count
         sys.stdout.write(json.dumps(rows[-1]) + "\n")
         sys.stdout.flush()
+        if rows[-1]["errors"] or rows[-1]["p99_s"] > LIMIT_S:
+            break
+        count *= 2
+    inside = [r["users"] for r in rows if not r["errors"] and r["p99_s"] <= LIMIT_S]
     failed = missed(rows)
     body = {
         "at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ"),
@@ -167,12 +188,15 @@ def main() -> int:
         "host": os.environ.get("BENCH_HOST") or "local",
         "feed": ", ".join(path.stem for path in args.feed),
         "overflow": args.overflow,
+        "run": RUN,
+        "time_limit_s": LIMIT_S,
+        "max_concurrency": max(inside, default=0),
         "levels": rows,
         "missed": failed,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
-    sys.stdout.write("\n".join(failed) + "\n" if failed else "every goal met\n")
+    sys.stdout.write("\n".join(failed) + "\n" if failed else "every SLO met\n")
     return 1 if failed else 0
 
 

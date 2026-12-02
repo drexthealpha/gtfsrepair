@@ -170,4 +170,4 @@ class ExplainChange(Strict):
     """Claude's explanation of one change group."""
 
     change_id: str
-    text: str = Field(max_length=300)
+    text: str

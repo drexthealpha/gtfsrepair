@@ -41,7 +41,7 @@ from gtfsrepair.validator.invariants import FeedFacts, feed_facts, no_loss, same
 from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, validate
 
 MAX_FEED_BYTES = 1_400_000_000
-MAX_CASES = 60
+MAX_CASES = 20  # Anthropic research lead prompt: no more than 20 subagents
 FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 
 
@@ -163,7 +163,11 @@ class Graph:
     def _rounds(
         self, progress: Progress, before: dict[str, Any], profile: dict[str, Any], size: int
     ) -> tuple[Progress, dict[str, Any]]:
-        """Repair and validate until nothing in scope is left or nothing more changes."""
+        """Repair and validate, at most 16 rounds, until the ERRORs in scope stop falling.
+
+        16 is the most supervision steps of the Tiny Recursive Model (arXiv 2510.04871), which
+        also stops early once more steps no longer help.
+        """
         kept, report = progress, before
         for number in range(1, MAX_ROUNDS + 1):
             families = plan(report["errors"])
@@ -187,7 +191,10 @@ class Graph:
             if _worse(report, after):
                 kept.decisions = tried.decisions
                 break
+            falling = _in_scope(after, report) < _in_scope(report, report)
             kept, report = tried, after
+            if not falling:
+                break
         return kept, report
 
     def _family(
@@ -336,9 +343,12 @@ def _gone(progress: Progress) -> int:
     return len(progress.dropped.get("stop_times.txt", []))
 
 
+def _in_scope(report: dict[str, Any], base: dict[str, Any]) -> int:
+    """Return the ERRORs of a report among the in-scope codes of the base report."""
+    codes = set(base["errors"]) & IN_SCOPE
+    return sum(report["errors"].get(code, 0) for code in codes)
+
+
 def _worse(before: dict[str, Any], after: dict[str, Any]) -> bool:
     """Return True when the in-scope codes that were there before grew in total."""
-    codes = set(before["errors"]) & IN_SCOPE
-    old = sum(before["errors"][code] for code in codes)
-    new = sum(after["errors"].get(code, 0) for code in codes)
-    return bool(new > old)
+    return _in_scope(after, before) > _in_scope(before, before)

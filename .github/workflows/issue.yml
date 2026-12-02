@@ -29,6 +29,7 @@ jobs:
       - run: pip install -q .
       - env:
           ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
           AGENT37_PUBLIC_URL: ${{ vars.AGENT37_PUBLIC_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           GTFSREPAIR_HEAP: 10g

@@ -174,7 +174,7 @@ def test_explanations_keep_known_ids_only(tmp_path: Path) -> None:
     )
     texts, _ = chooser(tmp_path, Fixed(reply)).explain([{"change_id": "c1"}], "j")
     assert list(texts) == ["c1"]
-    assert len(texts["c1"]) == 300
+    assert len(texts["c1"]) == 400
 
 
 def test_no_key_explains_nothing(tmp_path: Path) -> None:

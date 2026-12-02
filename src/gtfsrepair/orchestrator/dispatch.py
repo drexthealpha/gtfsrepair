@@ -7,11 +7,10 @@ from typing import Any
 import httpx
 
 from gtfsrepair.errors import GtfsRepairError, UpstreamUnavailableError
-from gtfsrepair.http.client import USER_AGENT, RetryLog, call_with_retries, classify_http
+from gtfsrepair.http.client import TIMEOUT, USER_AGENT, RetryLog, call_with_retries, classify_http
 
 API = "https://api.github.com"
 WORKFLOW = "repair.yml"
-TIMEOUT_S = 10.0
 NOT_FOUND = 404
 
 
@@ -20,7 +19,7 @@ class Dispatcher:
 
     def __init__(self, repo: str, token: str, client: httpx.Client | None = None) -> None:
         self.base = f"{API}/repos/{repo}/actions"
-        self.client = client or httpx.Client(timeout=TIMEOUT_S)
+        self.client = client or httpx.Client(timeout=TIMEOUT)
         self.headers = {
             "authorization": f"Bearer {token}",
             "accept": "application/vnd.github+json",

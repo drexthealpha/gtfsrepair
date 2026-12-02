@@ -25,7 +25,10 @@ form.addEventListener("submit", async (event) => {
     open(
       await call("/api/jobs", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "idempotency-key": crypto.randomUUID(),
+        },
         body: JSON.stringify({ feed_url: url.value, sha256: demo?.sha256 ?? "", fault }),
       }),
     );

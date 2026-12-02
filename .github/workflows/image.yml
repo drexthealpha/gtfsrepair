@@ -92,7 +92,7 @@ jobs:
                  "feed": "mdb-1077-202612010148", "status": sys.argv[1], "seconds": int(sys.argv[2]),
                  "peak_container_mb": int(sys.argv[3]), "errors": errs, "trips": result.get("trips"),
                  "error": result.get("error")}
-          json.dump(out, open("out/image-national.json", "w"), indent=1)
+          json.dump(out, open("out/boxnational.json", "w"), indent=1)
           print(out)
           PY
           docker logs app 2>&1 | tail -20

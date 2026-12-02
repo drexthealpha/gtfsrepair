@@ -1,4 +1,9 @@
-"""Runner to box: checkpoints and blobs over HTTP, with one HMAC token per job."""
+"""Runner to box: checkpoints and blobs over HTTP.
+
+A runner first asks for the job's challenge, then signs it: HMAC-SHA256(secret, job id | nonce).
+Every later call carries that signature. Without the handshake every call is refused, and the
+challenge ends when the job finishes, so there is no time window to steal.
+"""
 
 from __future__ import annotations
 
@@ -10,23 +15,22 @@ from typing import Any
 
 import httpx
 
-from gtfsrepair.http.client import call_with_retries, classify_http
+from gtfsrepair.http.client import TIMEOUT, call_with_retries, classify_http
 from gtfsrepair.protocol import Checkpoint, JobStatus
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.validator.runner import sha256_file
 
-TOKEN_HEADER = "x-job-token"  # noqa: S105 - the name of a header
-TOKEN_LIFE_S = 7 * 3600
+SIGNATURE_HEADER = "x-job-signature"
 
 
-def job_token(secret: str, job_id: str) -> str:
-    """Return HMAC-SHA256(secret, job id). It opens /internal/jobs/<job id>/* only."""
-    return hmac.new(secret.encode(), job_id.encode(), hashlib.sha256).hexdigest()
+def sign(secret: str, job_id: str, nonce: str) -> str:
+    """Return HMAC-SHA256(secret, job id | nonce). It opens /internal/jobs/<job id>/* only."""
+    return hmac.new(secret.encode(), f"{job_id}|{nonce}".encode(), hashlib.sha256).hexdigest()
 
 
-def token_ok(secret: str, job_id: str, given: str) -> bool:
-    """Compare in constant time; no secret means no access."""
-    return bool(secret) and hmac.compare_digest(job_token(secret, job_id), given)
+def signature_ok(secret: str, job_id: str, nonce: str, given: str) -> bool:
+    """Compare in constant time; no secret or no handshake means no access."""
+    return bool(secret and nonce) and hmac.compare_digest(sign(secret, job_id, nonce), given)
 
 
 class HttpLedger:
@@ -43,10 +47,14 @@ class HttpLedger:
         self.job_id = job_id
         self.blobs = blobs
         self.root = f"{base}/internal/jobs/{job_id}"
-        self.client = client or httpx.Client(timeout=httpx.Timeout(120.0, connect=10.0))
-        self.headers = {TOKEN_HEADER: job_token(secret, job_id)}
+        self.client = client or httpx.Client(timeout=TIMEOUT)
+        self.secret = secret
+        self.headers: dict[str, str] = {}
 
     def _call(self, send: Callable[[], httpx.Response]) -> httpx.Response:
+        if not self.headers:
+            self.hello()
+
         def attempt() -> httpx.Response:
             reply = send()
             reply.raise_for_status()
@@ -54,8 +62,15 @@ class HttpLedger:
 
         return call_with_retries(attempt, classify_http)
 
+    def hello(self) -> None:
+        """Ask for the job's challenge and sign it; every later call carries the signature."""
+        reply = self.client.post(f"{self.root}/hello")
+        reply.raise_for_status()
+        nonce = str(reply.json()["nonce"])
+        self.headers = {SIGNATURE_HEADER: sign(self.secret, self.job_id, nonce)}
+
     def claim(self) -> dict[str, Any]:
-        """Take the job and return it."""
+        """Shake hands, take the job and return it."""
         reply = self._call(lambda: self.client.post(f"{self.root}/claim", headers=self.headers))
         data: dict[str, Any] = reply.json()
         return data

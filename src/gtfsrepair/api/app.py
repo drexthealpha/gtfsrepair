@@ -5,9 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import secrets
 import sys
 import tempfile
-import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
@@ -24,7 +24,7 @@ from pydantic import ValidationError
 from gtfsrepair import __version__
 from gtfsrepair.api.faults import check_fault
 from gtfsrepair.api.health import Health
-from gtfsrepair.api.limits import ActionLimit, check_jobs
+from gtfsrepair.api.limits import RateLimit
 from gtfsrepair.api.verify import run_verify
 from gtfsrepair.api.web import web_folder
 from gtfsrepair.config import Settings
@@ -33,10 +33,14 @@ from gtfsrepair.errors import (
     FeedTooLargeError,
     GtfsRepairError,
     JobNotFoundError,
+    JobRunningError,
+    KeyRequiredError,
+    KeyReusedError,
+    UnauthorizedError,
 )
 from gtfsrepair.http.client import make_client, require_public
 from gtfsrepair.orchestrator.queue import Queue, size_class
-from gtfsrepair.orchestrator.remote import TOKEN_HEADER, TOKEN_LIFE_S, token_ok
+from gtfsrepair.orchestrator.remote import SIGNATURE_HEADER, signature_ok
 from gtfsrepair.protocol import Checkpoint, JobRequest, JobStatus
 from gtfsrepair.repairs.changes import expand, read_changes
 from gtfsrepair.store.blobs import BlobStore
@@ -48,6 +52,7 @@ FILES = frozenset(
 )
 PAGE = 200
 MAX_UPLOAD = 200_000_000
+MAX_KEY = 255
 
 
 class Service:
@@ -59,11 +64,7 @@ class Service:
         self.blobs = BlobStore(settings.data / "blobs")
         self.queue = Queue(settings, self.db)
         self.health = Health(self.db)
-        self.actions = ActionLimit()
-
-    def now(self) -> float:
-        """Return the clock a token's life is measured with."""
-        return time.time()
+        self.limits = RateLimit()
 
     def owner(self, request: Request) -> str:
         """Return a short hash of the client address, so that no address is stored."""
@@ -110,6 +111,7 @@ def make_app(settings: Settings | None = None) -> FastAPI:
     _add_errors(app)
     _add_health(app, service)
     _add_jobs(app, service)
+    _add_uploads(app, service)
     _add_actions(app, service)
     _add_internal(app, service)
     _add_pages(app)
@@ -121,7 +123,7 @@ def _add_errors(app: FastAPI) -> None:
 
     @app.exception_handler(GtfsRepairError)
     async def known(_request: Request, exc: GtfsRepairError) -> JSONResponse:
-        return JSONResponse(exc.as_dict(), exc.status)
+        return JSONResponse(exc.as_dict(), exc.status, headers=exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_request: Request, _exc: RequestValidationError) -> JSONResponse:
@@ -166,42 +168,34 @@ def _add_health(app: FastAPI, service: Service) -> None:
 
 
 def _add_jobs(app: FastAPI, service: Service) -> None:
+    @app.get("/api/limits")
+    def limits(request: Request) -> dict[str, Any]:
+        return service.limits.state(service.owner(request))
+
     @app.post("/api/jobs", status_code=202)
     async def create(request: Request, fault: str = "") -> dict[str, str]:
+        key = request.headers.get("idempotency-key", "")
+        if not key or len(key) > MAX_KEY:
+            raise KeyRequiredError
+        raw = await request.body()
         try:
-            body = await request.json()
+            body = json.loads(raw)
             job = JobRequest.model_validate(body if not fault else {**body, "fault": fault})
         except (ValidationError, ValueError, TypeError) as exc:
             raise BadRequestError from exc
+        owner = service.owner(request)
+        job_id = job_id_for(owner, key)
+        digest = hashlib.sha256(raw + fault.encode()).hexdigest()
+        if service.db.rows("SELECT 1 FROM jobs WHERE job_id = ?", job_id):
+            if service.db.job(job_id)["request"].get("body_sha256") != digest:
+                raise KeyReusedError(job_id)
+            return {"job_id": job_id, "url": f"/jobs/{job_id}"}
+        service.limits.take(owner)
         check_fault(job)
         require_public(job.feed_url)
-        owner = service.owner(request)
-        key = request.headers.get("idempotency-key", "")
-        job_id = job_id_for(owner, key)
-        if key and service.db.rows("SELECT 1 FROM jobs WHERE job_id = ?", job_id):
-            return {"job_id": job_id, "url": f"/jobs/{job_id}"}
-        check_jobs(service.db, owner, service.settings.jobs_per_day)
         size = size_class(feed_size(job.feed_url))
-        return add_job(service, owner, job.model_dump() | {"size": size}, size, job_id)
-
-    @app.post("/api/uploads", status_code=202)
-    async def upload(
-        request: Request,
-        feed: Annotated[UploadFile, File()],
-        name: Annotated[str, Form()] = "",
-    ) -> dict[str, str]:
-        owner = service.owner(request)
-        check_jobs(service.db, owner, service.settings.jobs_per_day)
-        with tempfile.NamedTemporaryFile(dir=service.blobs.root, delete=False) as part:
-            total = 0
-            while block := await feed.read(1 << 20):
-                total += len(block)
-                if total > MAX_UPLOAD:
-                    raise FeedTooLargeError(name)
-                part.write(block)
-        digest = service.blobs.put(Path(part.name), move=True)
-        size = size_class(total)
-        return add_job(service, owner, {"upload": digest, "size": size, "name": name[:200]}, size)
+        request_body = job.model_dump() | {"size": size, "body_sha256": digest}
+        return add_job(service, owner, request_body, size, job_id)
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str) -> dict[str, Any]:
@@ -245,8 +239,29 @@ def _add_jobs(app: FastAPI, service: Service) -> None:
         return FileResponse(path, filename=f"{job_id}-{name}", media_type=kind)
 
 
+def _add_uploads(app: FastAPI, service: Service) -> None:
+    @app.post("/api/uploads", status_code=202)
+    async def upload(
+        request: Request,
+        feed: Annotated[UploadFile, File()],
+        name: Annotated[str, Form()] = "",
+    ) -> dict[str, str]:
+        owner = service.owner(request)
+        service.limits.take(owner)
+        with tempfile.NamedTemporaryFile(dir=service.blobs.root, delete=False) as part:
+            total = 0
+            while block := await feed.read(1 << 20):
+                total += len(block)
+                if total > MAX_UPLOAD:
+                    raise FeedTooLargeError(name)
+                part.write(block)
+        digest = service.blobs.put(Path(part.name), move=True)
+        size = size_class(total)
+        return add_job(service, owner, {"upload": digest, "size": size, "name": name[:200]}, size)
+
+
 def job_id_for(owner: str, key: str) -> str:
-    """Return a new job id; the same user and idempotency key give the same id."""
+    """Return a job id; the same user and idempotency key give the same id, so a retry dedupes."""
     if not key:
         return f"j_{uuid.uuid4().hex[:12]}"
     return f"j_{hashlib.sha256(f'{owner}|{key}'.encode()).hexdigest()[:12]}"
@@ -269,25 +284,41 @@ def add_job(
 def _add_actions(app: FastAPI, service: Service) -> None:
     @app.post("/api/jobs/{job_id}/kill")
     def kill(job_id: str, request: Request) -> dict[str, str]:
-        service.actions.check(service.owner(request))
+        service.limits.take(service.owner(request))
         service.queue.kill(job_id)
         return {"status": JobStatus.KILLED}
 
     @app.post("/api/jobs/{job_id}/resume")
     def resume(job_id: str, request: Request) -> dict[str, str]:
-        service.actions.check(service.owner(request))
+        service.limits.take(service.owner(request))
         service.queue.resume(job_id)
         return {"status": JobStatus.QUEUED}
 
+    @app.post("/api/jobs/{job_id}/replay", status_code=202)
+    def replay(job_id: str, checkpoint: int, request: Request) -> dict[str, str]:
+        owner = service.owner(request)
+        service.limits.take(owner)
+        found = service.db.job(job_id)
+        if found["status"] not in {JobStatus.DONE, JobStatus.FAILED, JobStatus.KILLED}:
+            raise JobRunningError(job_id)
+        new_id = job_id_for(owner, "")
+        request_body = found["request"] | {"replay_of": job_id, "checkpoint": checkpoint}
+        service.db.add_job(new_id, owner, request_body)
+        service.db.copy_checkpoints(job_id, new_id, checkpoint)
+        service.db.add_event(new_id, "queue", f"Replay of {job_id} from checkpoint {checkpoint}.")
+        if found["place"] == "runner":
+            service.queue.send_to_runner(new_id)
+        return {"job_id": new_id, "url": f"/jobs/{new_id}"}
+
     @app.post("/api/jobs/{job_id}/verify")
     def verify(job_id: str, request: Request) -> dict[str, Any]:
-        service.actions.check(service.owner(request))
+        service.limits.take(service.owner(request))
         paths = {name: service.blob_of(job_id, name) for name in FILES}
         return run_verify(paths)
 
     @app.post("/api/jobs/{job_id}/feedback/{change_id}")
     def feedback(job_id: str, change_id: str, request: Request) -> dict[str, bool]:
-        service.actions.check(service.owner(request))
+        service.limits.take(service.owner(request))
         service.db.job(job_id)
         service.db.add_feedback(job_id, change_id[:40])
         return {"logged": True}
@@ -296,16 +327,26 @@ def _add_actions(app: FastAPI, service: Service) -> None:
 def _add_internal(app: FastAPI, service: Service) -> None:
     """Routes for one job, opened by that job's own token."""
     root = "/internal/jobs/{job_id}"
+    ended = {JobStatus.DONE, JobStatus.FAILED}
+
+    def runner_job(job_id: str) -> dict[str, Any]:
+        job = service.db.job(job_id)
+        if job["place"] != "runner" or job["status"] in ended:
+            raise UnauthorizedError(job_id)
+        return job
 
     def check(job_id: str, request: Request) -> dict[str, Any]:
-        given = request.headers.get(TOKEN_HEADER, "")
-        if not token_ok(service.settings.worker_secret, job_id, given):
-            raise JobNotFoundError(job_id)
-        job = service.db.job(job_id)
-        now = service.now()
-        if job["place"] != "runner" or now > float(job["dispatched_at"]) + TOKEN_LIFE_S:
-            raise JobNotFoundError(job_id)
+        job = runner_job(job_id)
+        nonce = service.db.challenge_of(job_id)
+        given = request.headers.get(SIGNATURE_HEADER, "")
+        if not signature_ok(service.settings.worker_secret, job_id, nonce, given):
+            raise UnauthorizedError(job_id)
         return job
+
+    @app.post(root + "/hello")
+    def hello(job_id: str) -> dict[str, str]:
+        runner_job(job_id)
+        return {"nonce": service.db.challenge(job_id, secrets.token_hex(16))}
 
     @app.post(root + "/claim")
     def claim(job_id: str, request: Request) -> dict[str, Any]:
@@ -362,6 +403,7 @@ def _add_internal(app: FastAPI, service: Service) -> None:
         check(job_id, request)
         status = JobStatus(body["status"])
         service.db.set_job(job_id, status=status, result=json.dumps(body["result"]))
+        service.db.drop_challenge(job_id)
         return {"stored": True}
 
 

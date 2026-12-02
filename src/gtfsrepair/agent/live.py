@@ -6,13 +6,15 @@ from typing import Any
 
 import anthropic
 
-TIMEOUT_S = 60.0
+from gtfsrepair.http.client import CONNECT_S, TIMEOUT_S
+
+TIMEOUT = anthropic.Timeout(TIMEOUT_S, connect=CONNECT_S)
 
 
 class LiveCaller:
     """The Anthropic SDK with its own retries off. The SDK alone reads the key."""
 
-    def __init__(self, timeout: float = TIMEOUT_S) -> None:
+    def __init__(self, timeout: float | anthropic.Timeout = TIMEOUT) -> None:
         self.client = anthropic.Anthropic(max_retries=0, timeout=timeout)
 
     def send(self, request: dict[str, Any]) -> dict[str, Any]:

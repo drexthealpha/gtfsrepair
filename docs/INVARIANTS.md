@@ -30,7 +30,7 @@ Unknown fields are refused. CI fails when `schemas/` is not what the code export
 
 ## Trust
 
-- A runner gets no token in its inputs, which are public. It computes HMAC-SHA256(`WORKER_SECRET`, job id). The box accepts it for `/internal/jobs/{job_id}/*` only, for 7 hours after dispatch.
+- A runner gets no token in its inputs, which are public. Its first call is `POST /internal/jobs/{job_id}/hello`, which returns the job's challenge nonce; every later call carries HMAC-SHA256(`WORKER_SECRET`, job id | nonce). Before the handshake, and after the job finishes, every call is refused with 401. There is no time window.
 - Feeds: unsafe paths, more than 2,000 entries, more than 12 GB unpacked, or a file that grows more than 200 times are refused before a byte is written.
 - Addresses: only http and https to public hosts, checked again on every redirect.
 - Client addresses are stored as a short hash.

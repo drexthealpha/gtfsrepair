@@ -171,7 +171,10 @@ def cite(code: str, file: str, field: str) -> Citation:
 
 
 def lookup_rule(notice_code: str, file: str, field: str) -> list[dict[str, str]]:
-    """The retrieval tool: at most 3 rule sentences with anchors for a notice and a field."""
+    """The retrieval tool: at most 3 rule sentences with anchors for a notice and a field.
+
+    3 is max_num_results of the file search example of the OpenAI Agents SDK.
+    """
     section = sections().get(anchor_of(file))
     found = []
     if notice_code in notices():

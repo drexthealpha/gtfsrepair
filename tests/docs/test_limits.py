@@ -5,9 +5,17 @@ from pathlib import Path
 
 from bench.load import goals
 from gtfsrepair.api.app import MAX_UPLOAD
+from gtfsrepair.api.limits import WINDOWS
+from gtfsrepair.http.client import TIMEOUT_S
 from gtfsrepair.config import Settings
 from gtfsrepair.orchestrator.graph import MAX_CASES, MAX_FEED_BYTES
-from gtfsrepair.orchestrator.queue import BOX_BYTES, LARGE_SLOTS, SMALL_BYTES, SMALL_SLOTS
+from gtfsrepair.orchestrator.queue import (
+    BOX_BYTES,
+    LARGE_SLOTS,
+    MAX_RUNNERS,
+    SMALL_BYTES,
+    SMALL_SLOTS,
+)
 from gtfsrepair.orchestrator.refine import MAX_ROUNDS
 from gtfsrepair.validator.runner import limits_for
 
@@ -31,7 +39,11 @@ def test_the_goals_are_the_code() -> None:
     assert goal["box_zip_mb"] == BOX_BYTES / 1e6
     assert goal["feed_zip_mb"] == MAX_FEED_BYTES / 1e6
     assert goal["upload_mb"] == MAX_UPLOAD / 1e6
-    assert goal["jobs_per_day"] == settings.jobs_per_day
+    assert goal["requests_per_minute"] == WINDOWS["minute"][1]
+    assert goal["requests_per_day"] == WINDOWS["day"][1]
+    assert goal["time_limit_s"] == TIMEOUT_S
+    assert goal["max_runners"] == MAX_RUNNERS
+    assert goal["max_rounds"] == MAX_ROUNDS
     assert goal["overflow_after"] == settings.overflow
     assert goal["small_heap"] == limits_for(1).heap
     assert goal["large_heap"] == limits_for(300_000_000).heap
@@ -39,7 +51,6 @@ def test_the_goals_are_the_code() -> None:
 
 def test_other_limits_on_the_page() -> None:
     assert f"| Choices per job | {MAX_CASES} |" in TEXT
-    assert f"| Rounds per job | {MAX_ROUNDS} |" in TEXT
     tab = re.search(r"MAX_ZIP = ([\d_]+);", (ROOT / "web" / "tabjob.js").read_text("utf-8"))
     assert tab is not None
     assert f"| Feed in a browser tab | {int(tab.group(1)) // 1_000_000} MB |" in TEXT

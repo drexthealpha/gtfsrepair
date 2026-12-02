@@ -20,7 +20,7 @@ from gtfsrepair.errors import (
     ValidatorOutOfMemoryError,
     ValidatorTimeoutError,
 )
-from gtfsrepair.http.client import download
+from gtfsrepair.http.client import TIMEOUT_S, download
 
 VERSION = "9.0.0"
 JAR_URL = (
@@ -100,27 +100,24 @@ def read_report(path: Path) -> Report:
 
 @dataclass(frozen=True)
 class ValidatorLimits:
-    """Heap and wall clock limit for one size class."""
+    """Heap and wall clock limit for one size class. The clock is the OpenAI SDK default."""
 
     heap: str = "768m"
-    seconds: int = 180
+    seconds: int = int(TIMEOUT_S)
     threads: int = 2
 
 
 def limits_for(zip_bytes: int) -> ValidatorLimits:
-    """Pick heap and time limit by zip size: 3 times the measured time of the size class.
-
-    GTFSREPAIR_HEAP sets the heap of a large worker, such as a runner.
-    """
+    """Pick the heap by zip size. GTFSREPAIR_HEAP sets the heap of a large worker."""
     heap = os.environ.get("GTFSREPAIR_HEAP")
     if heap:
-        return ValidatorLimits(heap, 900 * 3, 4)
+        return ValidatorLimits(heap, threads=4)
     small, national = 40_000_000, 320_000_000
     if zip_bytes < small:
-        return ValidatorLimits("768m", 180)
+        return ValidatorLimits("768m")
     if zip_bytes < national:
-        return ValidatorLimits("3g", 300 * 3)
-    return ValidatorLimits("5g", 900 * 3)
+        return ValidatorLimits("3g")
+    return ValidatorLimits("5g")
 
 
 def release_memory() -> None:

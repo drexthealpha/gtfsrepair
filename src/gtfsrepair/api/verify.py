@@ -33,7 +33,7 @@ def run_verify(paths: dict[str, Path]) -> dict[str, Any]:
     started = time.monotonic()
     try:
         done = subprocess.run(  # noqa: S603 - our own script on stored files
-            command, capture_output=True, text=True, timeout=limits.seconds * 2, check=False
+            command, capture_output=True, text=True, timeout=limits.seconds, check=False
         )
     except subprocess.TimeoutExpired as exc:
         raise ValidatorTimeoutError from exc

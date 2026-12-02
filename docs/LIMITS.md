@@ -1,53 +1,40 @@
-# Limits and goals
+# Limits and SLOs
 
-Every number is measured by a committed run or is a limit the code enforces. `tests/docs/test_limits.py` compares this page with `bench/slo.yaml` and the code.
+Every number is a published number of another product, with its link, or a result of a committed run. `tests/docs/test_limits.py` compares this page with `bench/slo.yaml` and the code.
 
 ## Limits the code enforces
 
-| Limit | Value |
-|---|---|
-| Feed address, zip | 1400 MB (`feed_zip_mb`) |
-| Upload | 200 MB (`upload_mb`) |
-| Feed in a browser tab | 25 MB |
-| Small slot, zip up to | 40 MB (`small_zip_mb`) |
-| Box, zip up to | 320 MB (`box_zip_mb`); larger feeds go to a runner |
-| Small slots on 4 vCPU / 8 GB | 2 (`small_slots`), validator heap 768m (`small_heap`) |
-| Large slots on 4 vCPU / 8 GB | 1 (`large_slots`), validator heap 3g (`large_heap`) |
-| Waiting small jobs before overflow to runners | 4 (`overflow_after`) |
-| Jobs per user | 1 running, 5 per day (`jobs_per_day`) |
-| Choices per job | 60 |
-| Rounds per job | 5 |
-| Runners | 20 at once, 6 hours per job ([GitHub](https://docs.github.com/en/actions/reference/limits)) |
+| Limit | Value | Source |
+|---|---|---|
+| Requests per user | 20 per minute (`requests_per_minute`), 50 per day (`requests_per_day`) | [OpenRouter free tier](https://openrouter.ai/docs/api/reference/limits) |
+| On 429 | X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset; `GET /api/limits` shows used, limit and remaining | [OpenRouter](https://openrouter.ai/docs/api/reference/limits) |
+| Every HTTP call, Claude call and validator run | 600 s (`time_limit_s`), connect 5 s | [OpenAI Python SDK defaults](https://github.com/openai/openai-python/blob/main/src/openai/_constants.py) |
+| Retries | 2, waits 0.5 to 8 s, Retry-After up to 120 s | same file |
+| Rounds per job | 16 (`max_rounds`), fewer once the ERRORs stop falling | [Tiny Recursive Model, N_sup = 16](https://arxiv.org/abs/2510.04871) |
+| Runners at once | 20 (`max_runners`) | [Anthropic research lead prompt: no more than 20 subagents](https://github.com/anthropics/claude-cookbooks/blob/main/patterns/agents/prompts/research_lead_agent.md) |
+| Choices per job | 20 | same prompt |
+| Rule sentences per lookup | 3 | [OpenAI Agents SDK file search example, max_num_results=3](https://github.com/openai/openai-agents-python/blob/main/examples/tools/file_search.py) |
+| Waiting small jobs kept on the box | 0 (`overflow_after`): a job with no free slot goes to a runner | |
+| Small slots on 4 vCPU / 8 GB | 2 (`small_slots`), validator heap 768m (`small_heap`) | memory of the measured runs below |
+| Large slots on 4 vCPU / 8 GB | 1 (`large_slots`), validator heap 3g (`large_heap`) | the Netherlands in an 8 GB container, below |
+| Small slot, zip up to | 40 MB (`small_zip_mb`) | |
+| Box, zip up to | 320 MB (`box_zip_mb`); larger feeds go to a runner | |
+| Feed address, zip | 1400 MB (`feed_zip_mb`) | |
+| Upload | 200 MB (`upload_mb`) | |
+| Feed in a browser tab | 25 MB | |
 
-## Goals
+## SLOs
 
-| Goal | Value |
-|---|---|
-| Small feed to verdict, p99, 1 job | 15 s (`small_verdict_p99_s_1`) |
-| 5 jobs at once | 60 s (`small_verdict_p99_s_5`) |
-| 10 jobs at once | 120 s (`small_verdict_p99_s_10`) |
-| 20 jobs at once, no overflow | 240 s (`small_verdict_p99_s_20`) |
-| Overflow job to verdict, p99 | 180 s (`overflow_verdict_p99_s`) |
-| Netherlands, all rounds | 1200 s (`netherlands_total_s`) |
-| Small jobs at once | 20 (`small_jobs_at_once`) |
-| Errors at that level | 0 (`error_rate`) |
-| Dollars per small feed | 0.05 (`dollars_per_small_feed`) |
+Written as [Kubernetes sig-scalability](https://github.com/kubernetes/community/blob/master/sig-scalability/slos/slos.md) writes them, beside its own: "99th percentile per cluster-day <= 5s" for pod startup, and 1 s, in the same form, for API calls. X is the p99 of the committed load run.
 
-The overflow goal needs a running server that sends jobs to runners. No server is running today, so it has not been measured; every other goal is measured below.
-
-You promise to stay inside the limits; we promise that jobs inside them complete. A job over a limit is refused with the limit named. `python -m bench.load` fails when a goal is missed.
+<!-- numbers:slos -->
+Not set yet: the load run of the current code is not committed.
+<!-- /numbers -->
 
 ## Measured
 
 <!-- numbers:load -->
-GitHub runner, 4 vCPU 16 GB, 2026-12-02, feeds: big-blue-bus, dk-bus-dunkerque.
-
-| jobs at once | errors | p50 s | p99 s | jobs per hour | checkpoints per s | peak MB | Claude calls | dollars per feed |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 0 | 10.3 | 10.3 | 351 | 1.2 | 526 | 1 | 0.0001 |
-| 5 | 0 | 30.5 | 50.3 | 358 | 1.2 | 971 | 7 | 0.0022 |
-| 10 | 0 | 47.5 | 98.7 | 365 | 1.3 | 1,032 | 15 | 0.0027 |
-| 20 | 0 | 88.6 | 209.3 | 344 | 1.2 | 1,041 | 30 | 0.0027 |
+The last load run (2026-12-02) predates the current load test.
 <!-- /numbers -->
 
 <!-- numbers:bench -->
@@ -103,19 +90,18 @@ GitHub runner, 4 vCPU 16 GB, Chromium, 2026-12-02.
 The same pinned feed, run several times.
 
 <!-- numbers:national_runs -->
-| run | seconds | errors left | within 1200 s |
-|---|---:|---:|---|
-| [GitHub runner, 16 GB, heap 12g (compare.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46780661852) | 1222.7 | 6 | no |
-| [GitHub runner, 16 GB, heap 12g (bench.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46783067696) | 772.7 | 7 | yes |
-| [GitHub runner, 16 GB, heap 10g (record.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46781088332) | 1060.6 | 6 | yes |
-
-The Netherlands has not been measured with the box's own 3 GB heap yet.
+| run | seconds | errors left |
+|---|---:|---:|
+| [GitHub runner, 16 GB, heap 12g (compare.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46780661852) | 1222.7 | 6 |
+| [GitHub runner, 16 GB, heap 12g (bench.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46783067696) | 772.7 | 7 |
+| [GitHub runner, 16 GB, heap 10g (record.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46781088332) | 1060.6 | 6 |
+| [container of 4 CPU and 8 GB, the box's own heap (image.yml)](https://github.com/drexthealpha/gtfsrepair/actions/runs/46811769006) | 978 | 6 |
 <!-- /numbers -->
 
 ## What breaks first
 
 1. CPU of the small slots: jobs per hour stay flat from 5 to 20 jobs at once, so the queue grows, not the error count.
-2. Memory of the large slot: 3 GB of heap on the box; the Netherlands runs above had 10 to 12 GB.
+2. Memory of the large slot: 3 GB of heap on the box; the Netherlands ran with it in an 8 GB container.
 3. SQLite allows one writer at a time; the load test writes far below what it can take.
 4. Claude tokens per minute of the key's tier.
 5. 20 runners at once.

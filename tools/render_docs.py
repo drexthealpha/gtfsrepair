@@ -274,36 +274,66 @@ def choices() -> str:
 
 
 def load() -> str:
-    """The load test."""
+    """The load run, with the fields of LiteLLM's load tests."""
     data = newest("bench/results", "load")
     if data is None:
         return ""
+    if "max_concurrency" not in data:
+        return f"The last load run ({data['at'][:10]}) predates the current load test."
     rows = [
         [
-            row["jobs_at_once"],
-            row["errors"],
+            row["users"],
+            row["warmup_s"],
+            row["run_length_s"],
             row["p50_s"],
+            row["p95_s"],
             row["p99_s"],
+            f"{100 * row['success_rate']:.1f}%",
             row["jobs_per_hour"],
-            row["checkpoints_per_second"],
-            row["peak_memory_mb"],
-            row.get("claude_calls", 0),
-            f"{row['dollars_per_feed']:.4f}",
+            f"{row['peak_memory_mb']:,}",
+            row["claude_calls"],
+            row["dollars_per_feed"],
         ]
         for row in data["levels"]
     ]
     heads = [
-        "#jobs at once",
-        "#errors",
+        "#users",
+        "#warmup s",
+        "#run length s",
         "#p50 s",
+        "#p95 s",
         "#p99 s",
+        "#success rate",
         "#jobs per hour",
-        "#checkpoints per s",
         "#peak MB",
         "#Claude calls",
         "#dollars per feed",
     ]
-    return f"{data['host']}, {data['at'][:10]}, feeds: {data['feed']}.\n\n" + table(heads, rows)
+    link = f", [run]({data['run']})" if data.get("run") else ""
+    return (
+        f"{data['host']}, {data['machine']}, workers: {data['levels'][0]['workers']}, "
+        f"{data['at'][:10]}, feeds: {data['feed']}{link}. Maximum concurrency with p99 inside "
+        f"{data['time_limit_s']:.0f} s: {data['max_concurrency']} jobs at once.\n\n"
+        + table(heads, rows)
+    )
+
+
+def slos() -> str:
+    """Each SLO in the Kubernetes form, X from the committed load run."""
+    data = newest("bench/results", "load")
+    if data is None or "max_concurrency" not in data:
+        return "Not set yet: the load run of the current code is not committed."
+    rows = [
+        [
+            f"Job to verdict with {row['users']} at once",
+            f"99th percentile per day <= {row['p99_s']} s",
+        ]
+        for row in data["levels"]
+        if not row["errors"] and row["p99_s"] <= data["time_limit_s"]
+    ]
+    rows.append(["Kubernetes, pod startup", "99th percentile per cluster-day <= 5 s"])
+    rows.append(["Kubernetes, API call", "99th percentile per cluster-day <= 1 s"])
+    return table(["SLO", "value"], rows)
 
 
 def bench() -> str:
@@ -424,14 +454,7 @@ RECORD_RUN = "https://github.com/drexthealpha/gtfsrepair/actions/runs/4678108833
 
 
 def national_runs() -> str:
-    """Every committed run of the Netherlands feed: time, errors left, goal met."""
-    goal = float(
-        next(
-            line.split(":")[1]
-            for line in Path("bench/slo.yaml").read_text(encoding="utf-8").splitlines()
-            if line.startswith("netherlands_total_s")
-        )
-    )
+    """Every committed run of the Netherlands feed: time and errors left."""
     rows = []
     compare = newest("eval/results", "compare-national")
     if compare is not None:
@@ -444,7 +467,7 @@ def national_runs() -> str:
                 rows.append(["bench", bench_data["run"], row["total_s"], row["errors"][1]])
     recorded = json.loads(Path("web/recorded/netherlands/result.json").read_text(encoding="utf-8"))
     rows.append(["record", RECORD_RUN, recorded["seconds"], sum(recorded["errors_after"].values())])
-    box = newest("bench/results", "image-national")
+    box = newest("bench/results", "boxnational")
     if box is not None:
         rows.append(["box", box["run"], box["seconds"], box["errors"][1] if box["errors"] else ""])
     body = [
@@ -452,7 +475,6 @@ def national_runs() -> str:
             f"[{NATIONAL_HOSTS[name]}]({run})",
             seconds,
             left,
-            "yes" if float(seconds) <= goal else "no",
         ]
         for name, run, seconds, left in rows
     ]
@@ -461,10 +483,11 @@ def national_runs() -> str:
         if box is not None
         else "\n\nThe Netherlands has not been measured with the box's own 3 GB heap yet."
     )
-    return table(["run", "#seconds", "#errors left", f"within {goal:.0f} s"], body) + note
+    return table(["run", "#seconds", "#errors left"], body) + note
 
 
 BLOCKS = {
+    "slos": slos,
     "national_runs": national_runs,
     "videos": videos,
     "key_note": key_note,

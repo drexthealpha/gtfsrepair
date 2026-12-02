@@ -31,7 +31,6 @@ jobs:
         if: always()
         env:
           URL: ${{ vars.AGENT37_PUBLIC_URL }}
-          GTFSREPAIR_JOBS_PER_DAY: "100"
         run: |
           if [ -z "$URL" ]; then
             URL=http://127.0.0.1:8090

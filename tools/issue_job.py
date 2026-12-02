@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import re
 import sys
+import uuid
 from pathlib import Path
 
 import httpx
@@ -25,9 +26,10 @@ def address(body: str) -> str:
     return found.group()[:2048] if found else ""
 
 
-def ask_live_app(base: str, url: str) -> str:
-    """Create the job on the live app and return the comment."""
-    reply = httpx.post(f"{base}/api/jobs", json={"feed_url": url}, timeout=30)
+def ask_live_app(base: str, url: str, key: str) -> str:
+    """Create the job on the live app and return the comment. The issue number is the key."""
+    headers = {"idempotency-key": key}
+    reply = httpx.post(f"{base}/api/jobs", json={"feed_url": url}, headers=headers, timeout=600)
     body = reply.json()
     if reply.status_code != httpx.codes.ACCEPTED:
         return str(body["error"]["message"])
@@ -55,7 +57,8 @@ def main() -> int:
         require_public(url)
         base = (os.environ.get("AGENT37_PUBLIC_URL") or "").rstrip("/")
         run = os.environ.get("RUN_URL", "")
-        text = ask_live_app(base, url) if base else run_here(url, run)
+        key = f"issue-{os.environ.get('ISSUE_NUMBER') or uuid.uuid4().hex}"
+        text = ask_live_app(base, url, key) if base else run_here(url, run)
     except GtfsRepairError as exc:
         text = exc.user_message
     Path("comment.md").write_text(text + "\n", encoding="utf-8")

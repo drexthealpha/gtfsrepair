@@ -32,7 +32,6 @@ SONNET = "claude-sonnet-5-5"
 HAIKU = "claude-haiku-5-5"
 MAX_TOKENS = 2_000
 MAX_REASON = 400
-MAX_TEXT = 300
 
 
 @cache
@@ -163,7 +162,6 @@ class ClaudeChooser:
             if block["type"] != "tool_use" or block["name"] != "explain_change":
                 continue
             given = dict(block["input"])
-            given["text"] = str(given.get("text", ""))[:MAX_TEXT]
             try:
                 item = ExplainChange.model_validate(given)
             except ValidationError:

@@ -1,39 +1,63 @@
-"""Per-user limits: 1 running job and a few jobs per day, and a small count of other actions."""
+"""Per-user limits, the numbers of OpenRouter's free tier: 20 requests a minute, 50 a day.
+
+Every POST of a user counts. A refusal is 429 with X-RateLimit-Limit, -Remaining and -Reset,
+and GET /api/limits shows what is used, the limit and what remains. Counts live in memory.
+"""
 
 from __future__ import annotations
 
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Any
 
 from gtfsrepair.errors import TooManyJobsError
-from gtfsrepair.protocol import JobStatus
-from gtfsrepair.store.db import Database
 
-DAY_S = 86_400
-ACTIONS_PER_MINUTE = 30
-ACTIVE = frozenset({JobStatus.QUEUED, JobStatus.RUNNING})
-
-
-def check_jobs(db: Database, owner: str, per_day: int) -> None:
-    """Refuse a job over the limits of one user."""
-    jobs = db.jobs_by(owner, time.time() - DAY_S)
-    if len(jobs) >= per_day or any(job["status"] in ACTIVE for job in jobs):
-        raise TooManyJobsError(owner)
+WINDOWS = {"minute": (60.0, 20), "day": (86_400.0, 50)}
 
 
 @dataclass
-class ActionLimit:
-    """Counts kill, resume, verify and feedback per user and minute."""
+class RateLimit:
+    """Sliding windows of request times per user."""
 
+    clock: Callable[[], float] = time.time
     seen: dict[str, deque[float]] = field(default_factory=dict)
 
-    def check(self, owner: str) -> None:
-        """Refuse an action over the limit."""
-        now = time.monotonic()
+    def _times(self, owner: str, now: float) -> deque[float]:
         times = self.seen.setdefault(owner, deque())
-        while times and now - times[0] > 60:
+        longest = max(length for length, _ in WINDOWS.values())
+        while times and now - times[0] >= longest:
             times.popleft()
-        if len(times) >= ACTIONS_PER_MINUTE:
-            raise TooManyJobsError(owner)
-        times.append(now)
+        return times
+
+    def state(self, owner: str) -> dict[str, Any]:
+        """Return used, limit, remaining and reset (epoch ms) for each window."""
+        now = self.clock()
+        times = self._times(owner, now)
+        out: dict[str, Any] = {}
+        for name, (length, limit) in WINDOWS.items():
+            inside = [at for at in times if now - at < length]
+            reset = (inside[0] + length) if inside else now
+            out[name] = {
+                "used": len(inside),
+                "limit": limit,
+                "remaining": max(limit - len(inside), 0),
+                "reset": int(reset * 1000),
+            }
+        return out
+
+    def take(self, owner: str) -> None:
+        """Count one request, or refuse it with the headers of the window that is full."""
+        state = self.state(owner)
+        for name, window in state.items():
+            if window["remaining"] == 0:
+                raise TooManyJobsError(
+                    name,
+                    headers={
+                        "X-RateLimit-Limit": str(window["limit"]),
+                        "X-RateLimit-Remaining": "0",
+                        "X-RateLimit-Reset": str(window["reset"]),
+                    },
+                )
+        self._times(owner, self.clock()).append(self.clock())

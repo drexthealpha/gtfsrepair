@@ -1,4 +1,4 @@
-"""Replays the 20 eval feeds, the Netherlands and Germany, and prints one table.
+"""Replays every eval feed, the Netherlands and Germany, and prints vLLM's benchmark fields.
 
 Small feeds and the Netherlands go to a running app; Germany runs as a worker on this machine, which
 is where the app sends feeds of that size.
@@ -11,9 +11,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import statistics
 import sys
 import tempfile
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -41,7 +43,7 @@ def through_app(client: httpx.Client, feed: Row, owner: int) -> Row:
     """Send one URL to the app; time the first verdict and the end."""
     started = time.monotonic()
     body = {"feed_url": feed["url"], "sha256": feed["sha256"]}
-    headers = {"x-forwarded-for": f"198.51.100.{owner}"}
+    headers = {"x-forwarded-for": f"198.51.100.{owner}", "idempotency-key": uuid.uuid4().hex}
     made = client.post("/api/jobs", json=body, headers=headers)
     if made.status_code != httpx.codes.ACCEPTED:
         return {"ok": False, "why": made.text[:200], "total_s": 0.0}
@@ -124,6 +126,7 @@ def main() -> int:
     parser.add_argument("--large", action="store_true", help="also run the national feeds")
     args = parser.parse_args()
     rows: list[Row] = []
+    started = time.monotonic()
     memory = Memory()
     memory.start()
     feeds = locked("eval/feeds/feeds.lock")
@@ -141,7 +144,24 @@ def main() -> int:
             rows.append(row | as_worker(feed) | {"place": "worker"})
             sys.stdout.write(json.dumps(rows[-1]) + "\n")
     memory.done.set()
+    ended = [r for r in rows if r["ok"]]
+    first = [r["first_output_s"] for r in ended if "first_output_s" in r]
+    total = [r["total_s"] for r in ended]
+    duration = time.monotonic() - started
+    vllm = {
+        "successful_requests": len(ended),
+        "failed_requests": len(rows) - len(ended),
+        "benchmark_duration_s": round(duration, 1),
+        "request_throughput_per_s": round(len(ended) / duration, 4),
+        "mean_first_output_s": round(statistics.fmean(first), 1) if first else None,
+        "median_first_output_s": round(statistics.median(first), 1) if first else None,
+        "p99_first_output_s": percentile(first, 0.99) if first else None,
+        "mean_verdict_s": round(statistics.fmean(total), 1) if total else None,
+        "median_verdict_s": round(statistics.median(total), 1) if total else None,
+        "p99_verdict_s": percentile(total, 0.99) if total else None,
+    }
     summary = {
+        "vllm": vllm,
         "inputs": len(rows),
         "jobs_ended": sum(r["ok"] for r in rows),
         "failures": sum(not r["ok"] for r in rows),

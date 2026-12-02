@@ -8,18 +8,33 @@ class GtfsRepairError(Exception):
     status = 500
     sentence = "Something failed inside gtfsrepair. The job was stopped and nothing was changed."
 
-    def __init__(self, detail: str = "") -> None:
+    def __init__(
+        self,
+        detail: str = "",
+        *,
+        metadata: dict[str, object] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(detail or self.sentence)
         self.detail = detail
+        self.metadata = metadata or {}
+        self.headers = headers or {}
 
     @property
     def user_message(self) -> str:
         """Return the plain sentence shown to the user."""
         return self.sentence
 
-    def as_dict(self) -> dict[str, dict[str, str | int]]:
+    def as_dict(self) -> dict[str, dict[str, object]]:
         """Return the one error shape used by the API and the job page."""
-        return {"error": {"code": self.code, "message": self.user_message, "status": self.status}}
+        body: dict[str, object] = {
+            "code": self.code,
+            "message": self.user_message,
+            "status": self.status,
+        }
+        if self.metadata:
+            body["metadata"] = self.metadata
+        return {"error": body}
 
 
 class FeedNotFoundError(GtfsRepairError):
@@ -78,13 +93,13 @@ class UpstreamRejectedError(GtfsRepairError):
 
 class UpstreamTimeoutError(UpstreamUnavailableError):
     code = "upstream_timeout"
-    status = 504
+    status = 408
     sentence = "An outside service took too long to answer. Try again in a few minutes."
 
 
 class SpendCapReachedError(GtfsRepairError):
     code = "spend_cap_reached"
-    status = 429
+    status = 402
     sentence = (
         "This month's Claude budget for this demo is used up; deterministic repairs still run "
         "and choices are listed for the agency."
@@ -117,7 +132,7 @@ class ValidatorOutOfMemoryError(GtfsRepairError):
 
 class ValidatorTimeoutError(GtfsRepairError):
     code = "validator_timeout"
-    status = 504
+    status = 408
     sentence = "The official validator passed its time limit and was stopped."
 
 
@@ -148,13 +163,44 @@ class JobNotFoundError(GtfsRepairError):
 class TooManyJobsError(GtfsRepairError):
     code = "too_many_jobs"
     status = 429
-    sentence = "You have reached 1 running job or 5 jobs today. Try again later."
+    sentence = (
+        "You have used the 20 requests a minute or 50 a day this demo allows. "
+        "X-RateLimit-Reset says when you can send again."
+    )
+
+
+class FeedForbiddenError(GtfsRepairError):
+    code = "feed_forbidden"
+    status = 403
+    sentence = "The feed address points to a private network, so it was refused."
+
+
+class UnauthorizedError(GtfsRepairError):
+    code = "unauthorized"
+    status = 401
+    sentence = "This route needs a signed answer to the job's challenge."
 
 
 class BadRequestError(GtfsRepairError):
     code = "bad_request"
     status = 400
     sentence = "The request was not understood. Give a feed URL or upload one zip file."
+
+
+class KeyRequiredError(BadRequestError):
+    code = "idempotency_key_required"
+    sentence = "Send an Idempotency-Key header, so that a retried request makes no second job."
+
+
+class KeyReusedError(BadRequestError):
+    code = "idempotency_key_reused"
+    sentence = "This Idempotency-Key was already used with another request body."
+
+
+class JobRunningError(GtfsRepairError):
+    code = "job_running"
+    status = 409
+    sentence = "A running job cannot be replayed. Wait for it to end, or kill it first."
 
 
 class JavaMissingError(ValidatorFailedError):

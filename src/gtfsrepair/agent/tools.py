@@ -45,7 +45,7 @@ def explain_tool() -> dict[str, Any]:
     """Return the explain_change tool."""
     return {
         "name": "explain_change",
-        "description": "Give one change group its explanation, at most 300 characters.",
+        "description": "Give one change group its explanation in one or two plain sentences.",
         "strict": True,
         "input_schema": _strict(ExplainChange.model_json_schema()),
     }

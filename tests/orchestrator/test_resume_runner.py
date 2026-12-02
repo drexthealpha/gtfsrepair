@@ -12,7 +12,7 @@ from gtfsrepair.api.app import Service, make_app
 from gtfsrepair.config import Settings
 from gtfsrepair.orchestrator.checkpoint import NodeRunner
 from gtfsrepair.orchestrator.graph import Graph, JobInput
-from gtfsrepair.orchestrator.remote import HttpLedger, job_token
+from gtfsrepair.orchestrator.remote import SIGNATURE_HEADER, HttpLedger, sign
 from gtfsrepair.protocol import Checkpoint, JobStatus
 from gtfsrepair.store.blobs import BlobStore
 from tests.feeds import BROKEN, make_feed
@@ -22,7 +22,7 @@ JOB = "j_runner"
 
 
 def settings(root: Path) -> Settings:
-    return Settings(root / "box", "", SECRET, "http://testserver", "o/r", 4, 5, "dev", "local")
+    return Settings(root / "box", "", SECRET, "http://testserver", "o/r", 4, "dev", "local")
 
 
 class Box:
@@ -72,26 +72,41 @@ def test_a_new_runner_skips_finished_nodes(tmp_path: Path) -> None:
     assert [row["node"] for row in trace["nodes"]].count("repair(duplicates)") == 1
 
 
-def test_the_token_opens_one_job_only(tmp_path: Path) -> None:
+def signed(box: Box, job_id: str, secret: str = SECRET) -> dict[str, str]:
+    """Shake hands for one job and return the signed header."""
+    nonce = box.client.post(f"/internal/jobs/{job_id}/hello").json()["nonce"]
+    return {SIGNATURE_HEADER: sign(secret, job_id, nonce)}
+
+
+def test_a_call_before_the_handshake_is_refused(tmp_path: Path) -> None:
+    box = Box(tmp_path)
+    guess = {SIGNATURE_HEADER: sign(SECRET, JOB, "")}
+    assert box.client.post(f"/internal/jobs/{JOB}/claim", headers=guess).status_code == 401
+    assert box.client.post(f"/internal/jobs/{JOB}/claim").status_code == 401
+
+
+def test_the_signature_opens_one_job_only(tmp_path: Path) -> None:
     box = Box(tmp_path)
     box.service.db.add_job("j_other", "owner", {}, place="runner")
-    box.service.db.set_job("j_other", dispatched_at=time.time())
-    good = {"x-job-token": job_token(SECRET, JOB)}
+    good = signed(box, JOB)
+    signed(box, "j_other")
     assert box.client.post(f"/internal/jobs/{JOB}/claim", headers=good).status_code == 200
-    assert box.client.post("/internal/jobs/j_other/claim", headers=good).status_code == 404
-    assert box.client.post(f"/internal/jobs/{JOB}/claim").status_code == 404
+    assert box.client.post("/internal/jobs/j_other/claim", headers=good).status_code == 401
+    wrong = signed(box, JOB, "other-secret")
+    assert box.client.post(f"/internal/jobs/{JOB}/claim", headers=wrong).status_code == 401
 
 
-def test_the_token_ends_after_seven_hours(tmp_path: Path) -> None:
+def test_the_challenge_ends_with_the_job(tmp_path: Path) -> None:
     box = Box(tmp_path)
-    box.service.db.set_job(JOB, dispatched_at=time.time() - 7 * 3600 - 1)
-    good = {"x-job-token": job_token(SECRET, JOB)}
-    assert box.client.post(f"/internal/jobs/{JOB}/claim", headers=good).status_code == 404
+    good = signed(box, JOB)
+    box.ledger(BlobStore(tmp_path / "disk")).finish(JobStatus.DONE, {"verdict": "repaired"})
+    assert box.client.post(f"/internal/jobs/{JOB}/claim", headers=good).status_code == 401
+    assert box.client.post(f"/internal/jobs/{JOB}/hello").status_code == 401
 
 
 def test_a_blob_must_match_its_hash(tmp_path: Path) -> None:
     box = Box(tmp_path)
-    good = {"x-job-token": job_token(SECRET, JOB)}
+    good = signed(box, JOB)
     url = f"/internal/jobs/{JOB}/blobs/{'0' * 64}"
     assert box.client.put(url, content=b"other", headers=good).status_code == 400
 

@@ -14,7 +14,7 @@ from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
 from gtfsrepair.validator.stream import FileEdits, read_rows
 
-MAX_ROUNDS = 5
+MAX_ROUNDS = 16
 
 
 @dataclass(frozen=True)

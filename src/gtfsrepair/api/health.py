@@ -12,10 +12,10 @@ from typing import Any
 
 from gtfsrepair.agent.spend import PER_MTOK, Caps, SpendLedger
 from gtfsrepair.errors import GtfsRepairError
+from gtfsrepair.http.client import TIMEOUT_S
 from gtfsrepair.store.db import Database
 from gtfsrepair.validator.runner import JAR_SHA256, VERSION, jar_path
 
-MIN_FREE = 2_000_000_000
 CACHE_S = 300.0
 
 
@@ -54,7 +54,7 @@ class Health:
             return "not installed"
         try:
             done = subprocess.run(  # noqa: S603 - fixed program
-                [java, "-version"], capture_output=True, timeout=20, check=False
+                [java, "-version"], capture_output=True, timeout=TIMEOUT_S, check=False
             )
         except (OSError, subprocess.TimeoutExpired):
             return "does not run"
@@ -68,17 +68,12 @@ class Health:
             return str(exc)
         return "ok"
 
-    def _disk(self) -> str:
-        free = shutil.disk_usage(self.db.path.parent).free
-        return "ok" if free > MIN_FREE else f"{free // 1_000_000} MB free"
-
     def readiness(self) -> dict[str, Any]:
         """Check local parts only, so a Claude outage never marks the app down."""
         checks = {
             "sqlite": self._sqlite(),
             "validator_jar": self._jar(),
             "java": self._java(),
-            "disk": self._disk(),
         }
         failed = [name for name, state in checks.items() if state != "ok"]
         return {"ready": not failed, "failed": failed, "checks": checks}

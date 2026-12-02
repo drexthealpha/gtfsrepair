@@ -42,6 +42,9 @@ CREATE TABLE IF NOT EXISTS spend (
   at REAL NOT NULL, job_id TEXT NOT NULL, model TEXT NOT NULL, dollars REAL NOT NULL,
   request_id TEXT NOT NULL, ok INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS challenges (
+  job_id TEXT PRIMARY KEY, nonce TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS feedback (
   at REAL NOT NULL, job_id TEXT NOT NULL, change_id TEXT NOT NULL
 );
@@ -171,11 +174,51 @@ class Database:
     def checkpoints(self, job_id: str) -> list[dict[str, Any]]:
         """Return the stored nodes of a job in the order they finished, and how often each ran."""
         query = (
-            "SELECT c.*, (SELECT COUNT(*) FROM executions e WHERE e.job_id = c.job_id AND"
+            "SELECT c.rowid AS checkpoint_id, c.*, (SELECT COUNT(*) FROM executions e"
+            " WHERE e.job_id = c.job_id AND"
             " e.round = c.round AND e.node = c.node AND e.inputs_sha256 = c.inputs_sha256) AS runs"
             " FROM checkpoints c WHERE c.job_id = ? ORDER BY c.rowid"
         )
         return [dict(row) for row in self.rows(query, job_id)]
+
+    def copy_checkpoints(self, source: str, target: str, upto: int) -> int:
+        """Copy the checkpoints of a job up to one checkpoint id into another job."""
+        with self.write() as db:
+            found = db.execute(
+                "SELECT rowid FROM checkpoints WHERE job_id = ? AND rowid = ?", (source, upto)
+            ).fetchone()
+            if found is None:
+                raise JobNotFoundError(source)
+            done = db.execute(
+                "INSERT OR IGNORE INTO checkpoints SELECT ?, round, node, inputs_sha256,"
+                " output_sha256, ms, model, tokens, dollars, request_id, at FROM checkpoints"
+                " WHERE job_id = ? AND rowid <= ? ORDER BY rowid",
+                (target, source, upto),
+            )
+            db.execute(
+                "INSERT OR IGNORE INTO executions SELECT ?, e.round, e.node, e.inputs_sha256,"
+                " e.execution FROM executions e JOIN checkpoints c ON c.job_id = e.job_id"
+                " AND c.round = e.round AND c.node = e.node"
+                " AND c.inputs_sha256 = e.inputs_sha256 WHERE c.job_id = ? AND c.rowid <= ?",
+                (target, source, upto),
+            )
+            return done.rowcount
+
+    def challenge(self, job_id: str, nonce: str) -> str:
+        """Store a job's challenge once and return the stored one."""
+        with self.write() as db:
+            db.execute("INSERT OR IGNORE INTO challenges VALUES (?, ?)", (job_id, nonce))
+        return str(self.rows("SELECT nonce FROM challenges WHERE job_id = ?", job_id)[0][0])
+
+    def challenge_of(self, job_id: str) -> str:
+        """Return a job's challenge, or an empty string before the handshake."""
+        rows = self.rows("SELECT nonce FROM challenges WHERE job_id = ?", job_id)
+        return str(rows[0][0]) if rows else ""
+
+    def drop_challenge(self, job_id: str) -> None:
+        """End a job's challenge; later calls must shake hands again."""
+        with self.write() as db:
+            db.execute("DELETE FROM challenges WHERE job_id = ?", (job_id,))
 
     def take_lease(self, job_id: str, owner: str, seconds: float) -> bool:
         """Own a job for a while. Only a free, expired or own lease can be taken."""

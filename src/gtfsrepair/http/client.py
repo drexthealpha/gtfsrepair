@@ -17,6 +17,7 @@ import httpx
 
 from gtfsrepair.errors import (
     BadRequestError,
+    FeedForbiddenError,
     FeedNotFoundError,
     FeedTooLargeError,
     GtfsRepairError,
@@ -28,6 +29,9 @@ from gtfsrepair.errors import (
 
 log = logging.getLogger(__name__)
 
+# The defaults of the OpenAI Python SDK (src/openai/_constants.py), cited in docs/LINES.md.
+TIMEOUT_S = 600.0
+CONNECT_S = 5.0
 MAX_RETRIES = 2
 INITIAL_RETRY_DELAY = 0.5
 MAX_RETRY_DELAY = 8.0
@@ -149,7 +153,7 @@ def classify_http(exc: Exception) -> Failure:
     return Failure(retry=False, retry_after=None, error=GtfsRepairError(str(exc)))
 
 
-FEED_TIMEOUT = httpx.Timeout(60.0, connect=10.0)
+TIMEOUT = httpx.Timeout(TIMEOUT_S, connect=CONNECT_S)
 USER_AGENT = "gtfsrepair (+https://github.com/drexthealpha/gtfsrepair)"
 
 
@@ -165,7 +169,10 @@ def require_public(url: str) -> None:
     except (socket.gaierror, UnicodeError, ValueError) as exc:
         raise FeedNotFoundError(url) from exc
     if any(not ipaddress.ip_address(str(item[4][0])).is_global for item in found):
-        raise BadRequestError(url)
+        raise FeedForbiddenError(
+            url,
+            metadata={"reasons": ["private network address"], "flagged_input": parts.hostname},
+        )
 
 
 def _public_request(request: httpx.Request) -> None:
@@ -174,9 +181,9 @@ def _public_request(request: httpx.Request) -> None:
 
 
 def make_client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
-    """Return an HTTP client with the feed timeouts: connect 10 s, read 60 s."""
+    """Return an HTTP client with the timeouts: connect 5 s, 600 s in all."""
     return httpx.Client(
-        timeout=FEED_TIMEOUT,
+        timeout=TIMEOUT,
         follow_redirects=True,
         headers={"user-agent": USER_AGENT},
         transport=transport,

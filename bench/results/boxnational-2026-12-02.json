@@ -1,0 +1,18 @@
+{
+ "at": "2026-12-02T05:00Z",
+ "machine": "GitHub runner, container limited to 4 CPU and 8 GB, the box's own heap",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46811769006",
+ "feed": "mdb-1077-202612010148",
+ "status": "done",
+ "seconds": 978,
+ "peak_container_mb": 3686,
+ "errors": [
+  19809,
+  6
+ ],
+ "trips": [
+  1161859,
+  1161859
+ ],
+ "error": null
+}

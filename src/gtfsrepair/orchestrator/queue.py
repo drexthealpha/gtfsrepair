@@ -23,6 +23,8 @@ LARGE_SLOTS = 1
 SMALL_BYTES = 40_000_000
 BOX_BYTES = 320_000_000
 TICK_S = 0.25
+# Anthropic's research lead prompt: never more than 20 subagents. Here: runners at once.
+MAX_RUNNERS = 20
 GONE = frozenset({JobStatus.QUEUED, JobStatus.RUNNING})
 
 
@@ -97,6 +99,12 @@ class Queue:
         ]
         for job in waiting[self.settings.overflow :]:
             self.send_to_runner(job["job_id"])
+        for job in self.db.jobs_with(JobStatus.QUEUED):
+            if job["place"] == "runner" and self._busy_runners() < MAX_RUNNERS:
+                self.send_to_runner(job["job_id"])
+
+    def _busy_runners(self) -> int:
+        return sum(job["place"] == "runner" for job in self.db.jobs_with(JobStatus.RUNNING))
 
     def _spawn(self, job_id: str) -> None:
         command = [sys.executable, "-m", "gtfsrepair.orchestrator.worker", job_id]
@@ -108,6 +116,10 @@ class Queue:
     def send_to_runner(self, job_id: str) -> None:
         """Dispatch a job to a runner."""
         dispatcher = self._dispatcher()
+        if self._busy_runners() >= MAX_RUNNERS:
+            self.db.set_job(job_id, place="runner", status=JobStatus.QUEUED)
+            self.db.add_event(job_id, "queue", "All 20 runners are busy; waiting for one.")
+            return
         self.db.set_job(
             job_id, place="runner", status=JobStatus.RUNNING, dispatched_at=time.time(), run_id=""
         )

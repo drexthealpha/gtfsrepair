@@ -18,8 +18,7 @@ ENV: dict[str, str] = {
     "GTFSREPAIR_DATA": "folder for the database and the blobs; default data",
     "GTFSREPAIR_JAR": "path of the validator JAR; default ~/.cache/gtfsrepair/validator.jar",
     "GTFSREPAIR_HEAP": "validator heap of a large worker, such as 10g on a runner",
-    "GTFSREPAIR_OVERFLOW": "waiting small jobs above which new ones go to runners; default 4",
-    "GTFSREPAIR_JOBS_PER_DAY": "jobs per day and user; default 5",
+    "GTFSREPAIR_OVERFLOW": "waiting small jobs kept on the box; default 0: a job with no free slot goes to a runner",
     "GTFSREPAIR_CASSETTES": "folder that records each Claude reply; a recorded one is replayed",
     "GTFSREPAIR_ALLOW_PRIVATE": "1 allows feed addresses on private networks, for tests",
     "GTFSREPAIR_COMMIT": "commit shown in the footer",
@@ -37,7 +36,6 @@ class Settings:
     public_url: str
     repo: str
     overflow: int
-    jobs_per_day: int
     commit: str
     image: str
 
@@ -51,8 +49,7 @@ class Settings:
             worker_secret=get("WORKER_SECRET") or "",
             public_url=(get("AGENT37_PUBLIC_URL") or "").rstrip("/"),
             repo=get("GTFSREPAIR_REPO") or "drexthealpha/gtfsrepair",
-            overflow=int(get("GTFSREPAIR_OVERFLOW") or 4),
-            jobs_per_day=int(get("GTFSREPAIR_JOBS_PER_DAY") or 5),
+            overflow=int(get("GTFSREPAIR_OVERFLOW") or 0),
             commit=get("GTFSREPAIR_COMMIT") or "dev",
             image=get("GTFSREPAIR_IMAGE") or "local",
         )

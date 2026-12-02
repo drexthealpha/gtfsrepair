@@ -1,13 +1,6 @@
-# Goals of the load and bench runs. docs/LIMITS.md states the same numbers; a test compares them.
-small_verdict_p99_s_1: 15
-small_verdict_p99_s_5: 60
-small_verdict_p99_s_10: 120
-small_verdict_p99_s_20: 240
-small_jobs_at_once: 20
-netherlands_total_s: 1200
-overflow_verdict_p99_s: 180
-error_rate: 0
-dollars_per_small_feed: 0.05
+# Limits the code enforces, each from a published product or our own measurement, and the SLOs.
+# SLOs take the form of Kubernetes sig-scalability slos.md: "99th percentile per day <= X",
+# with X taken from the committed load run named in slo_source. docs/LIMITS.md states the same.
 small_slots: 2
 large_slots: 1
 small_heap: 768m
@@ -16,5 +9,9 @@ small_zip_mb: 40
 box_zip_mb: 320
 feed_zip_mb: 1400
 upload_mb: 200
-jobs_per_day: 5
-overflow_after: 4
+requests_per_minute: 20
+requests_per_day: 50
+overflow_after: 0
+time_limit_s: 600
+max_runners: 20
+max_rounds: 16

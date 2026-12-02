@@ -15,15 +15,14 @@
 | `GTFSREPAIR_DATA` | folder for the database and the blobs; default data |
 | `GTFSREPAIR_JAR` | path of the validator JAR; default ~/.cache/gtfsrepair/validator.jar |
 | `GTFSREPAIR_HEAP` | validator heap of a large worker, such as 10g on a runner |
-| `GTFSREPAIR_OVERFLOW` | waiting small jobs above which new ones go to runners; default 4 |
-| `GTFSREPAIR_JOBS_PER_DAY` | jobs per day and user; default 5 |
+| `GTFSREPAIR_OVERFLOW` | waiting small jobs kept on the box; default 0: a job with no free slot goes to a runner |
 | `GTFSREPAIR_CASSETTES` | folder that records each Claude reply; a recorded one is replayed |
 | `GTFSREPAIR_ALLOW_PRIVATE` | 1 allows feed addresses on private networks, for tests |
 | `GTFSREPAIR_COMMIT` | commit shown in the footer |
 | `GTFSREPAIR_IMAGE` | template revision and image digest shown in the footer |
 
 - Logs are JSON lines on stdout (`src/gtfsrepair/jsonlog.py`). A value shaped like a key is removed before it is written.
-- Requests that hang are cut: feed connect 10 s, read 60 s; Claude 60 s; GitHub 10 s; validator 3 times its size class.
+- Every HTTP call, Claude call and validator run is cut at 600 s, connect 5 s: the defaults of the OpenAI Python SDK.
 - The validator JAR is pinned by sha256 and refused otherwise.
 
 ## 2. Sizing
@@ -48,7 +47,7 @@ SQLite in WAL mode with full sync, and files by sha256, under `GTFSREPAIR_DATA`.
 | Endpoint | Answer |
 |---|---|
 | `GET /health/liveliness` | 200; 503 while stopping |
-| `GET /health/readiness` | 200 when SQLite is writable, the JAR matches, Java runs and more than 2 GB is free; else 503 with the failed check. Claude is not part of it, so a Claude outage never marks the app down |
+| `GET /health/readiness` | 200 when the store (SQLite) is writable, the JAR matches and Java runs; else 503 with the failed check, as LiteLLM's readiness is 503 when its database is down. Claude is not part of it, so a Claude outage never marks the app down |
 | `GET /health/models` | each Claude model healthy or unhealthy from its last real call, and the state of the caps; always 200 |
 | `GET /api/version` | commit, image, validator version and JAR sha256 |
 
@@ -65,21 +64,14 @@ Three caps: a spend limit on the Anthropic workspace, the monthly and daily caps
 ## 7. Load, measured
 
 <!-- numbers:load -->
-GitHub runner, 4 vCPU 16 GB, 2026-12-02, feeds: big-blue-bus, dk-bus-dunkerque.
-
-| jobs at once | errors | p50 s | p99 s | jobs per hour | checkpoints per s | peak MB | Claude calls | dollars per feed |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 0 | 10.3 | 10.3 | 351 | 1.2 | 526 | 1 | 0.0001 |
-| 5 | 0 | 30.5 | 50.3 | 358 | 1.2 | 971 | 7 | 0.0022 |
-| 10 | 0 | 47.5 | 98.7 | 365 | 1.3 | 1,032 | 15 | 0.0027 |
-| 20 | 0 | 88.6 | 209.3 | 344 | 1.2 | 1,041 | 30 | 0.0027 |
+The last load run (2026-12-02) predates the current load test.
 <!-- /numbers -->
 
 These runs call no mock: the official validator, the real repair tools and the real store run for every job. Dollars are what the ledger recorded.
 
 ## 8. Every endpoint
 
-`/`, `/jobs/{job_id}`, `/jobs/{job_id}/trace`, `/api/jobs`, `/api/uploads`, `/api/jobs/{job_id}`, `/api/jobs/{job_id}/events`, `/api/jobs/{job_id}/trace`, `/api/jobs/{job_id}/changes`, `/api/jobs/{job_id}/files/{name}`, `/api/jobs/{job_id}/kill`, `/api/jobs/{job_id}/resume`, `/api/jobs/{job_id}/verify`, `/api/jobs/{job_id}/feedback/{change_id}`, `/api/version`, `/health/liveliness`, `/health/readiness`, `/health/models`, `/internal/jobs/{job_id}/claim`, `/internal/jobs/{job_id}/checkpoints`, `/internal/jobs/{job_id}/events`, `/internal/jobs/{job_id}/blobs/{digest}`, `/internal/jobs/{job_id}/finish`. `POST /api/jobs?fault=` forces a fault on a demo feed.
+`/`, `/jobs/{job_id}`, `/jobs/{job_id}/trace`, `/api/jobs`, `/api/uploads`, `/api/jobs/{job_id}`, `/api/jobs/{job_id}/events`, `/api/jobs/{job_id}/trace`, `/api/jobs/{job_id}/changes`, `/api/jobs/{job_id}/files/{name}`, `/api/jobs/{job_id}/kill`, `/api/jobs/{job_id}/resume`, `/api/jobs/{job_id}/replay`, `/api/limits`, `/api/jobs/{job_id}/verify`, `/api/jobs/{job_id}/feedback/{change_id}`, `/api/version`, `/health/liveliness`, `/health/readiness`, `/health/models`, `/internal/jobs/{job_id}/hello`, `/internal/jobs/{job_id}/claim`, `/internal/jobs/{job_id}/checkpoints`, `/internal/jobs/{job_id}/events`, `/internal/jobs/{job_id}/blobs/{digest}`, `/internal/jobs/{job_id}/finish`. `POST /api/jobs?fault=` forces a fault on a demo feed. `POST /api/jobs/{job_id}/replay?checkpoint=<id>` starts a new job that keeps every checkpoint up to that id and runs the rest again, as LangGraph replays from a `checkpoint_id`.
 
 ## 9. Check before release
 

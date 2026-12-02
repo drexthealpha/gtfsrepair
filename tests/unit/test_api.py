@@ -1,6 +1,7 @@
 """The public API end to end: upload, worker process, files, verify, limits, health."""
 
 import time
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -17,8 +18,8 @@ from gtfsrepair.protocol import JobStatus
 from tests.feeds import BROKEN, make_feed
 
 
-def settings(root: Path, per_day: int = 50) -> Settings:
-    return Settings(root / "data", "", "", "", "o/r", 4, per_day, "abc123", "local")
+def settings(root: Path) -> Settings:
+    return Settings(root / "data", "", "", "", "o/r", 4, "abc123", "local")
 
 
 @pytest.fixture(scope="module")
@@ -27,7 +28,9 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient]:
     patch = pytest.MonkeyPatch()
     patch.setenv("GTFSREPAIR_DATA", str(root / "data"))
     patch.delenv("ANTHROPIC_API_KEY", raising=False)
-    with TestClient(make_app(settings(root)), raise_server_exceptions=False) as client:
+    app = make_app(settings(root))
+    app.state.service.limits.take = lambda _owner: None  # the limits have their own tests
+    with TestClient(app, raise_server_exceptions=False) as client:
         yield client
     patch.undo()
 
@@ -106,6 +109,30 @@ def test_kill_and_resume_on_the_box(live: TestClient, tmp_path: Path) -> None:
     assert job["result"]["verdict"] == "repaired"
 
 
+def test_replay_from_an_earlier_checkpoint_id(live: TestClient, done: dict[str, Any]) -> None:
+    nodes = live.get(f"/api/jobs/{done['job_id']}/trace").json()["nodes"]
+    validate = next(row for row in nodes if row["node"] == "validate")
+    made = live.post(f"/api/jobs/{done['job_id']}/replay?checkpoint={validate['checkpoint_id']}")
+    assert made.status_code == 202
+    job = wait(live, made.json()["job_id"], "done", "failed")
+    assert job["result"]["verdict"] == "repaired"
+    again = live.get(f"/api/jobs/{job['job_id']}/trace").json()["nodes"]
+    upto = [row for row in again if row["checkpoint_id"] <= validate["checkpoint_id"]]
+    copied = {row["node"] for row in nodes[: nodes.index(validate) + 1]}
+    assert {row["node"] for row in again} >= copied
+    assert all(row["runs"] == 1 for row in again if row["node"] in copied)
+    assert upto == [] or all(row["node"] in copied for row in upto)
+
+
+def test_a_running_job_is_not_replayed(live: TestClient, tmp_path: Path) -> None:
+    job_id = upload(live, make_feed(tmp_path / "feed.zip", **BROKEN)).json()["job_id"]
+    reply = live.post(f"/api/jobs/{job_id}/replay?checkpoint=1")
+    assert reply.status_code in {409, 202}
+    wait(live, job_id, "done", "failed")
+    missing = live.post(f"/api/jobs/{job_id}/replay?checkpoint=999999")
+    assert missing.json()["error"]["code"] == "job_not_found"
+
+
 def test_a_finished_job_cannot_be_killed(live: TestClient, done: dict[str, Any]) -> None:
     assert live.post(f"/api/jobs/{done['job_id']}/kill").status_code == 400
     assert live.post(f"/api/jobs/{done['job_id']}/resume").status_code == 400
@@ -116,7 +143,6 @@ def test_a_finished_job_cannot_be_killed(live: TestClient, done: dict[str, Any])
     [
         {},
         {"feed_url": "ftp://example.com/a.zip"},
-        {"feed_url": "http://127.0.0.1/a.zip"},
         {"feed_url": "https://example.com", "extra": 1},
         {"feed_url": "x" * 5000},
         {"fault": "429", "feed_url": "https://example.com/a.zip"},
@@ -125,7 +151,7 @@ def test_a_finished_job_cannot_be_killed(live: TestClient, done: dict[str, Any])
     ],
 )
 def test_bad_requests_share_one_shape(live: TestClient, body: Any) -> None:
-    reply = live.post("/api/jobs", json=body)
+    reply = live.post("/api/jobs", json=body, headers={"idempotency-key": uuid.uuid4().hex})
     assert reply.status_code == 400
     assert set(reply.json()["error"]) == {"code", "message", "status"}
 
@@ -163,23 +189,34 @@ def test_liveliness_is_503_while_stopping(tmp_path: Path) -> None:
     assert TestClient(app).get("/health/liveliness").status_code == 503
 
 
-def test_one_running_job_and_a_daily_limit(tmp_path: Path) -> None:
-    app = make_app(settings(tmp_path, per_day=2))
-    service: Service = app.state.service
-    client = TestClient(app)
-    feed = make_feed(tmp_path / "feed.zip")
-    first = upload(client, feed).json()["job_id"]
-    assert upload(client, feed).json()["error"]["code"] == "too_many_jobs"
-    service.db.set_job(first, status=JobStatus.DONE)
-    second = upload(client, feed).json()["job_id"]
-    service.db.set_job(second, status=JobStatus.DONE)
-    assert upload(client, feed).status_code == 429
-
-
-def test_actions_are_limited(tmp_path: Path) -> None:
+def test_twenty_requests_a_minute_then_429_with_headers(tmp_path: Path) -> None:
     client = TestClient(make_app(settings(tmp_path)))
-    codes = [client.post("/api/jobs/j_x/kill").status_code for _ in range(31)]
-    assert codes[-1] == 429
+    feed = make_feed(tmp_path / "feed.zip")
+    codes = [upload(client, feed).status_code for _ in range(20)]
+    assert codes == [202] * 20
+    refused = upload(client, feed)
+    assert refused.status_code == 429
+    assert refused.headers["X-RateLimit-Limit"] == "20"
+    assert refused.headers["X-RateLimit-Remaining"] == "0"
+    assert int(refused.headers["X-RateLimit-Reset"]) > time.time() * 1000
+    state = client.get("/api/limits").json()
+    assert state["minute"] | {"reset": 0} == {"used": 20, "limit": 20, "remaining": 0, "reset": 0}
+    assert (state["day"]["used"], state["day"]["limit"]) == (20, 50)
+
+
+def test_fifty_requests_a_day(tmp_path: Path) -> None:
+    app = make_app(settings(tmp_path))
+    service: Service = app.state.service
+    now = [1_000_000.0]
+    service.limits.clock = lambda: now[0]
+    client = TestClient(app)
+    codes = []
+    for _ in range(51):
+        now[0] += 61
+        codes.append(client.post("/api/jobs/j_x/kill").status_code)
+    assert codes[:50] == [404] * 50
+    assert codes[50] == 429
+    assert client.get("/api/limits").json()["day"]["remaining"] == 0
 
 
 def test_size_classes() -> None:
@@ -204,7 +241,7 @@ class FakeDispatcher:
 
 
 def test_small_jobs_overflow_to_runners(tmp_path: Path) -> None:
-    here = Settings(tmp_path, "token", "secret", "https://box", "o/r", 4, 5, "c", "i")
+    here = Settings(tmp_path, "token", "secret", "https://box", "o/r", 4, "c", "i")
     app = make_app(here)
     service: Service = app.state.service
     sent = FakeDispatcher()
@@ -237,3 +274,11 @@ def test_the_same_idempotency_key_gives_the_same_job(
         for _ in range(2)
     ]
     assert made[0] == made[1]
+    other = client.post(
+        "/api/jobs",
+        json={"feed_url": "https://example.com/b.zip"},
+        headers={"idempotency-key": "one"},
+    )
+    assert other.json()["error"]["code"] == "idempotency_key_reused"
+    missing = client.post("/api/jobs", json=body)
+    assert missing.json()["error"]["code"] == "idempotency_key_required"

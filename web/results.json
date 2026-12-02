@@ -49,13 +49,13 @@
   }
  },
  "scan": {
-  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 551 were brought to 0 errors: 244 of the 367 that fail only on codes in scope. 2 runs stopped. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.",
+  "text": "551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 298 of the 551 were brought to 0 errors: 298 of the 367 that fail only on codes in scope. 1 runs stopped. Trips lost: 0 of 21,411,310. Certificates that verify: 430 of 430.",
   "codes": [
    {
     "code": "decreasing_or_equal_stop_time_distance",
     "feeds": 140,
     "trips": 5514733,
-    "repaired": "138 of 138"
+    "repaired": "139 of 139"
    },
    {
     "code": "trip_distance_exceeds_shape_distance",
@@ -67,7 +67,7 @@
     "code": "block_trips_with_overlapping_stop_times",
     "feeds": 90,
     "trips": 13187193,
-    "repaired": "0 of 90"
+    "repaired": "53 of 90"
    },
    {
     "code": "equal_shape_distance_diff_coordinates",
@@ -79,19 +79,19 @@
     "code": "point_near_origin",
     "feeds": 38,
     "trips": 10222772,
-    "repaired": "8 of 37"
+    "repaired": "9 of 38"
    },
    {
     "code": "duplicate_key",
     "feeds": 37,
     "trips": 1512545,
-    "repaired": "25 of 36"
+    "repaired": "28 of 36"
    },
    {
     "code": "missing_required_field",
     "feeds": 31,
     "trips": 911565,
-    "repaired": "9 of 31"
+    "repaired": "12 of 31"
    },
    {
     "code": "foreign_key_violation",

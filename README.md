@@ -41,26 +41,26 @@ Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes c
 "No output" means the tool wrote no repaired feed. The Netherlands input, output, change list and certificate are in the release [data-2026-12-02](https://github.com/drexthealpha/gtfsrepair/releases/tag/data-2026-12-02), with a copy of every pinned feed, so anyone can run `tools/verify_certificate.py` on them. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
-551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 551 were brought to 0 errors: 244 of the 367 that fail only on codes in scope. 2 runs stopped. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.
+551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 298 of the 551 were brought to 0 errors: 298 of the 367 that fail only on codes in scope. 1 runs stopped. Trips lost: 0 of 21,411,310. Certificates that verify: 430 of 430.
 <!-- /numbers -->
 
 <!-- numbers:reliability -->
 | measure | result |
 |---|---:|
-| in-scope notices resolved | 3,468,536 of 7,417,057 (46.76%) |
-| failing feeds brought to 0 errors | 244 of 551 |
-| feeds with only in-scope codes brought to 0 errors | 244 of 367 |
+| in-scope notices resolved | 7,265,076 of 7,417,057 (97.95%) |
+| failing feeds brought to 0 errors | 298 of 551 |
+| feeds with only in-scope codes brought to 0 errors | 298 of 367 |
 | feeds with only shape_dist_traveled codes brought to 0 errors | 203 of 204 |
-| runs that stopped | mdb-2904: validator_out_of_memory, 3,765,613 notices; tld-4477: validator_out_of_memory, 756 notices |
-| trips lost | 0 of 20,917,640 |
-| changes cited | 4,361,626 of 4,361,626 |
-| certificates that verify | 429 of 429 |
+| runs that stopped | tld-4477: validator_out_of_memory, 756 notices |
+| trips lost | 0 of 21,411,310 |
+| changes cited | 9,641,718 of 9,641,718 |
+| certificates that verify | 430 of 430 |
 | feeds marked repaired whose certificate fails | 0 |
-| problems listed for the agency | 3,709 |
+| problems listed for the agency | 3,376 |
 <!-- /numbers -->
 
 <!-- numbers:key_note -->
-Claude cost over the 20 eval feeds: $0.02. The catalog repair run of 2026-12-01 was made before the Claude key was set, so every choice in it was left to the agency and counts as an error left.
+Claude cost over the 20 eval feeds: $0.02. Claude cost over the catalog repair run: $1.70.
 <!-- /numbers -->
 
 Every feed of the run, with its errors before and after, is a line of [`eval/results/repair-<date>.jsonl`](eval/results). Reference for a resolution rate: 98.2% in Software and Technology (https://fin.ai/benchmarks, read 1 Dec 2026).

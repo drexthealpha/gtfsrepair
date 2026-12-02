@@ -1,0 +1,437 @@
+{
+ "date": "2026-12-02",
+ "commit": "b1b3f55e22dba50cee9e7837c15cd8ebcd6b5ca0",
+ "feeds_run": 431,
+ "feeds_done": 430,
+ "status": {
+  "done": 430,
+  "validator_out_of_memory": 1
+ },
+ "in_scope_only_feeds": 367,
+ "in_scope_only_repaired": 298,
+ "shape_only_feeds": 204,
+ "shape_only_repaired": 203,
+ "feeds_at_zero": 298,
+ "stopped": [
+  {
+   "feed_id": "tld-4477",
+   "status": "validator_out_of_memory",
+   "in_scope_notices": 756
+  }
+ ],
+ "certificates": 430,
+ "certificates_verify": 430,
+ "repaired_with_bad_certificate": 0,
+ "trips": 21411310,
+ "trips_lost": 0,
+ "changes": 9641718,
+ "changes_cited": 9641718,
+ "in_scope_notices_before": 7417057,
+ "in_scope_notices_after": 151981,
+ "agency_decisions": 3376,
+ "dollars": 1.7023,
+ "codes": {
+  "decreasing_or_equal_stop_time_distance": {
+   "feeds": 139,
+   "feeds_cleared": 139,
+   "notices": 6394586,
+   "left": 0
+  },
+  "trip_distance_exceeds_shape_distance": {
+   "feeds": 117,
+   "feeds_cleared": 117,
+   "notices": 68682,
+   "left": 0
+  },
+  "block_trips_with_overlapping_stop_times": {
+   "feeds": 90,
+   "feeds_cleared": 53,
+   "notices": 146064,
+   "left": 120316
+  },
+  "equal_shape_distance_diff_coordinates": {
+   "feeds": 56,
+   "feeds_cleared": 56,
+   "notices": 223446,
+   "left": 0
+  },
+  "point_near_origin": {
+   "feeds": 38,
+   "feeds_cleared": 9,
+   "notices": 5668,
+   "left": 2819
+  },
+  "duplicate_key": {
+   "feeds": 36,
+   "feeds_cleared": 28,
+   "notices": 449297,
+   "left": 1897
+  },
+  "missing_required_field": {
+   "feeds": 31,
+   "feeds_cleared": 12,
+   "notices": 4474,
+   "left": 4139
+  },
+  "foreign_key_violation": {
+   "feeds": 25,
+   "feeds_cleared": 10,
+   "notices": 25253,
+   "left": 22019
+  },
+  "missing_required_column": {
+   "feeds": 16,
+   "feeds_cleared": 15,
+   "notices": 42,
+   "left": 1
+  },
+  "decreasing_shape_distance": {
+   "feeds": 8,
+   "feeds_cleared": 8,
+   "notices": 58169,
+   "left": 0
+  },
+  "invalid_line_ending": {
+   "feeds": 4,
+   "feeds_cleared": 4,
+   "notices": 8,
+   "left": 0
+  },
+  "stop_time_timepoint_without_times": {
+   "feeds": 4,
+   "feeds_cleared": 4,
+   "notices": 40590,
+   "left": 0
+  },
+  "invalid_currency_amount": {
+   "feeds": 1,
+   "feeds_cleared": 1,
+   "notices": 22,
+   "left": 0
+  }
+ },
+ "rules": [
+  {
+   "notice_code": "missing_required_field",
+   "file": "agency.txt",
+   "field": "agency_name",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#agencytxt",
+   "rule_quote": "agency_name Text Required"
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "agency.txt",
+   "field": "agency_url",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#agencytxt",
+   "rule_quote": "agency_url URL Required"
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "calendar_dates.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#calendar_datestxt",
+   "rule_quote": "Primary key (service_id, date)"
+  },
+  {
+   "notice_code": "invalid_line_ending",
+   "file": "calendar_dates.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#file-requirements",
+   "rule_quote": "Each line must end with a CRLF or LF linebreak character."
+  },
+  {
+   "notice_code": "invalid_currency_amount",
+   "file": "fare_products.txt",
+   "field": "amount",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#fare_productstxt",
+   "rule_quote": "amount Currency amount Required"
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "fare_rules.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#fare_rulestxt",
+   "rule_quote": "Primary key (*)"
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "feed_info.txt",
+   "field": "feed_publisher_name",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#feed_infotxt",
+   "rule_quote": "feed_publisher_name Text Required"
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "feed_info.txt",
+   "field": "feed_publisher_url",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#feed_infotxt",
+   "rule_quote": "feed_publisher_url URL Required"
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "rider_categories.txt",
+   "field": "is_default_fare_category",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#rider_categoriestxt",
+   "rule_quote": "Category is not considered the default."
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "rider_categories.txt",
+   "field": "rider_category_name",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#rider_categoriestxt",
+   "rule_quote": "rider_category_name Text Required"
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "routes.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#routestxt",
+   "rule_quote": "Primary key (route_id)"
+  },
+  {
+   "notice_code": "invalid_line_ending",
+   "file": "routes.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#file-requirements",
+   "rule_quote": "Each line must end with a CRLF or LF linebreak character."
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "routes.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#routestxt",
+   "rule_quote": "route_id Unique ID Required"
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "shapes.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#shapestxt",
+   "rule_quote": "Primary key (shape_id, shape_pt_sequence)"
+  },
+  {
+   "notice_code": "invalid_line_ending",
+   "file": "shapes.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#file-requirements",
+   "rule_quote": "Each line must end with a CRLF or LF linebreak character."
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "shapes.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#shapestxt",
+   "rule_quote": "shape_id ID Required"
+  },
+  {
+   "notice_code": "decreasing_shape_distance",
+   "file": "shapes.txt",
+   "field": "shape_dist_traveled",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#shapestxt",
+   "rule_quote": "Values must increase along with shape_pt_sequence; they must not be used to show reverse travel along a route."
+  },
+  {
+   "notice_code": "equal_shape_distance_diff_coordinates",
+   "file": "shapes.txt",
+   "field": "shape_dist_traveled",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#shapestxt",
+   "rule_quote": "Values must increase along with shape_pt_sequence; they must not be used to show reverse travel along a route."
+  },
+  {
+   "notice_code": "trip_distance_exceeds_shape_distance",
+   "file": "shapes.txt",
+   "field": "shape_dist_traveled",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#shapestxt",
+   "rule_quote": "Values must increase along with shape_pt_sequence; they must not be used to show reverse travel along a route."
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "shapes.txt",
+   "field": "shape_pt_sequence",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#shapestxt",
+   "rule_quote": "Values must increase along the trip but do not need to be consecutive."
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "stop_times.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stop_timestxt",
+   "rule_quote": "Primary key (trip_id, stop_sequence)"
+  },
+  {
+   "notice_code": "invalid_line_ending",
+   "file": "stop_times.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#file-requirements",
+   "rule_quote": "Each line must end with a CRLF or LF linebreak character."
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "stop_times.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stop_timestxt",
+   "rule_quote": "trip_id Foreign ID referencing trips.trip_id Required"
+  },
+  {
+   "notice_code": "decreasing_or_equal_stop_time_distance",
+   "file": "stop_times.txt",
+   "field": "shape_dist_traveled",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stop_timestxt",
+   "rule_quote": "Values used for shape_dist_traveled must increase along with stop_sequence; they must not be used to show reverse travel along a route."
+  },
+  {
+   "notice_code": "trip_distance_exceeds_shape_distance",
+   "file": "stop_times.txt",
+   "field": "shape_dist_traveled",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stop_timestxt",
+   "rule_quote": "Values used for shape_dist_traveled must increase along with stop_sequence; they must not be used to show reverse travel along a route."
+  },
+  {
+   "notice_code": "stop_time_timepoint_without_times",
+   "file": "stop_times.txt",
+   "field": "timepoint",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stop_timestxt",
+   "rule_quote": "0 - Times are considered approximate."
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "stops.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stopstxt",
+   "rule_quote": "Primary key (stop_id)"
+  },
+  {
+   "notice_code": "invalid_line_ending",
+   "file": "stops.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#file-requirements",
+   "rule_quote": "Each line must end with a CRLF or LF linebreak character."
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "stops.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stopstxt",
+   "rule_quote": "stop_id Unique ID Required"
+  },
+  {
+   "notice_code": "point_near_origin",
+   "file": "stops.txt",
+   "field": "stop_lat",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stopstxt",
+   "rule_quote": "Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2)."
+  },
+  {
+   "notice_code": "point_near_origin",
+   "file": "stops.txt",
+   "field": "stop_lon",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#stopstxt",
+   "rule_quote": "Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2)."
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "transfers.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#transferstxt",
+   "rule_quote": "Primary key (from_stop_id, to_stop_id, from_trip_id, to_trip_id, from_route_id, to_route_id)"
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "translations.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "Primary key (table_name, field_name, language, record_id, record_sub_id, field_value)"
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "translations.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "table_name Enum Required"
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "translations.txt",
+   "field": "field_name",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "field_name Text Required"
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "translations.txt",
+   "field": "field_value",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "field_value Text or URL or Email or Phone number Conditionally Required"
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "translations.txt",
+   "field": "language",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "language Language code Required"
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "translations.txt",
+   "field": "language",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "language Language code Required"
+  },
+  {
+   "notice_code": "missing_required_column",
+   "file": "translations.txt",
+   "field": "table_name",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#translationstxt",
+   "rule_quote": "table_name Enum Required"
+  },
+  {
+   "notice_code": "duplicate_key",
+   "file": "trips.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
+   "rule_quote": "Primary key (trip_id)"
+  },
+  {
+   "notice_code": "invalid_line_ending",
+   "file": "trips.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#file-requirements",
+   "rule_quote": "Each line must end with a CRLF or LF linebreak character."
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "trips.txt",
+   "field": "*",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
+   "rule_quote": "route_id Foreign ID referencing routes.route_id Required"
+  },
+  {
+   "notice_code": "block_trips_with_overlapping_stop_times",
+   "file": "trips.txt",
+   "field": "block_id",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
+   "rule_quote": "A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id."
+  },
+  {
+   "notice_code": "foreign_key_violation",
+   "file": "trips.txt",
+   "field": "service_id",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
+   "rule_quote": "service_id Foreign ID referencing calendar.service_id or calendar_dates.service_id Required"
+  },
+  {
+   "notice_code": "foreign_key_violation",
+   "file": "trips.txt",
+   "field": "shape_id",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
+   "rule_quote": "shape_id Foreign ID referencing shapes.shape_id Conditionally Required"
+  },
+  {
+   "notice_code": "missing_required_field",
+   "file": "trips.txt",
+   "field": "shape_id",
+   "gtfs_reference_url": "https://gtfs.org/documentation/schedule/reference/#tripstxt",
+   "rule_quote": "shape_id Foreign ID referencing shapes.shape_id Conditionally Required"
+  }
+ ]
+}

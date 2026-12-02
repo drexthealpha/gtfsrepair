@@ -1,0 +1,212 @@
+{
+ "why": "feeds read while the choice step was tuned",
+ "feeds": [
+  {
+   "feed_id": "jbda-amagikankobus-AmagiKankoBus"
+  },
+  {
+   "feed_id": "jbda-fukuoka-kawasakitown-KawasakiTownFureaiBus"
+  },
+  {
+   "feed_id": "jbda-gujocity-citybus"
+  },
+  {
+   "feed_id": "jbda-hekinancity-kurukuru-bus"
+  },
+  {
+   "feed_id": "jbda-iwadecity-junkaibus"
+  },
+  {
+   "feed_id": "jbda-kandatown-KandaTownCommunityBus"
+  },
+  {
+   "feed_id": "jbda-kawagoetown-fureaibus"
+  },
+  {
+   "feed_id": "jbda-kobecity-kobe-satoyama"
+  },
+  {
+   "feed_id": "jbda-kochi-ekimae-kanko-GTFS-Ekimae_Airportbus"
+  },
+  {
+   "feed_id": "jbda-kumanogobobus-kumanogobobus_kumano"
+  },
+  {
+   "feed_id": "jbda-kunitachicity-aoyagikko"
+  },
+  {
+   "feed_id": "jbda-mie-kotsu-sancoinanki"
+  },
+  {
+   "feed_id": "jbda-minamishinshu-Minamishinshu-Nanbu-1"
+  },
+  {
+   "feed_id": "jbda-murayamacity-MurayamaCity"
+  },
+  {
+   "feed_id": "jbda-nagadenbus-nagadenbus-nagano"
+  },
+  {
+   "feed_id": "jbda-nakatown-nakatownbus"
+  },
+  {
+   "feed_id": "jbda-nakatsucity-Miho"
+  },
+  {
+   "feed_id": "jbda-ninomiyatown-Ninomiyatowncommunitybus"
+  },
+  {
+   "feed_id": "jbda-saitamacity-rakurakugou"
+  },
+  {
+   "feed_id": "jbda-takaokacity-koueibus"
+  },
+  {
+   "feed_id": "jbda-tohtetsu-tohtetsu_kani"
+  },
+  {
+   "feed_id": "mdb-1172"
+  },
+  {
+   "feed_id": "mdb-13"
+  },
+  {
+   "feed_id": "mdb-1834"
+  },
+  {
+   "feed_id": "mdb-1938"
+  },
+  {
+   "feed_id": "mdb-194"
+  },
+  {
+   "feed_id": "mdb-1946"
+  },
+  {
+   "feed_id": "mdb-1949"
+  },
+  {
+   "feed_id": "mdb-1950"
+  },
+  {
+   "feed_id": "mdb-2057"
+  },
+  {
+   "feed_id": "mdb-2074"
+  },
+  {
+   "feed_id": "mdb-2089"
+  },
+  {
+   "feed_id": "mdb-2108"
+  },
+  {
+   "feed_id": "mdb-2255"
+  },
+  {
+   "feed_id": "mdb-2261"
+  },
+  {
+   "feed_id": "mdb-2270"
+  },
+  {
+   "feed_id": "mdb-2274"
+  },
+  {
+   "feed_id": "mdb-2326"
+  },
+  {
+   "feed_id": "mdb-2389"
+  },
+  {
+   "feed_id": "mdb-2421"
+  },
+  {
+   "feed_id": "mdb-2460"
+  },
+  {
+   "feed_id": "mdb-292"
+  },
+  {
+   "feed_id": "mdb-301"
+  },
+  {
+   "feed_id": "mdb-3038"
+  },
+  {
+   "feed_id": "mdb-3412"
+  },
+  {
+   "feed_id": "mdb-3482"
+  },
+  {
+   "feed_id": "mdb-37"
+  },
+  {
+   "feed_id": "mdb-468"
+  },
+  {
+   "feed_id": "mdb-534"
+  },
+  {
+   "feed_id": "mdb-68"
+  },
+  {
+   "feed_id": "mdb-689"
+  },
+  {
+   "feed_id": "mdb-733"
+  },
+  {
+   "feed_id": "mdb-906"
+  },
+  {
+   "feed_id": "ntd-20226"
+  },
+  {
+   "feed_id": "tdg-79559"
+  },
+  {
+   "feed_id": "tdg-80463"
+  },
+  {
+   "feed_id": "tdg-81547"
+  },
+  {
+   "feed_id": "tdg-82350"
+  },
+  {
+   "feed_id": "tdg-82545"
+  },
+  {
+   "feed_id": "tdg-82553"
+  },
+  {
+   "feed_id": "tdg-82683"
+  },
+  {
+   "feed_id": "tdg-83372"
+  },
+  {
+   "feed_id": "tdg-83710"
+  },
+  {
+   "feed_id": "tld-4273"
+  },
+  {
+   "feed_id": "tld-461"
+  },
+  {
+   "feed_id": "tld-4659"
+  },
+  {
+   "feed_id": "tld-6064"
+  },
+  {
+   "feed_id": "tld-6691"
+  },
+  {
+   "feed_id": "tld-6692"
+  }
+ ]
+}

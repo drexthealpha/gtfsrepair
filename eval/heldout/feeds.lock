@@ -1,0 +1,216 @@
+{
+ "scan": "scan/results/2026-12-01",
+ "seed": 20261202,
+ "frame": 306,
+ "feeds": [
+  {
+   "rank": 1,
+   "feed_id": "tdg-82336",
+   "provider": "Nouvelle-Aquitaine Mobilités",
+   "dataset_id": "tdg-82336-202611050000",
+   "url": "https://files.mobilitydatabase.org/tdg-82336/tdg-82336-202611050000/tdg-82336-202611050000.zip",
+   "sha256": "628da2c2169f2f10fc534eb42c0796f2c4f0b5326af3822b30c30e522a82e6df",
+   "zip_bytes": 2248721,
+   "trips": 442,
+   "errors": {
+    "decreasing_or_equal_stop_time_distance": 4
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 2,
+   "feed_id": "tdg-82554",
+   "provider": "Transdev Vierzon Mobilités • Le Vib",
+   "dataset_id": "tdg-82554-202608070045",
+   "url": "https://files.mobilitydatabase.org/tdg-82554/tdg-82554-202608070045/tdg-82554-202608070045.zip",
+   "sha256": "5a4c396f89bf0efd321529446fb68ad22c9a7c0032290c8c3a9db74be3acc341",
+   "zip_bytes": 127318,
+   "trips": 333,
+   "errors": {
+    "trip_distance_exceeds_shape_distance": 118
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 3,
+   "feed_id": "tdg-64973",
+   "provider": "Métropole Rouen Normandie",
+   "dataset_id": "tdg-64973-202612010051",
+   "url": "https://files.mobilitydatabase.org/tdg-64973/tdg-64973-202612010051/tdg-64973-202612010051.zip",
+   "sha256": "70846d4796cf21d4cec7cb508ebc552db693b93aaa9cdc9072c9af7184010e92",
+   "zip_bytes": 5452540,
+   "trips": 22758,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 14,
+    "equal_shape_distance_diff_coordinates": 165
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 4,
+   "feed_id": "mdb-483",
+   "provider": "Fairfax Connector",
+   "dataset_id": "mdb-483-202611190031",
+   "url": "https://files.mobilitydatabase.org/mdb-483/mdb-483-202611190031/mdb-483-202611190031.zip",
+   "sha256": "89706ab4f494e22d147e8ebcce71d4ec96555f4dc2a6a3ad0a4bf968fe9b3d7d",
+   "zip_bytes": 9121343,
+   "trips": 9476,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 529
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 5,
+   "feed_id": "jbda-ogakicity-meihankintetsubus",
+   "provider": "大垣市",
+   "dataset_id": "jbda-ogakicity-meihankintetsubus-202610190158",
+   "url": "https://files.mobilitydatabase.org/jbda-ogakicity-meihankintetsubus/jbda-ogakicity-meihankintetsubus-202610190158/jbda-ogakicity-meihankintetsubus-202610190158.zip",
+   "sha256": "632f88f8a9d05910bc517841b1f1b1f9c4ab15b6fe0299b6bcd1617a09850c7b",
+   "zip_bytes": 689753,
+   "trips": 1017,
+   "errors": {
+    "duplicate_key": 35468
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 6,
+   "feed_id": "tld-4700",
+   "provider": "North Bay Transit",
+   "dataset_id": "tld-4700-202610300035",
+   "url": "https://files.mobilitydatabase.org/tld-4700/tld-4700-202610300035/tld-4700-202610300035.zip",
+   "sha256": "3c071f259a7dfd16c71b29627e0123eb72b39c1dfca29da761ca4c930e8314f9",
+   "zip_bytes": 545284,
+   "trips": 791,
+   "errors": {
+    "foreign_key_violation": 2
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 7,
+   "feed_id": "ntd-50282",
+   "provider": "Kalkaska Public Transit Authority",
+   "dataset_id": "ntd-50282-202412090057",
+   "url": "https://files.mobilitydatabase.org/ntd-50282/ntd-50282-202412090057/ntd-50282-202412090057.zip",
+   "sha256": "03c47eba7764786ee0692105b60cef33595c599f1704b6eac385f2aa649d5cc0",
+   "zip_bytes": 3755,
+   "trips": 13,
+   "errors": {
+    "missing_required_field": 8
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 8,
+   "feed_id": "tdg-82291",
+   "provider": "Région Bretagne",
+   "dataset_id": "tdg-82291-202612010038",
+   "url": "https://files.mobilitydatabase.org/tdg-82291/tdg-82291-202612010038/tdg-82291-202612010038.zip",
+   "sha256": "964c3f685574f5d7b719fcb648d77a718c9dbce449029872d46c36bfda41d397",
+   "zip_bytes": 772000,
+   "trips": 446,
+   "errors": {
+    "equal_shape_distance_diff_coordinates": 53,
+    "point_near_origin": 67
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 9,
+   "feed_id": "jbda-kumamoto-toshibus-kumamoto-toshibus",
+   "provider": "熊本都市バス",
+   "dataset_id": "jbda-kumamoto-toshibus-kumamoto-toshibus-202612010148",
+   "url": "https://files.mobilitydatabase.org/jbda-kumamoto-toshibus-kumamoto-toshibus/jbda-kumamoto-toshibus-kumamoto-toshibus-202612010148/jbda-kumamoto-toshibus-kumamoto-toshibus-202612010148.zip",
+   "sha256": "3be8df8b30c5939ff21d975a475c23bca11fd49d51a133c78e95f8cad9640321",
+   "zip_bytes": 1375825,
+   "trips": 2845,
+   "errors": {
+    "missing_required_column": 3
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 10,
+   "feed_id": "tdg-84254",
+   "provider": "VITRE COMMUNAUTE",
+   "dataset_id": "tdg-84254-202611022304",
+   "url": "https://files.mobilitydatabase.org/tdg-84254/tdg-84254-202611022304/tdg-84254-202611022304.zip",
+   "sha256": "27803ec052d371698039c58ffaa4a11631236d675703f8a644906690615ebaca",
+   "zip_bytes": 310295,
+   "trips": 1530,
+   "errors": {
+    "block_trips_with_overlapping_stop_times": 5,
+    "decreasing_shape_distance": 116,
+    "duplicate_key": 239,
+    "equal_shape_distance_diff_coordinates": 10
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 11,
+   "feed_id": "jbda-munakatacity-MunakataCityCommunityBus",
+   "provider": "宗像市",
+   "dataset_id": "jbda-munakatacity-MunakataCityCommunityBus-202604060147",
+   "url": "https://files.mobilitydatabase.org/jbda-munakatacity-MunakataCityCommunityBus/jbda-munakatacity-MunakataCityCommunityBus-202604060147/jbda-munakatacity-MunakataCityCommunityBus-202604060147.zip",
+   "sha256": "1f046fc306680b5051b56b94a6d731f0c22084480082a9003799903862c477e1",
+   "zip_bytes": 518992,
+   "trips": 115,
+   "errors": {
+    "invalid_line_ending": 1
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  },
+  {
+   "rank": 12,
+   "feed_id": "mdb-805",
+   "provider": "RoadrunnerTransit",
+   "dataset_id": "mdb-805-202512190150",
+   "url": "https://files.mobilitydatabase.org/mdb-805/mdb-805-202512190150/mdb-805-202512190150.zip",
+   "sha256": "26c3a9b2005c02670040d6c460971852a8446efa5afbb9393b8d61eccfee2458",
+   "zip_bytes": 80036,
+   "trips": 8,
+   "errors": {
+    "stop_time_timepoint_without_times": 8
+   },
+   "expected": {
+    "errors_after": 0,
+    "invariants": "I1 to I8 true"
+   }
+  }
+ ]
+}

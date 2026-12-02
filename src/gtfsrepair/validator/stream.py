@@ -65,16 +65,27 @@ def header_of(path: Path) -> list[str]:
 
 
 def select(path: Path, names: Iterable[str]) -> Iterator[tuple[int, list[str]]]:
-    """Yield (row number, values) for the named columns; a missing column reads as empty."""
-    rows = read_rows(path)
-    header = next(rows, None)
-    if header is None:
-        return
-    places = [header.cells.index(name) if name in header.cells else -1 for name in names]
-    for row in rows:
-        cells = row.cells
+    """Yield (row number, values) for the named columns; a missing column reads as empty.
+
+    The same rows and values as read_rows, without trimming the cells nobody asked for.
+    """
+    places: list[int] | None = None
+    for number, raw in enumerate(lines_of(path), HEADER_ROW):
+        if places is None:
+            text = raw.removeprefix(BOM) if number == HEADER_ROW else raw
+            if text.strip():
+                header = split_row(text)
+                places = [header.index(name) if name in header else -1 for name in names]
+            continue
+        body = raw.rstrip("\r\n")
+        if '"' in body:
+            cells = next(csv.reader(io.StringIO(body, newline="")), [])
+        elif body.strip():
+            cells = body.split(",")
+        else:
+            continue
         size = len(cells)
-        yield row.number, [cells[at] if 0 <= at < size else "" for at in places]
+        yield number, [cells[at].strip() if 0 <= at < size else "" for at in places]
 
 
 def join_row(cells: list[str], ending: str) -> str:

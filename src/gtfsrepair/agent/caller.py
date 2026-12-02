@@ -12,6 +12,7 @@ from gtfsrepair.errors import (
     GtfsRepairError,
     ModelInputTooLargeError,
     ModelNotConfiguredError,
+    ModelReplyInvalidError,
     SpendCapReachedError,
     UpstreamRateLimitedError,
     UpstreamRejectedError,
@@ -110,6 +111,14 @@ class NoKeyCaller:
         raise ModelNotConfiguredError(str(request["model"]))
 
 
+RETRIED: tuple[tuple[frozenset[str], type[GtfsRepairError]], ...] = (
+    (frozenset({"APITimeoutError", "UpstreamTimeoutFaultError"}), UpstreamTimeoutError),
+    (frozenset({"JSONDecodeError", "APIResponseValidationError"}), ModelReplyInvalidError),
+    (frozenset({"APIConnectionError"}), UpstreamUnavailableError),
+)
+"""SDK failures read by class name, each tried again: a timeout, a body not JSON, no link."""
+
+
 def classify_claude(exc: Exception) -> Failure:
     """Map a failed call to a typed error and say which may be tried again.
 
@@ -120,10 +129,9 @@ def classify_claude(exc: Exception) -> Failure:
     if isinstance(exc, FaultError):
         return classify_status(exc.status, exc.headers, str(exc))
     names = {kind.__name__ for kind in type(exc).__mro__}
-    if names & {"APITimeoutError", "UpstreamTimeoutFaultError"}:
-        return Failure(retry=True, retry_after=None, error=UpstreamTimeoutError(str(exc)))
-    if "APIConnectionError" in names:
-        return Failure(retry=True, retry_after=None, error=UpstreamUnavailableError(str(exc)))
+    for kinds, error in RETRIED:
+        if names & kinds:
+            return Failure(retry=True, retry_after=None, error=error(str(exc)))
     if "APIStatusError" in names:
         response = getattr(exc, "response")  # noqa: B009 - checked by name above
         text = f"{getattr(exc, 'body', '')} {exc}"

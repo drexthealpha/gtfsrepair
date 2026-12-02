@@ -104,9 +104,15 @@ def call_with_retries[T](
     classify: Callable[[Exception], Failure],
     record: RetryLog | None = None,
     sleep: Callable[[float], None] = time.sleep,
+    clock: Callable[[], float] = time.monotonic,
 ) -> T:
-    """Run `attempt`; on failure ask `classify` and retry at most MAX_RETRIES times."""
+    """Run `attempt`; on failure ask `classify` and retry at most MAX_RETRIES times.
+
+    The SDK's 600 s is one deadline for the whole call: no retry starts that would end past it,
+    so a stalled upstream ends at 600 s after one attempt instead of three.
+    """
     record = record if record is not None else RetryLog()
+    started = clock()
     for number in range(MAX_RETRIES + 1):
         record.attempts = number + 1
         try:
@@ -116,11 +122,12 @@ def call_with_retries[T](
             hint = failure.retry_after
             if hint is not None and hint > MAX_RETRY_AFTER:
                 raise UpstreamRateLimitedError(str(exc)) from exc
-            if not failure.retry or number == MAX_RETRIES:
+            wait = backoff(number, hint)
+            late = clock() - started + wait >= TIMEOUT_S
+            if not failure.retry or number == MAX_RETRIES or late:
                 extra = {"code": failure.error.code, "request_id": request_id(exc)}
                 log.warning("not retrying", extra=extra)
                 raise failure.error from exc
-            wait = backoff(number, hint)
             record.waits.append(wait)
             extra = {"code": failure.error.code, "request_id": request_id(exc)}
             log.warning("retrying", extra={"wait_s": round(wait, 3), **extra})
@@ -172,6 +179,27 @@ def require_public(url: str) -> None:
         raise FeedForbiddenError(
             url,
             metadata={"reasons": ["private network address"], "flagged_input": parts.hostname},
+        )
+
+
+def require_address(url: str) -> None:
+    """Refuse at once what needs no lookup: another scheme, no host, a private address written out.
+
+    A host name is checked against the addresses it resolves to on every request of the fetch.
+    """
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        raise BadRequestError(url)
+    host = parts.hostname
+    if os.environ.get("GTFSREPAIR_ALLOW_PRIVATE") == "1":
+        return
+    try:
+        private = not ipaddress.ip_address(host).is_global
+    except ValueError:
+        private = host == "localhost" or host.endswith(".localhost")
+    if private:
+        raise FeedForbiddenError(
+            url, metadata={"reasons": ["private network address"], "flagged_input": host}
         )
 
 

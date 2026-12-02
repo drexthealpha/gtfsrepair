@@ -33,7 +33,7 @@ from gtfsrepair.orchestrator.refine import (
     write_outcome,
 )
 from gtfsrepair.protocol import JobResult, JobStatus
-from gtfsrepair.repairs.base import RepairContext
+from gtfsrepair.repairs.base import Outcome, RepairContext
 from gtfsrepair.repairs.changes import read_changes
 from gtfsrepair.repairs.families import FAMILIES, detect, plan
 from gtfsrepair.repairs.scope import IN_SCOPE
@@ -48,6 +48,14 @@ FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 CODES = {item.name: item.codes for item in FAMILIES}
 EARLY = ("shapes", "stop_distances", "timepoints", "currency", "blocks")
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
+NEEDS = {
+    "shapes": ("shapes.txt", "shape_dist_traveled"),
+    "stop_distances": ("stop_times.txt", "shape_dist_traveled"),
+    "timepoints": ("stop_times.txt", "timepoint"),
+    "currency": ("fare_products.txt", "amount"),
+    "blocks": ("trips.txt", "block_id"),
+}
+"""The column without which an early family has nothing to find, so it does not read the feed."""
 """Families that find their rows without the report, so they run while the validator reads the
 input, and the validator then reads their output at the same time: never twice in series."""
 
@@ -116,8 +124,8 @@ class Graph:
         unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
-        ahead = _background(partial(self._early_checked, progress, size)) if fresh else None
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
+        ahead = _background(partial(self._early_checked, progress, size)) if fresh else None
         if fresh and first is None:
             first = _background(partial(self._validate, progress.files, size))
         work = first.result if first else partial(self._validate, progress.files, size)
@@ -212,7 +220,14 @@ class Graph:
         steps: list[tuple[str, NodeOutput, NodeOutput]] = []
         current, moved = progress, []
         for name in EARLY:
-            found = self._early_repair(name, current.files)
+            file, column = NEEDS[name]
+            feed = FeedState(self.blobs, current.files)
+            if column in feed.header(file):
+                found = self._early_repair(name, current.files)
+            else:
+                blob = write_outcome(Outcome(), self.blobs)
+                data = {"outcome": blob, "replaced": {}, "cases": [], "decisions": []}
+                found = NodeOutput(data, [blob])
             applied = self._apply(current, found.data, {})
             done = Progress.from_json(applied.data["progress"])
             if done.files != current.files:

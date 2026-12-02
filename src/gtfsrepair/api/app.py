@@ -8,6 +8,7 @@ import os
 import secrets
 import sys
 import tempfile
+import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
@@ -15,7 +16,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import httpx
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.routing import APIRoute
@@ -42,7 +43,7 @@ from gtfsrepair.errors import (
     RouteNotFoundError,
     UnauthorizedError,
 )
-from gtfsrepair.http.client import make_client, require_public
+from gtfsrepair.http.client import make_client, require_address
 from gtfsrepair.orchestrator.queue import Queue, size_class
 from gtfsrepair.orchestrator.remote import SIGNATURE_HEADER, signature_ok
 from gtfsrepair.protocol import Checkpoint, JobRequest, JobStatus
@@ -60,6 +61,10 @@ NOT_JSON = "The request body is not valid JSON."
 NOT_OBJECT = "The request body must be a JSON object."
 MAX_UPLOAD = 200_000_000
 MAX_KEY = 255
+SIZING = "sizing"
+"""Place of a URL job until its size is known; the queue starts only jobs placed on the box."""
+SIZES: dict[str, tuple[float, int]] = {}
+SIZE_TTL_S = 600.0
 
 
 class Service:
@@ -92,6 +97,16 @@ class Service:
         return self.blobs.path(digest)
 
 
+def sized(url: str) -> int:
+    """Return a feed's size, asking its server at most once every 10 minutes."""
+    now = time.monotonic()
+    known = SIZES.get(url)
+    if known is None or now - known[0] > SIZE_TTL_S:
+        known = (now, feed_size(url))
+        SIZES[url] = known
+    return known[1]
+
+
 def feed_size(url: str) -> int:
     """Ask the server how large the feed is; unknown counts as small and the cap still holds."""
     try:
@@ -118,6 +133,7 @@ def make_app(settings: Settings | None = None) -> FastAPI:
     _add_errors(app, service)
     _add_health(app, service)
     _add_jobs(app, service)
+    _add_create(app, service)
     _add_uploads(app, service)
     _add_actions(app, service)
     _add_internal(app, service)
@@ -134,7 +150,7 @@ def _add_errors(app: FastAPI, service: Service) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def invalid(_request: Request, exc: RequestValidationError) -> JSONResponse:
-        error = BadRequestError(_cause(exc.errors()))
+        error = BadRequestError(cause=_cause(exc.errors()))
         return JSONResponse(error.as_dict(), error.status)
 
     @app.exception_handler(StarletteHTTPException)
@@ -211,29 +227,27 @@ def _add_health(app: FastAPI, service: Service) -> None:
         }
 
 
-def _add_jobs(app: FastAPI, service: Service) -> None:
-    @app.get("/api/limits")
-    def limits(request: Request) -> dict[str, Any]:
-        return service.limits.state(service.owner(request))
-
+def _add_create(app: FastAPI, service: Service) -> None:
     @app.post("/api/jobs", status_code=202)
-    async def create(request: Request, fault: str = "") -> dict[str, str]:
+    async def create(
+        request: Request, background: BackgroundTasks, fault: str = ""
+    ) -> dict[str, str]:
         key = request.headers.get("idempotency-key", "")
         if not key or len(key) > MAX_KEY:
             raise KeyRequiredError
         raw = await request.body()
         if not raw.strip():
-            raise BadRequestError(EMPTY_BODY)
+            raise BadRequestError(cause=EMPTY_BODY)
         try:
             body = json.loads(raw)
         except ValueError as exc:
-            raise BadRequestError(NOT_JSON) from exc
+            raise BadRequestError(cause=NOT_JSON) from exc
         try:
             job = JobRequest.model_validate(body if not fault else {**body, "fault": fault})
         except ValidationError as exc:
-            raise BadRequestError(_cause(exc.errors())) from exc
+            raise BadRequestError(cause=_cause(exc.errors())) from exc
         except TypeError as exc:
-            raise BadRequestError(NOT_OBJECT) from exc
+            raise BadRequestError(cause=NOT_OBJECT) from exc
         owner = service.owner(request)
         job_id = job_id_for(owner, key)
         digest = hashlib.sha256(raw + fault.encode()).hexdigest()
@@ -243,10 +257,17 @@ def _add_jobs(app: FastAPI, service: Service) -> None:
             return {"job_id": job_id, "url": f"/jobs/{job_id}"}
         service.limits.take(owner)
         check_fault(job)
-        require_public(job.feed_url)
-        size = size_class(feed_size(job.feed_url))
-        request_body = job.model_dump() | {"size": size, "body_sha256": digest}
-        return add_job(service, owner, request_body, size, job_id)
+        require_address(job.feed_url)
+        request_body = job.model_dump() | {"body_sha256": digest}
+        service.db.add_job(job_id, owner, request_body, SIZING, "Waiting for a worker.")
+        background.add_task(place, service, job_id, job.feed_url)
+        return {"job_id": job_id, "url": f"/jobs/{job_id}"}
+
+
+def _add_jobs(app: FastAPI, service: Service) -> None:
+    @app.get("/api/limits")
+    def limits(request: Request) -> dict[str, Any]:
+        return service.limits.state(service.owner(request))
 
     @app.get("/api/jobs/{job_id}")
     def job(job_id: str) -> dict[str, Any]:
@@ -323,13 +344,30 @@ def add_job(
 ) -> dict[str, str]:
     """Add a job; a feed too large for the box goes to a runner."""
     job_id = job_id or job_id_for(owner, "")
-    service.db.add_job(job_id, owner, request)
-    service.db.add_event(job_id, "queue", "Waiting for a worker.")
+    service.db.add_job(job_id, owner, request, event="Waiting for a worker.")
     if size == "runner":
         if not service.settings.can_dispatch:
             raise FeedTooLargeError(job_id)
         service.queue.send_to_runner(job_id)
     return {"job_id": job_id, "url": f"/jobs/{job_id}"}
+
+
+def place(service: Service, job_id: str, url: str) -> None:
+    """Size a URL job after its reply is sent, then hand it to the box or to a runner.
+
+    The size probe is a network call, so job intake never waits for it.
+    """
+    size = size_class(sized(url))
+    request = service.db.job(job_id)["request"] | {"size": size}
+    if size != "runner":
+        service.db.set_job(job_id, request=json.dumps(request), place="box")
+        return
+    service.db.set_job(job_id, request=json.dumps(request))
+    if not service.settings.can_dispatch:
+        error = FeedTooLargeError(job_id)
+        service.db.set_job(job_id, status=JobStatus.FAILED, result=json.dumps(error.as_dict()))
+        return
+    service.queue.send_to_runner(job_id)
 
 
 def _add_actions(app: FastAPI, service: Service) -> None:

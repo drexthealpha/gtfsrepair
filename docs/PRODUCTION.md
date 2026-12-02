@@ -17,6 +17,7 @@
 | `GTFSREPAIR_HEAP` | validator heap of a large worker, such as 10g on a runner |
 | `GTFSREPAIR_OVERFLOW` | waiting small jobs kept on the box; default 0: a job with no free slot goes to a runner |
 | `GTFSREPAIR_CASSETTES` | folder that records each Claude reply; a recorded one is replayed |
+| `GTFSREPAIR_WORKERS` | small jobs that run at once on this host; default 2; 0 queues jobs without running them, as in a load test of job intake |
 | `GTFSREPAIR_ALLOW_PRIVATE` | 1 allows feed addresses on private networks, for tests |
 | `GTFSREPAIR_COMMIT` | commit shown in the footer |
 | `GTFSREPAIR_IMAGE` | template revision and image digest shown in the footer |

@@ -1,4 +1,4 @@
-"""Every box of the diagram is a folder that holds code, and the counts on the page are true."""
+"""Every box of the diagram is a folder that holds code, and every invariant links to its test."""
 
 import re
 from pathlib import Path
@@ -32,12 +32,13 @@ def test_the_diagram_has_the_same_boxes() -> None:
     assert boxes == rows
 
 
-def counts() -> tuple[int, int]:
-    """Return the words outside code blocks and the component types of the diagram."""
-    prose = re.sub(r"```.*?```", "", TEXT.split("<!-- numbers:architecture -->")[0], flags=re.S)
-    return len(re.findall(r"[A-Za-z0-9']+", prose)), len(ROWS)
+def test_every_invariant_links_to_its_test() -> None:
+    rows = re.findall(r"^\| (I\d) \| .+? \| \[[^]]+\]\(\.\./([^)]+)\) \|$", TEXT, re.M)
+    assert [name for name, _ in rows] == [f"I{number}" for number in range(1, 9)]
+    for _, path in rows:
+        assert (ROOT / path).is_file()
 
 
-def test_the_counts_on_the_page_are_true() -> None:
-    words, types = counts()
-    assert f"| this page | {words} | {types} |" in TEXT
+def test_the_page_is_shorter_than_kubernetes_components() -> None:
+    """BEAT-rev7 row 20: every word counted (wc -w), against 302 on the Kubernetes page."""
+    assert len(TEXT.split()) < 302

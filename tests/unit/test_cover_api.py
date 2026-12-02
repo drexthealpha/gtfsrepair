@@ -90,14 +90,13 @@ class FakeLive:
     """Stands where the SDK caller would be."""
 
     def send(self, request: dict[str, Any]) -> dict[str, Any]:
-        raise AssertionError(request)
+        return request
 
 
 def test_factory_picks_cassettes_and_the_live_caller(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     db = Database(tmp_path / "a.db")
-    monkeypatch.setattr(factory, "LiveCaller", FakeLive)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setenv("GTFSREPAIR_CASSETTES", str(tmp_path))
     made = factory.make_chooser(db)
@@ -110,7 +109,13 @@ def test_factory_picks_cassettes_and_the_live_caller(
     monkeypatch.delenv("GTFSREPAIR_CASSETTES")
     made = factory.make_chooser(db)
     assert isinstance(made, ClaudeChooser)
-    assert isinstance(made.caller, FakeLive)
+    first_use = made.caller
+    assert isinstance(first_use, factory.FirstUseCaller)
+    assert first_use.live is None
+    monkeypatch.setattr("gtfsrepair.agent.live.LiveCaller", FakeLive)
+    first_use.send({})
+    first_use.send({})
+    assert isinstance(first_use.live, FakeLive)
 
 
 def test_spend_states(tmp_path: Path) -> None:
@@ -146,6 +151,8 @@ def test_java_missing_or_broken(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
 class DownDb:
     """A store that refuses every write."""
 
+    broken = ""
+
     @contextmanager
     def write(self) -> Iterator[sqlite3.Connection]:
         raise sqlite3.OperationalError("disk is down")  # noqa: TRY003 - the message is checked
@@ -156,7 +163,7 @@ def test_sqlite_failure_is_named(tmp_path: Path) -> None:
     health = Health(Database(tmp_path / "a.db"))
     down: Any = DownDb()
     health.db = down
-    assert health._sqlite() == "disk is down"
+    assert health._sqlite() == "down: disk is down"
 
 
 def test_models_report_the_last_call(tmp_path: Path) -> None:
@@ -409,3 +416,47 @@ def test_the_server_starts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(SystemExit) as stopped:
         runpy.run_path(str(Path(app_module.__file__)), run_name="__main__")
     assert (stopped.value.code, started) == (0, [9001])
+
+
+def test_a_url_job_is_placed_after_its_reply(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, service = api(tmp_path)
+    monkeypatch.setattr(app_module, "sized", lambda _url: 10)
+    reply = client.post(
+        "/api/jobs",
+        json={"feed_url": "https://example.com/a.zip"},
+        headers={"idempotency-key": "k"},
+    )
+    job = service.db.job(reply.json()["job_id"])
+    assert (job["place"], job["request"]["size"]) == ("box", "small")
+
+
+def test_a_runner_sized_url_job_fails_without_runners(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, service = api(tmp_path)
+    monkeypatch.setattr(app_module, "size_class", lambda _total: "runner")
+    monkeypatch.setattr(app_module, "sized", lambda _url: 10)
+    service.db.add_job("j_big", "o", {}, app_module.SIZING)
+    app_module.place(service, "j_big", "https://example.com/a.zip")
+    assert service.db.job("j_big")["result"]["error"]["metadata"]["type"] == "feed_too_large"
+    _, runner = api(tmp_path / "r", runner=True)
+    sent: list[str] = []
+    monkeypatch.setattr(runner.queue, "send_to_runner", sent.append)
+    runner.db.add_job("j_big", "o", {}, app_module.SIZING)
+    app_module.place(runner, "j_big", "https://example.com/a.zip")
+    assert sent == ["j_big"]
+
+
+def test_a_feed_size_is_asked_once_in_ten_minutes(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[str] = []
+
+    def size(url: str) -> int:
+        asked.append(url)
+        return 7
+
+    monkeypatch.setattr(app_module, "feed_size", size)
+    monkeypatch.setattr(app_module, "SIZES", {})
+    assert [app_module.sized("https://example.com/b.zip") for _ in range(3)] == [7, 7, 7]
+    assert asked == ["https://example.com/b.zip"]

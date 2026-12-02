@@ -212,3 +212,15 @@ def test_another_framework_status_keeps_the_shape(tmp_path: Path) -> None:
     made.router.routes.insert(0, made.router.routes.pop())
     reply = TestClient(made, raise_server_exceptions=False).get("/api/teapot")
     assert reply.json()["error"]["metadata"]["type"] == "internal_error"
+
+
+def test_the_app_starts_with_the_store_down_and_names_the_cause(tmp_path: Path) -> None:
+    blocked = tmp_path / "data"
+    blocked.write_text("a file where the store folder should be", encoding="utf-8")
+    here = Settings(blocked / "inner", "", "secret", "", "o/r", 4, "c", "i")
+    with TestClient(make_app(here), raise_server_exceptions=False) as client:
+        reply = client.get("/health/readiness")
+        assert reply.status_code == 503
+        assert reply.json()["checks"]["sqlite"].startswith("down: ")
+        blocked.unlink()
+        assert client.get("/health/readiness").json()["checks"]["sqlite"] == "ok"

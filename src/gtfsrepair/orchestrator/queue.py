@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -18,7 +19,7 @@ from gtfsrepair.protocol import JobStatus
 from gtfsrepair.store.db import Database
 
 log = logging.getLogger(__name__)
-SMALL_SLOTS = 2
+SMALL_SLOTS = int(os.environ.get("GTFSREPAIR_WORKERS", "2"))
 LARGE_SLOTS = 1
 SMALL_BYTES = 40_000_000
 BOX_BYTES = 320_000_000
@@ -47,10 +48,11 @@ class Queue:
 
     def start(self) -> None:
         """Run the scheduler in the background; jobs left running by a restart start again."""
-        for job in self.db.jobs_with(JobStatus.RUNNING):
-            if job["place"] == "box":
-                self.db.drop_lease(job["job_id"])
-                self.db.set_job(job["job_id"], status=JobStatus.QUEUED)
+        if not self.db.broken:
+            for job in self.db.jobs_with(JobStatus.RUNNING):
+                if job["place"] == "box":
+                    self.db.drop_lease(job["job_id"])
+                    self.db.set_job(job["job_id"], status=JobStatus.QUEUED)
         threading.Thread(target=self._loop, daemon=True).start()
 
     def stop(self) -> None:
@@ -61,7 +63,7 @@ class Queue:
         while not self.stopping.wait(TICK_S):
             try:
                 self.tick()
-            except (GtfsRepairError, OSError) as exc:
+            except (GtfsRepairError, OSError, sqlite3.Error) as exc:
                 log.warning("scheduler", extra={"error": str(exc)})
 
     def tick(self) -> None:
@@ -77,7 +79,7 @@ class Queue:
         running = [self.db.job(job_id)["request"].get("size", "small") for job_id in self.workers]
         free = {
             "small": SMALL_SLOTS - running.count("small"),
-            "large": LARGE_SLOTS - running.count("large"),
+            "large": min(LARGE_SLOTS, SMALL_SLOTS) - running.count("large"),
         }
         waiting = [job for job in self.db.jobs_with(JobStatus.QUEUED) if job["place"] == "box"]
         for job in waiting:

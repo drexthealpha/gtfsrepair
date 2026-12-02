@@ -268,7 +268,7 @@ def test_out_of_memory_has_its_own_sentence() -> None:
 def test_the_same_idempotency_key_gives_the_same_job(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(app_module, "require_public", lambda _url: None)
+    monkeypatch.setattr(app_module, "require_address", lambda _url: None)
     monkeypatch.setattr(app_module, "feed_size", lambda _url: 10)
     client = TestClient(make_app(settings(tmp_path)))
     body = {"feed_url": "https://example.com/feed.zip"}

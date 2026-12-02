@@ -209,10 +209,21 @@ class BadRequestError(GtfsRepairError):
     status = 400
     sentence = "The request was not understood. Give a feed URL or upload one zip file."
 
+    def __init__(
+        self,
+        detail: str = "",
+        *,
+        cause: str = "",
+        metadata: dict[str, object] | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        super().__init__(detail, metadata=metadata, headers=headers)
+        self.cause = cause
+
     @property
     def user_message(self) -> str:
-        """Name the exact cause when one was found."""
-        return self.detail or self.sentence
+        """Name the exact cause when this system found one; never the raw detail."""
+        return self.cause or self.sentence
 
 
 class KeyRequiredError(BadRequestError):

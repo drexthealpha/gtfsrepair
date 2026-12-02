@@ -23,6 +23,7 @@ from gtfsrepair.http.client import (
     get_text,
     make_client,
     parse_retry_after,
+    require_address,
     require_public,
 )
 
@@ -153,8 +154,31 @@ def test_every_error_has_one_plain_sentence() -> None:
 
     for kind in kinds(GtfsRepairError):
         body = kind("detail with a secret").as_dict()["error"]
-        assert set(body) == {"code", "message", "status"}
+        assert set(body) == {"code", "message", "metadata"}
+        assert body["code"] == kind.status
         message = str(body["message"])
         assert message.endswith(".")
         assert "secret" not in message
         assert len(message) < 200
+
+
+def test_no_retry_starts_past_the_600_s_deadline() -> None:
+    times = iter([0.0, 600.0])
+    tries: list[int] = []
+
+    def attempt() -> None:
+        tries.append(1)
+        raise httpx.ReadTimeout("stalled")
+
+    with pytest.raises(GtfsRepairError):
+        call_with_retries(attempt, classify_http, sleep=lambda _s: None, clock=lambda: next(times))
+    assert tries == [1]
+
+
+def test_a_private_address_written_out_is_refused_without_a_lookup() -> None:
+    for url in ("http://10.0.0.1/a.zip", "http://localhost/a.zip", "http://x.localhost/a.zip"):
+        with pytest.raises(GtfsRepairError):
+            require_address(url)
+    with pytest.raises(GtfsRepairError):
+        require_address("ftp://example.com/a.zip")
+    require_address("https://example.com/a.zip")

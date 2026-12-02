@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 from pathlib import Path
@@ -14,7 +15,8 @@ class BlobStore:
 
     def __init__(self, root: Path) -> None:
         self.root = root
-        root.mkdir(parents=True, exist_ok=True)
+        with contextlib.suppress(OSError):
+            root.mkdir(parents=True, exist_ok=True)
 
     def path(self, digest: str) -> Path:
         """Return where a blob lives."""

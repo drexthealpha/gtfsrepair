@@ -60,11 +60,25 @@ class Database:
     """One SQLite file. SQLite allows one writer at a time; writes are short."""
 
     def __init__(self, path: Path) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
         self.path = path
         self._local = threading.local()
-        with self.write() as db:
-            db.executescript(SCHEMA)
+        self.broken = ""
+        self.setup()
+
+    def setup(self) -> str:
+        """Make the folder and the tables; return why they could not be made, or "".
+
+        A store that is down does not stop the app: readiness answers 503 and names the cause.
+        """
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.write() as db:
+                db.executescript(SCHEMA)
+        except (OSError, sqlite3.Error) as exc:
+            self.broken = f"{type(exc).__name__}: {exc}"
+        else:
+            self.broken = ""
+        return self.broken
 
     def _connection(self) -> sqlite3.Connection:
         found: sqlite3.Connection | None = getattr(self._local, "connection", None)
@@ -99,14 +113,26 @@ class Database:
             found.close()
             self._local.connection = None
 
-    def add_job(self, job_id: str, owner: str, request: dict[str, Any], place: str = "box") -> None:
-        """Add a queued job."""
+    def add_job(
+        self,
+        job_id: str,
+        owner: str,
+        request: dict[str, Any],
+        place: str = "box",
+        event: str = "",
+    ) -> None:
+        """Add a queued job, and its first line for the job page, in one transaction."""
         with self.write() as db:
             db.execute(
                 "INSERT INTO jobs (job_id, created_at, owner, status, request, place) "
                 "VALUES (?, ?, ?, ?, ?, ?)",
                 (job_id, time.time(), owner, JobStatus.QUEUED, json.dumps(request), place),
             )
+            if event:
+                db.execute(
+                    "INSERT INTO events VALUES (?, 1, ?, ?, ?)",
+                    (job_id, now_text(), "queue", event),
+                )
 
     def job(self, job_id: str) -> dict[str, Any]:
         """Return a job, or raise JobNotFoundError."""
@@ -120,7 +146,7 @@ class Database:
 
     def set_job(self, job_id: str, **values: object) -> None:
         """Update job columns by name."""
-        allowed = {"status", "result", "pid", "run_id", "place", "dispatched_at"}
+        allowed = {"status", "result", "pid", "run_id", "place", "dispatched_at", "request"}
         names = [name for name in values if name in allowed]
         sets = ", ".join(f"{name} = ?" for name in names)
         with self.write() as db:

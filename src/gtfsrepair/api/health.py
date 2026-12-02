@@ -61,11 +61,13 @@ class Health:
         return self._slow("java", "ok") or "ok" if done.returncode == 0 else "does not run"
 
     def _sqlite(self) -> str:
+        if self.db.broken and self.db.setup():
+            return f"down: {self.db.broken}"
         try:
             with self.db.write() as db:
                 db.execute("SELECT 1")
         except sqlite3.Error as exc:
-            return str(exc)
+            return f"down: {exc}"
         return "ok"
 
     def readiness(self) -> dict[str, Any]:

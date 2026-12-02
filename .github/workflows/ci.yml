@@ -56,6 +56,5 @@ jobs:
         run: |
           for file in docs_src/*.sh; do
             [ "$file" = docs_src/deploy.sh ] && continue
-            [ "$file" = docs_src/eval.sh ] && [ ! -d eval/cassettes ] && continue
             echo "::group::$file"; bash -e "$file"; echo "::endgroup::"
           done

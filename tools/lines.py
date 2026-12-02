@@ -189,9 +189,9 @@ def prompts() -> Result:
     facts = real["facts_prompt"]
     gain = 100 * (ours["right"] - facts["right"]) / max(facts["right"], 1)
     return (
-        f"{ours['value_labels']} real cases: right {ours['right']} against {facts['right']} for one "
-        f"prompt with the same facts and tool (+{gain:.0f}%) and {base['right']} for one prompt "
-        f"with the options only; wrong {ours['silent_wrong']} against {facts['silent_wrong']}",
+        f"{ours['value_labels']} real cases: right {ours['right']} against {facts['right']} for "
+        f"one prompt with the same facts and tool (+{gain:.0f}%) and {base['right']} for one "
+        f"prompt with the options only; wrong {ours['silent_wrong']} against {facts['silent_wrong']}",
         gain > 90.2 and ours["silent_wrong"] <= facts["silent_wrong"],
     )
 

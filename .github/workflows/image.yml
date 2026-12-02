@@ -69,7 +69,7 @@ jobs:
           for i in $(seq 60); do curl -fs http://127.0.0.1:8080/health/readiness && break; sleep 1; done
           SHA=$(python3 -c "import json;print(next(f['sha256'] for f in json.load(open('eval/national/feeds.lock'))['feeds'] if f['feed_id']=='mdb-1077'))" 2>/dev/null || true)
           start=$(date +%s)
-          job=$(curl -fs -H 'content-type: application/json' -d "{\"feed_url\": \"$FEED\"${SHA:+, \"sha256\": \"$SHA\"}}" http://127.0.0.1:8080/api/jobs | python3 -c 'import json,sys;print(json.load(sys.stdin)["job_id"])')
+          job=$(curl -fs -H 'content-type: application/json' -H "idempotency-key: national-$GITHUB_RUN_ID" -d "{\"feed_url\": \"$FEED\"${SHA:+, \"sha256\": \"$SHA\"}}" http://127.0.0.1:8080/api/jobs | python3 -c 'import json,sys;print(json.load(sys.stdin)["job_id"])')
           peak=0
           while true; do
             mem=$(docker stats --no-stream --format '{{.MemUsage}}' app | awk '{print $1}')

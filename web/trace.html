@@ -1,31 +1,25 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Served at /jobs/<id> by the app and next to index.html on GitHub Pages: see vite.config.ts. -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Trace, gtfsrepair</title>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" data-root="icon.svg" />
-    <link rel="stylesheet" href="/style.css" data-root="style.css" />
     <script>
-      if (!location.pathname.includes("/jobs/")) {
-        for (const tag of document.querySelectorAll("[data-root]")) tag.href = tag.dataset.root;
-      }
+      try {
+        const kept = localStorage.getItem("gtfsrepair-theme");
+        const dark = kept === "dark" || (kept !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch {}
+    </script>
+      <script>
+      (() => {
+        const root = location.pathname.includes("/jobs/") ? "/" : "./";
+        document.write("<link rel=\"icon\" href=\"./icon.svg\" type=\"image/svg+xml\"><script type=\"module\" crossorigin src=\"./assets/main-JiiZ64Bi.js\"><\/script><link rel=\"stylesheet\" crossorigin href=\"./assets/main-Bgv-KU_B.css\">".replaceAll('="./', '="' + root));
+      })();
     </script>
   </head>
-  <body>
-    <header>
-      <a href="./" id="home">gtfsrepair</a>
-      <nav><a id="job-link" href="#">Job</a></nav>
-    </header>
-    <main>
-      <p class="big" id="summary"></p>
-      <div class="scroll"><table id="nodes"></table></div>
-      <p id="message" role="status" class="fail" hidden></p>
-    </main>
-    <footer id="footer"></footer>
-    <script type="module">
-      const root = location.pathname.includes("/jobs/") ? "/" : "./";
-      import(new URL(`${root}trace.js`, location.href).href);
-    </script>
+  <body data-page="trace">
+    <div id="root"></div>
   </body>
 </html>

@@ -12,7 +12,8 @@ Demo, 79.0 s, one uncut take: [video/demo.mp4](video/demo.mp4). Walkthrough, 77.
 
 | Folder | What is in it |
 |---|---|
-| [`web/`](web) | pages: form, job, trace; runs the whole job in the visitor's tab |
+| [`ui/`](ui) | the pages (React, shadcn/ui), built by `npm run build` into [`web/`](web) |
+| [`web/`](web) | built pages, and the code that runs the whole job in the visitor's tab |
 | [`src/gtfsrepair/api/`](src/gtfsrepair/api) | public API, health, limits, fault switch |
 | [`src/gtfsrepair/orchestrator/`](src/gtfsrepair/orchestrator) | state machine, checkpoints, rounds, queue, runners, certificate |
 | [`src/gtfsrepair/validator/`](src/gtfsrepair/validator) | official validator JAR v9.0.0, streaming row reader, no-loss checks |
@@ -198,6 +199,18 @@ All code in this repository was written from 1 Dec 2026 for this hackathon. It b
 | [CheerpJ](https://cheerpj.com/) | Java in the browser. Built with CheerpJ | Community licence |
 | [pytest](https://pytest.org), [coverage](https://coverage.readthedocs.io), [Ruff](https://github.com/astral-sh/ruff), [mypy](https://mypy-lang.org), [deptry](https://deptry.com), [just](https://just.systems), [Hatchling](https://hatch.pypa.io) | tests, lint, types, build | open source |
 | [Playwright](https://playwright.dev), [ESLint](https://eslint.org), [TypeScript](https://www.typescriptlang.org) | browser tests, web lint and types | open source |
+| [React](https://react.dev), [Vite](https://vite.dev) with [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react) | web pages and their build | MIT, MIT, MIT |
+| [Tailwind CSS](https://tailwindcss.com) with [@tailwindcss/vite](https://github.com/tailwindlabs/tailwindcss), [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css) | styles, light and dark theme tokens | MIT, MIT |
+| [shadcn/ui](https://ui.shadcn.com) | components of every page, copied into ui/src/components/ui | MIT |
+| [Radix UI](https://www.radix-ui.com) dialog, tabs, label, slot | dialogs, sheets, tabs | MIT |
+| [TanStack Table](https://tanstack.com/table) | data tables: codes, changes, decisions, jobs, checkpoints | MIT |
+| [cmdk](https://github.com/pacocoursey/cmdk) | command palette | MIT |
+| [Sonner](https://github.com/emilkowalski/sonner) | toasts for errors and job events | MIT |
+| [Recharts](https://recharts.org) | errors before and after, per notice code | MIT |
+| [React Hook Form](https://react-hook-form.com), [Hook Form resolvers](https://github.com/react-hook-form/resolvers), [Zod](https://zod.dev) | feed URL and upload form validation | MIT, MIT, MIT |
+| [Lucide](https://lucide.dev) | icons | ISC |
+| [class-variance-authority](https://github.com/joe-bell/cva), [clsx](https://github.com/lukeed/clsx), [tailwind-merge](https://github.com/dcastil/tailwind-merge) | component class names | Apache-2.0, MIT, MIT |
+| [eslint-plugin-react-hooks](https://github.com/facebook/react), [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) @types/react, @types/react-dom | web lint and types | MIT, MIT |
 | [gtfstidy](https://github.com/patrickbr/gtfstidy), [gtfs-guru](https://github.com/abasis-ltd/gtfs.guru) | baselines in the comparison tables, run unmodified | GPL-2.0, Apache-2.0 |
 | Claude Code | used while writing this code | |
 

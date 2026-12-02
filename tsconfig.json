@@ -13,5 +13,5 @@
     "skipLibCheck": true
   },
   "include": ["web/*.js", "e2e/*.ts", "playwright.config.ts"],
-  "exclude": ["web/eslint.config.js"]
+  "exclude": ["web/assets"]
 }

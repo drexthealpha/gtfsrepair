@@ -1,64 +1,25 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Served at /jobs/<id> by the app and next to index.html on GitHub Pages: see vite.config.ts. -->
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Job, gtfsrepair</title>
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" data-root="icon.svg" />
-    <link rel="stylesheet" href="/style.css" data-root="style.css" />
     <script>
-      // The same page is served at /jobs/<id> by the app and at job.html on GitHub Pages.
-      if (!location.pathname.includes("/jobs/")) {
-        for (const tag of document.querySelectorAll("[data-root]")) tag.href = tag.dataset.root;
-      }
+      try {
+        const kept = localStorage.getItem("gtfsrepair-theme");
+        const dark = kept === "dark" || (kept !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch {}
+    </script>
+      <script>
+      (() => {
+        const root = location.pathname.includes("/jobs/") ? "/" : "./";
+        document.write("<link rel=\"icon\" href=\"./icon.svg\" type=\"image/svg+xml\"><script type=\"module\" crossorigin src=\"./assets/main-JiiZ64Bi.js\"><\/script><link rel=\"stylesheet\" crossorigin href=\"./assets/main-Bgv-KU_B.css\">".replaceAll('="./', '="' + root));
+      })();
     </script>
   </head>
-  <body>
-    <header>
-      <a href="./" id="home">gtfsrepair</a>
-      <nav><a id="trace-link" href="#">Trace</a></nav>
-    </header>
-    <main>
-      <p id="source" class="mono"></p>
-      <div class="verdict" id="verdict" aria-live="polite">
-        <div class="before"><b id="before">…</b><span>errors before</span></div>
-        <div class="arrow" aria-hidden="true">→</div>
-        <div class="after"><b id="after">…</b><span>errors after</span></div>
-      </div>
-      <p class="big" id="trips"></p>
-      <div class="row">
-        <button id="kill" hidden>Kill worker</button>
-        <button id="resume" class="main" hidden>Resume</button>
-        <button id="verify" class="main" hidden>Verify this certificate</button>
-        <span id="files" class="row"></span>
-      </div>
-      <p id="message" role="status" class="fail" hidden></p>
-      <p id="progress" role="status" class="mono" hidden></p>
-      <pre id="verify-output" hidden></pre>
-
-      <section id="codes-section" hidden>
-        <div class="scroll"><table id="codes"></table></div>
-      </section>
-
-      <section>
-        <ul class="log" id="log"></ul>
-      </section>
-
-      <section id="decisions-section" hidden>
-        <h2 id="decisions-title"></h2>
-        <div class="scroll"><table id="decisions"></table></div>
-      </section>
-
-      <section id="changes-section" hidden>
-        <h2 id="changes-title"></h2>
-        <div id="changes"></div>
-        <button id="more" hidden>More</button>
-      </section>
-    </main>
-    <footer id="footer"></footer>
-    <script type="module">
-      const root = location.pathname.includes("/jobs/") ? "/" : "./";
-      import(new URL(`${root}job.js`, location.href).href);
-    </script>
+  <body data-page="job">
+    <div id="root"></div>
   </body>
 </html>

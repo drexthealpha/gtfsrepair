@@ -4,21 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Health, gtfsrepair</title>
-    <link rel="icon" href="icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        const kept = localStorage.getItem("gtfsrepair-theme");
+        const dark = kept === "dark" || (kept !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch {}
+    </script>
+    <script type="module" crossorigin src="./assets/main-JiiZ64Bi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/main-Bgv-KU_B.css">
   </head>
-  <body>
-    <header>
-      <a href="./">gtfsrepair</a>
-      <nav><a href="https://github.com/drexthealpha/gtfsrepair/blob/main/docs/PRODUCTION.md">Production</a></nav>
-    </header>
-    <main>
-      <p class="big" id="summary">…</p>
-      <div class="scroll"><table id="checks"></table></div>
-      <p id="progress" role="status" class="mono" hidden></p>
-      <p id="message" role="status" class="fail" hidden></p>
-    </main>
-    <footer id="footer"></footer>
-    <script type="module" src="health.js"></script>
+  <body data-page="health">
+    <div id="root"></div>
   </body>
 </html>

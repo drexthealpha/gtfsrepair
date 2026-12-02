@@ -253,7 +253,7 @@ def bottleneck() -> Result:
     return (
         f"{share:.2%} of {before:,} in-scope notices resolved on "
         f"{data['feeds_done']} public feeds; {data['repaired_with_bad_certificate']} feeds "
-        "marked repaired whose certificate fails; Claude's choices can still be wrong (see line 11)",
+        "marked repaired whose certificate fails; Claude's choices can still be wrong (line 11)",
         share > 0.982 and data["repaired_with_bad_certificate"] == 0,
     )
 
@@ -527,8 +527,8 @@ JUDGE = {
     8: "does not beat: the other tools do not handle these codes",
     9: "beats",
     10: "does not beat: the held-out feeds were in the catalog run before the freeze; 12 feeds",
-    11: "does not beat: +150% is on the tuned set; on the unseen set +90.9% against 90.2%, 30 cases",
-    12: "does not beat: no real users; feedback stays in the browser; product numbers from a run before the freeze",
+    11: "does not beat: +150% is on the tuned set; unseen set +90.9% against 90.2%, 30 cases",
+    12: "does not beat: no real users; feedback stays in the browser; numbers predate the freeze",
     13: "does not beat: not run against the live URL",
     14: "does not beat: not run against a live URL; goals set by us",
     15: "does not beat: 97.96% against 98.2%",

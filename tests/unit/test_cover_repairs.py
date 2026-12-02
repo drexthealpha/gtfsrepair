@@ -394,3 +394,13 @@ def test_old_translations_drop_copies_and_add_places_once(tmp_path: Path) -> Non
     outcome = translations.repair(c)
     assert len(outcome.file("translations.txt").drops) == 1
     assert len(outcome.file("translations.txt").added) == 1
+
+
+def test_both_ways_of_grouping_stop_times_agree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    text = stop_times({"T1": 8, "T2": 9, "T3": 8})
+    c = context(tmp_path, stop_times=text)
+    once = list(shape_dist.trips_by_row(c))
+    monkeypatch.setattr(shape_dist, "ONE_PASS_BYTES", 0)
+    assert list(shape_dist.trips_by_row(c)) == once

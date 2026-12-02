@@ -26,6 +26,8 @@ SAME_UNIT = 1.25
 EQUAL = "equal_shape_distance_diff_coordinates"
 DECREASE = "decreasing_shape_distance"
 STOP_TIMES = "decreasing_or_equal_stop_time_distance"
+ONE_PASS_BYTES = 200_000_000
+"""Below this size the stop times of every trip are held at once and read in one pass."""
 EXCEEDS = "trip_distance_exceeds_shape_distance"
 
 
@@ -192,14 +194,12 @@ def trips_by_row(context: RepairContext) -> Iterator[tuple[str, list[TripStop]]]
     A trip whose rows are apart in the file is yielded once all its rows are known.
     """
     names = ("trip_id", "stop_sequence", "stop_id", FIELD)
+    if context.feed.path("stop_times.txt").stat().st_size < ONE_PASS_BYTES:
+        yield from _trips_at_once(context, names)
+        return
     counts: dict[str, int] = {}
-    runs: dict[str, int] = {}
-    before = ""
     for _, (trip_id, *_rest) in context.table("stop_times.txt", *names):
         counts[trip_id] = counts.get(trip_id, 0) + 1
-        if trip_id != before:
-            runs[trip_id] = runs.get(trip_id, 0) + 1
-            before = trip_id
     held: dict[str, list[TripStop]] = {}
     for row, (trip_id, sequence, stop_id, dist) in context.table("stop_times.txt", *names):
         order = number(sequence)
@@ -210,6 +210,26 @@ def trips_by_row(context: RepairContext) -> Iterator[tuple[str, list[TripStop]]]
             stops = held.pop(trip_id)
             stops.sort(key=lambda item: item.sequence)
             yield trip_id, stops
+
+
+def _trips_at_once(
+    context: RepairContext, names: tuple[str, ...]
+) -> Iterator[tuple[str, list[TripStop]]]:
+    """One pass: hold every trip, then yield them in the order their last rows come."""
+    held: dict[str, list[TripStop]] = {}
+    last: dict[str, int] = {}
+    for at, (row, (trip_id, sequence, stop_id, dist)) in enumerate(
+        context.table("stop_times.txt", *names)
+    ):
+        order = number(sequence)
+        held.setdefault(trip_id, []).append(
+            TripStop(row, int(order) if order is not None else 0, stop_id, dist)
+        )
+        last[trip_id] = at
+    for trip_id in sorted(held, key=last.__getitem__):
+        stops = held[trip_id]
+        stops.sort(key=lambda item: item.sequence)
+        yield trip_id, stops
 
 
 def goes_back(stops: list[TripStop]) -> bool:

@@ -52,7 +52,13 @@ from gtfsrepair.validator.invariants import (
     no_loss,
     same_service,
 )
-from gtfsrepair.validator.runner import Report, ValidatorLimits, limits_for, validate
+from gtfsrepair.validator.runner import (
+    SMALL_FEED_BYTES,
+    Report,
+    ValidatorLimits,
+    limits_for,
+    validate,
+)
 
 MAX_FEED_BYTES = 1_400_000_000
 MAX_CASES = 20  # Anthropic research lead prompt: no more than 20 subagents
@@ -140,7 +146,8 @@ class Graph:
         unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
-        ahead = self._ahead(progress, size) if fresh else None
+        early_too = fresh and size < SMALL_FEED_BYTES
+        ahead = self._ahead(progress, size) if early_too else None
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
         if fresh and first is None:
             first = _background(partial(self._validate, progress.files, size))

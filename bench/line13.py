@@ -92,7 +92,10 @@ def product(client: httpx.Client, path: Path, owner: int) -> Row:
         if found["status"] in {"done", "failed", "killed"}:
             seconds = time.monotonic() - started
             result = found.get("result") or {}
+            nodes = [item["node"] for item in client.get(f"/api/jobs/{job}/trace").json()["nodes"]]
             return {
+                "rounds": nodes.count("revalidate"),
+                "model_calls": sum(node.startswith("claude_choose") for node in nodes),
                 "ok": found["status"] == "done",
                 "seconds": round(seconds, 2),
                 "first_output_s": round(first or seconds, 2),

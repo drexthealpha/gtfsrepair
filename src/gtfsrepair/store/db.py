@@ -67,7 +67,7 @@ class Database:
     def __init__(self, path: Path, *, durable: bool = True) -> None:
         self.path = path
         self.sync = "FULL" if durable else "NORMAL"
-        self.checkpoint_pages = 1000 if durable else 10_000
+        self.checkpoint_pages = 1000 if durable else 0
         self._local = threading.local()
         self.broken = ""
         self.setup()
@@ -113,6 +113,13 @@ class Database:
     def rows(self, query: str, *values: object) -> list[sqlite3.Row]:
         """Run a read query."""
         return self._connection().execute(query, values).fetchall()
+
+    def fold_log(self) -> None:
+        """Copy the write-ahead log into the database without waiting for anyone.
+
+        The API's store does this from the queue thread, never inside a request.
+        """
+        self._connection().execute("PRAGMA wal_checkpoint(PASSIVE)")
 
     def close(self) -> None:
         """Close this thread's connection."""

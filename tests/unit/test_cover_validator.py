@@ -320,3 +320,20 @@ def test_a_clean_file_is_counted_by_its_line_ends(tmp_path: Path) -> None:
         assert count_records(path) == sum(1 for _ in select(path, ()))
     (tmp_path / "e.txt").write_bytes(b"")
     assert count_records(tmp_path / "e.txt") == 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        b"\na,b\n1,2\n\n3\n",
+        b'a,b\r\n"x,\r\ny",2\r\n,,\r\n',
+        b"a,b\n \nx\n",
+        b"a,b\r1,2\r",
+        b'a\n"open\nx',
+        b" a,b\n 1,2",
+    ],
+)
+def test_every_kind_of_file_is_counted_as_select_reads_it(tmp_path: Path, text: bytes) -> None:
+    path = tmp_path / "t.txt"
+    path.write_bytes(text)
+    assert count_records(path) == sum(1 for _ in select(path, ()))

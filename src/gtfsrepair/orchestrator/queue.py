@@ -70,6 +70,7 @@ class Queue:
             if self.stopping.is_set():
                 return
             try:
+                self.db.fold_log()
                 self.tick()
             except (GtfsRepairError, OSError, sqlite3.Error) as exc:
                 log.warning("scheduler", extra={"error": str(exc)})

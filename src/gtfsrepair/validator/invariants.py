@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,27 +48,47 @@ def clock(text: str) -> int | None:
         return None
 
 
-BLANK = re.compile(rb"(?:\A|\n)[ \t\r]*\n|\n[ \t\r]+\Z")
-"""A line with nothing in it, at the start, in the middle or at the end."""
+STARTS = (b"\n", b"\r", b" ", b"\t")
+"""Bytes a blank line can start with."""
+
+
+def _blank_line(data: bytes) -> bool:
+    """Say whether a line has nothing in it: it starts with a blank byte after a line end."""
+    return data[:1] in STARTS or any(b"\n" + start in data for start in STARTS)
+
+
+def _records(data: bytes) -> int:
+    """Count records as lines_of joins them: a line with an open quote joins the next one."""
+    header, found = False, 0
+    held: bytes | None = None
+    for line in data.split(b"\n"):
+        text = line if held is None else held + b"\n" + line
+        if text.count(b'"') % 2:
+            held = text
+            continue
+        held = None
+        if text.strip():
+            found += header
+            header = True
+    if held is not None and held.strip():
+        found += header
+    return found
 
 
 def count_records(path: Path) -> int:
     """Count the records after the header as select reads them, without reading their cells.
 
-    A file with no quote and no blank line is counted by its line ends alone.
+    A file with no quote and no blank line is counted by its line ends alone. A lone carriage
+    return also ends a line when read as text, so such a file is read the slow way.
     """
     data = path.read_bytes()
-    if b'"' not in data and not BLANK.search(data):
-        return max(data.count(b"\n") + (not data.endswith(b"\n")) - 1, 0) if data else 0
-    header, found = False, 0
-    with path.open("rb") as handle:
-        for line in handle:
-            if b'"' in line:
-                return sum(1 for _ in select(path, ()))
-            if line.strip():
-                found += header
-                header = True
-    return found
+    if not data:
+        return 0
+    if data.count(b"\r") != data.count(b"\r\n"):
+        return sum(1 for _ in select(path, ()))
+    if b'"' not in data and not _blank_line(data):
+        return max(data.count(b"\n") + (not data.endswith(b"\n")) - 1, 0)
+    return _records(data)
 
 
 def feed_counts(path_of: PathOf) -> FeedFacts:

@@ -33,8 +33,15 @@ class Table:
 
 
 def files_named(context: RepairContext) -> list[str]:
-    """Return the files the report names for duplicate keys."""
-    names = [str(item.get("filename", "")) for item in context.report.samples.get(CODE, [])]
+    """Return the files the report names for duplicate keys.
+
+    A report with the code and no samples (the early round, before any report) names every
+    file that has a primary key.
+    """
+    samples = context.report.samples.get(CODE)
+    if samples is None and CODE in context.report.errors:
+        return sorted(name for name in context.feed.files if primary_key(name))
+    names = [str(item.get("filename", "")) for item in samples or []]
     return sorted({name for name in names if context.feed.has(name)})
 
 

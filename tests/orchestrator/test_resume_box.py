@@ -36,11 +36,11 @@ def start(root: Path, feed: Path, stop_after: str = "") -> Graph:
 
 def test_resume_skips_finished_nodes(tmp_path: Path) -> None:
     feed = make_feed(tmp_path / "feed.zip", **BROKEN)
-    first = start(tmp_path, feed, "repair(duplicates)")
+    first = start(tmp_path, feed, "early repair(duplicates)")
     with pytest.raises(KilledError):
         first.run()
     done = list(first.nodes.ran)
-    assert done[-1] == "repair(duplicates)"
+    assert done[-1] == "early repair(duplicates)"
     second = start(tmp_path, feed)
     result = second.run()
     assert second.nodes.skipped == done

@@ -486,3 +486,11 @@ def test_many_conflicts_are_one_rule_choice(tmp_path: Path) -> None:
     dropped = [old for _, old, _ in case.edits_for(case.candidates[1])]
     assert len(dropped) == 22
     assert all(old.endswith(",2") for old in dropped)
+
+
+def test_without_samples_every_keyed_file_is_read(tmp_path: Path) -> None:
+    rows = "service_id,date,exception_type\nWK,20261225,2\nWK,20261225,2\n"
+    c = context(tmp_path, {"duplicate_key": []}, calendar_dates=rows)
+    c = RepairContext(c.feed, Report(errors={"duplicate_key": 1}))
+    outcome, _ = detect("duplicates", c)
+    assert after(c, outcome, "calendar_dates.txt")[1:] == ["WK,20261225,2"]

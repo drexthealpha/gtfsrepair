@@ -60,7 +60,7 @@ def runner(box: Box, disk: Path, feed: Path, stop_after: str = "") -> Graph:
 def test_a_new_runner_skips_finished_nodes(tmp_path: Path) -> None:
     box = Box(tmp_path)
     feed = make_feed(tmp_path / "feed.zip", **BROKEN)
-    first = runner(box, tmp_path / "disk1", feed, "repair(duplicates)")
+    first = runner(box, tmp_path / "disk1", feed, "early repair(duplicates)")
     with pytest.raises(CancelledError):
         first.run()
     second = runner(box, tmp_path / "disk2", feed)
@@ -69,7 +69,7 @@ def test_a_new_runner_skips_finished_nodes(tmp_path: Path) -> None:
     assert "revalidate" in second.nodes.ran
     assert result.verdict == "repaired"
     trace = box.client.get(f"/api/jobs/{JOB}/trace").json()
-    assert [row["node"] for row in trace["nodes"]].count("repair(duplicates)") == 1
+    assert [row["node"] for row in trace["nodes"]].count("early repair(duplicates)") == 1
 
 
 def signed(box: Box, job_id: str, secret: str = SECRET) -> dict[str, str]:

@@ -65,7 +65,7 @@ MAX_FEED_BYTES = 1_400_000_000
 MAX_CASES = 20  # Anthropic research lead prompt: no more than 20 subagents
 FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 CODES = {item.name: item.codes for item in FAMILIES}
-EARLY = ("shapes", "stop_distances", "timepoints", "currency", "blocks")
+EARLY = ("duplicates", "shapes", "stop_distances", "timepoints", "currency", "blocks")
 POLL_S = 0.2
 START = "fork" if sys.platform == "linux" else "spawn"
 """How the early process starts: a fork has the modules loaded already, a spawn imports them."""
@@ -268,11 +268,11 @@ class Graph:
         steps: list[tuple[str, NodeOutput, NodeOutput]] = []
         current, moved = progress, []
         for name in EARLY:
-            file, column = NEEDS[name]
+            file, column = NEEDS.get(name, ("", ""))
             feed = FeedState(self.blobs, current.files)
             known = told()
             wanted = known is None or bool(CODES[name] & known)
-            if wanted and column in feed.header(file):
+            if wanted and (not file or column in feed.header(file)):
                 found = self._early_repair(name, current.files)
             else:
                 blob = write_outcome(Outcome(), self.blobs)

@@ -63,6 +63,9 @@ def main() -> int:
     parser.add_argument("--junit", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--run", default="")
+    parser.add_argument(
+        "--docs-files-run", type=int, default=-1, help="docs_src files the docs job ran to the end"
+    )
     args = parser.parse_args()
     found = COVERED.search(args.coverage.read_text(encoding="utf-8"))
     cases = CASE.findall(args.junit.read_text(encoding="utf-8"))
@@ -86,6 +89,9 @@ def main() -> int:
         **gates(lint["tool"]["ruff"]["lint"]["select"]),
         "files": per_file(cases, bad),
     }
+    if args.docs_files_run >= 0:
+        body["docs_files"] = len(list((ROOT / "docs_src").glob("*.sh")))
+        body["docs_files_run"] = args.docs_files_run
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
     sys.stdout.write(json.dumps(body) + "\n")

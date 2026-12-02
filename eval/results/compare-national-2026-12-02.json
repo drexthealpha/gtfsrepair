@@ -1,0 +1,66 @@
+{
+ "at": "2026-12-02T01:08Z",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/46780661852",
+ "results": [
+  {
+   "feed_id": "mdb-1077",
+   "errors_before": 19809,
+   "tools": {
+    "gtfsrepair": {
+     "cited": "42207 of 42207",
+     "certificate": "verifies",
+     "agency_decisions": 6,
+     "dollars": 0.1561,
+     "seconds": 1222.7,
+     "trips_before": 1161859,
+     "trips_lost": 0,
+     "errors_left": 6,
+     "error_codes": {
+      "point_near_origin": 6
+     }
+    },
+    "gtfs-guru --fix": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 35.9,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "No fixable issues found. Some rules that suggest fixes only run under --thorough.",
+     "seconds": 34.1,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfs-guru --thorough --fix-unsafe": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "\u001b[2m2026-12-02T01:03:31.738390Z\u001b[0m \u001b[32m INFO\u001b[0m input Zip detected\n\u001b[2m2026-12-02T01:04:00.210629Z\u001b[0m \u001b[32m INFO\u001b[0m No auto-fixes available",
+     "seconds": 35.4,
+     "trips_lost": null,
+     "errors_left": null
+    },
+    "gtfstidy -e -D": {
+     "cited": "none",
+     "certificate": "none",
+     "dollars": 0,
+     "note": "",
+     "seconds": 188.6,
+     "trips_before": 1161859,
+     "trips_lost": 0,
+     "errors_left": 19809,
+     "error_codes": {
+      "decreasing_or_equal_stop_time_distance": 19576,
+      "point_near_origin": 233
+     }
+    }
+   }
+  }
+ ]
+}

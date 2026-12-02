@@ -1,14 +1,14 @@
 {
  "headline": {
-  "text": "Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes cited. Certificate verifies. Errors 19,809 to 23; 23 places are left to the agency.",
+  "text": "Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes cited. Certificate verifies. Errors 19,809 to 6; 6 places are left to the agency.",
   "rows": [
    {
     "name": "gtfsrepair",
     "trips_lost": 0,
-    "cited": "42,173 of 42,173",
+    "cited": "42,207 of 42,207",
     "certificate": "verifies",
-    "errors_left": 23,
-    "dollars": "0.00"
+    "errors_left": 6,
+    "dollars": "0.16"
    },
    {
     "name": "other tool A, safe fixes",
@@ -20,6 +20,14 @@
    },
    {
     "name": "other tool A, all fixes",
+    "trips_lost": "no output",
+    "cited": "none",
+    "certificate": "none",
+    "errors_left": "no output",
+    "dollars": "0.00"
+   },
+   {
+    "name": "other tool A, all fixes, thorough",
     "trips_lost": "no output",
     "cited": "none",
     "certificate": "none",

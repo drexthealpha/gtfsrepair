@@ -21,19 +21,20 @@ Live app, no sign-up: https://drexthealpha.github.io/gtfsrepair/ . Demo, 57 s, o
 For transit agencies that publish GTFS Schedule feeds, and for the riders who read those feeds in trip planning apps. Google tells agencies: "Validation errors are critical blocking issues that you must fix before Google can correctly process your feed" ([source](https://support.google.com/transitpartners/answer/1095482)). Google runs its own checks; this project uses the MobilityData validator.
 
 <!-- numbers:headline -->
-Netherlands national feed: 0 of 1,161,859 trips lost. 42,173 of 42,173 changes cited. Certificate verifies. Errors 19,809 to 23; 23 places are left to the agency.
+Netherlands national feed: 0 of 1,161,859 trips lost. 42,207 of 42,207 changes cited. Certificate verifies. Errors 19,809 to 6; 6 places are left to the agency.
 <!-- /numbers -->
 
 <!-- numbers:compare_national -->
 | tool | trips lost | changes cited | certificate | errors left | dollars |
 |---|---:|---:|---:|---:|---:|
-| gtfsrepair | 0 | 42,173 of 42,173 | verifies | 23 | 0.00 |
+| gtfsrepair | 0 | 42,207 of 42,207 | verifies | 6 | 0.16 |
 | other tool A, safe fixes | no output | none | none | no output | 0.00 |
 | other tool A, all fixes | no output | none | none | no output | 0.00 |
+| other tool A, all fixes, thorough | no output | none | none | no output | 0.00 |
 | other tool B, drop errors | 0 | none | none | 19,809 | 0.00 |
 <!-- /numbers -->
 
-"No output" means the tool wrote no repaired feed. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
+"No output" means the tool wrote no repaired feed. The Netherlands input, output, change list and certificate are in the release [data-2026-12-02](https://github.com/drexthealpha/gtfsrepair/releases/tag/data-2026-12-02), with a copy of every pinned feed, so anyone can run `tools/verify_certificate.py` on them. The tools and their command lines are in [`eval/compare.py`](eval/compare.py).
 
 <!-- numbers:scan -->
 551 of 2,741 public feeds fail the official validator v9.0.0 (2026-12-01). 244 of the 551 were brought to 0 errors: 244 of the 367 that fail only on codes in scope. 2 runs stopped. Trips lost: 0 of 20,917,640. Certificates that verify: 429 of 429.

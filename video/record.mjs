@@ -71,7 +71,7 @@ const guard = setTimeout(async () => {
   execFileSync("bash", ["-c", `ffmpeg -y -loglevel error -f x11grab -video_size 1920x1080 -i ${process.env.DISPLAY} -frames:v 1 ${out}/screen.png`]);
   console.log("stuck", JSON.stringify(steps));
   process.exit(1);
-}, 240_000);
+}, 600_000);
 
 async function repair(feed, before) {
   execFileSync("bash", ["-c", `printf %s '${feed}' | xclip -selection clipboard >/dev/null 2>&1`], {

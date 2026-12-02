@@ -31,6 +31,12 @@ jobs:
         run: |
           python measure/doc_links.py docs/ARCHITECTURE.md > out/01-20.txt
           python -m pytest -v tests/invariants -p no:cacheprovider >> out/01-20.txt 2>&1 || true
+      - name: row 2, lizard as in 02-world.txt
+        run: |
+          pip install -q lizard
+          lizard --version > out/02-ours.txt
+          lizard -l python --csv src/gtfsrepair tools > lizard.csv || true
+          python measure/row02_summary.py lizard.csv >> out/02-ours.txt
       - name: row 7, the 8 recorded replies through our checks
         run: python measure/row07_ours.py measure/replies.json > out/07-ours.txt
       - name: row 3, three runs each

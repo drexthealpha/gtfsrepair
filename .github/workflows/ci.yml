@@ -55,6 +55,5 @@ jobs:
       - name: every command of the README
         run: |
           for file in docs_src/*.sh; do
-            [ "$file" = docs_src/deploy.sh ] && continue
             echo "::group::$file"; bash -e "$file"; echo "::endgroup::"
           done

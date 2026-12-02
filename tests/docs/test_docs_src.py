@@ -12,7 +12,6 @@ def test_readme_commands_are_files() -> None:
     files = {
         path.read_text(encoding="utf-8").strip()
         for path in (ROOT / "docs_src").glob("*.sh")
-        if path.name != "deploy.sh"
     }
     assert blocks == files
 

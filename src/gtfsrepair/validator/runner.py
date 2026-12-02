@@ -34,8 +34,9 @@ JAR_LOCK = threading.Lock()
 """Two validations of one job start together; one download serves both."""
 KILLED = 137
 OOM_TEXT = "java.lang.OutOfMemoryError"
-THREADS = min(os.cpu_count() or 2, 4)
-"""The validator's -t: the cores of the host, up to 4 (the box has 4 vCPU)."""
+THREADS = 2
+"""The validator's -t, as in the BEAT-rev7 command: 4 threads gave no gain in the controls of
+bench/results/line13-2026-12-02.json and leave less CPU for the rest of the job."""
 SMALL_FEED_BYTES = 10_000_000
 """Below this size the C1 compiler and serial GC win; above it the default compilers win.
 

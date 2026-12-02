@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,8 +49,18 @@ def clock(text: str) -> int | None:
         return None
 
 
+BLANK = re.compile(rb"(?:\A|\n)[ \t\r]*\n|\n[ \t\r]+\Z")
+"""A line with nothing in it, at the start, in the middle or at the end."""
+
+
 def count_records(path: Path) -> int:
-    """Count the records after the header as select reads them, without reading their cells."""
+    """Count the records after the header as select reads them, without reading their cells.
+
+    A file with no quote and no blank line is counted by its line ends alone.
+    """
+    data = path.read_bytes()
+    if b'"' not in data and not BLANK.search(data):
+        return max(data.count(b"\n") + (not data.endswith(b"\n")) - 1, 0) if data else 0
     header, found = False, 0
     with path.open("rb") as handle:
         for line in handle:

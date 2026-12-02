@@ -24,6 +24,7 @@ LARGE_SLOTS = 1
 SMALL_BYTES = 40_000_000
 BOX_BYTES = 320_000_000
 TICK_S = 0.25
+IDLE_S = 5.0
 # Anthropic's research lead prompt: never more than 20 subagents. Here: runners at once.
 MAX_RUNNERS = 20
 GONE = frozenset({JobStatus.QUEUED, JobStatus.RUNNING})
@@ -45,6 +46,7 @@ class Queue:
     dispatcher: Dispatcher | None = None
     workers: dict[str, subprocess.Popen[bytes]] = field(default_factory=dict)
     stopping: threading.Event = field(default_factory=threading.Event)
+    wake: threading.Event = field(default_factory=threading.Event)
 
     def start(self) -> None:
         """Run the scheduler in the background; jobs left running by a restart start again."""
@@ -58,9 +60,15 @@ class Queue:
     def stop(self) -> None:
         """Stop the scheduler; running workers are left to finish or resume."""
         self.stopping.set()
+        self.wake.set()
 
     def _loop(self) -> None:
-        while not self.stopping.wait(TICK_S):
+        """Tick while workers run; when idle, wait for a new job or the idle limit."""
+        while True:
+            self.wake.wait(TICK_S if self.workers else IDLE_S)
+            self.wake.clear()
+            if self.stopping.is_set():
+                return
             try:
                 self.tick()
             except (GtfsRepairError, OSError, sqlite3.Error) as exc:

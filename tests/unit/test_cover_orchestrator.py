@@ -410,6 +410,7 @@ def test_the_loop_logs_a_failed_tick(tmp_path: Path, monkeypatch: pytest.MonkeyP
         raise OSError
 
     monkeypatch.setattr(queue_module, "TICK_S", 0.001)
+    monkeypatch.setattr(queue_module, "IDLE_S", 0.001)
     monkeypatch.setattr(queue, "tick", tick)
     queue._loop()
     assert ticks == [1, 1]

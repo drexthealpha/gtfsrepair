@@ -372,6 +372,7 @@ def add_job(
     """Add a job; a feed too large for the box goes to a runner."""
     job_id = job_id or job_id_for(owner, "")
     service.db.add_job(job_id, owner, request, event="Waiting for a worker.")
+    service.queue.wake.set()
     if size == "runner":
         if not service.settings.can_dispatch:
             raise FeedTooLargeError(job_id)
@@ -388,6 +389,7 @@ def place(service: Service, job_id: str, url: str) -> None:
     request = service.db.job(job_id)["request"] | {"size": size}
     if size != "runner":
         service.db.set_job(job_id, request=json.dumps(request), place="box")
+        service.queue.wake.set()
         return
     service.db.set_job(job_id, request=json.dumps(request))
     if not service.settings.can_dispatch:

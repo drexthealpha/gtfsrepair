@@ -311,3 +311,12 @@ def test_records_are_counted_as_select_reads_them(tmp_path: Path) -> None:
     for path in (plain, quoted):
         assert count_records(path) == sum(1 for _ in select(path, ()))
     assert feed_counts(lambda _name: None) == FeedFacts(0, 0, 0, 0, {})
+
+
+def test_a_clean_file_is_counted_by_its_line_ends(tmp_path: Path) -> None:
+    for text in ("a,b\n1,2\n3,4\n", "a,b\r\n1,2\r\n3,4", "a,b\n"):
+        path = tmp_path / "t.txt"
+        path.write_bytes(text.encode())
+        assert count_records(path) == sum(1 for _ in select(path, ()))
+    (tmp_path / "e.txt").write_bytes(b"")
+    assert count_records(tmp_path / "e.txt") == 0

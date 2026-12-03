@@ -44,6 +44,12 @@ CONTROLS = {
     ),
     "alone, 2g heap, class archive": ("-Xmx2g", ARCHIVE),
     "alone, 2g heap, class archive, 4 threads": ("-Xmx2g", ARCHIVE, FOUR),
+    "alone, 2g heap set at start, class archive, parallel GC": (
+        "-Xms2g",
+        "-Xmx2g",
+        "-XX:+UseParallelGC",
+        ARCHIVE,
+    ),
 }
 """Controls, not results: the validator alone with the product's start options, one change each."""
 Row = dict[str, Any]

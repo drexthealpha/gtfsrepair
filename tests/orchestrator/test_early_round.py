@@ -255,3 +255,9 @@ def test_rounds_go_on_after_a_kept_early_round(tmp_path: Path) -> None:
     graph.run()
     assert "early repair(blocks)" in graph.nodes.ran
     assert "repair(duplicates)" in graph.nodes.ran
+
+
+def test_the_zip_written_in_the_early_round_is_the_one_delivered(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({BLOCK: 1}, {}))
+    graph.run()
+    assert graph.delivered["output.zip"] in graph.zipped.values()

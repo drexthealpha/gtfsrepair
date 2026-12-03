@@ -76,19 +76,24 @@ def verdict_of(before: dict[str, int], after: dict[str, int], changes: int) -> V
 def certify(
     job_id: str,
     blobs: BlobStore,
-    source: tuple[str, Progress],
+    source: tuple[str, Progress, str],
     reports: tuple[dict[str, Any], dict[str, Any]],
     found: tuple[list[ChangeRow], dict[str, dict[str, Any]]],
 ) -> NodeOutput:
-    """Write the three files, store them, and return their hashes."""
-    (input_zip, progress), (changes, checks) = source, found
+    """Write the three files, store them, and return their hashes.
+
+    `source` is the input zip, the files, and their stored output zip when it was written
+    already (else empty).
+    """
+    (input_zip, progress, ready), (changes, checks) = source, found
     before, after = reports[0]["errors"], reports[1]["errors"]
     open_codes = set(after)
     asked_for = [item for item in progress.decisions if item["notice_code"] in open_codes]
     with tempfile.TemporaryDirectory(dir=blobs.root) as work:
         folder = Path(work)
         feed = FeedState(blobs, progress.files)
-        out_zip = blobs.put(feed.write_zip(folder / "output.zip")) if changes else input_zip
+        written = ready or (blobs.put(feed.write_zip(folder / "output.zip")) if changes else "")
+        out_zip = written if changes else input_zip
         count = write_changes(folder / "changes.json", changes)
         citations = check_citations(folder / "changes.json")
         listed = blobs.put(folder / "changes.json")

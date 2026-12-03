@@ -126,6 +126,7 @@ class ValidatorLimits:
     seconds: int = int(TIMEOUT_S)
     threads: int = 2
     fast_start: bool = False
+    parallel_gc: bool = False
 
 
 def limits_for(zip_bytes: int) -> ValidatorLimits:
@@ -137,7 +138,7 @@ def limits_for(zip_bytes: int) -> ValidatorLimits:
     if zip_bytes < SMALL_FEED_BYTES:
         return ValidatorLimits("768m", threads=THREADS, fast_start=True)
     if zip_bytes < small:
-        return ValidatorLimits("2g", threads=THREADS)
+        return ValidatorLimits("2g", threads=THREADS, parallel_gc=True)
     if zip_bytes < national:
         return ValidatorLimits("3g")
     return ValidatorLimits("5g")
@@ -176,6 +177,8 @@ def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = Non
     out_dir.mkdir(parents=True, exist_ok=True)
     jar = jar_path()
     command = [java, f"-Xmx{limits.heap}", "-XX:-UseBASE64Intrinsics"]
+    if limits.parallel_gc:
+        command += ["-XX:+UseParallelGC", f"-Xms{limits.heap}"]
     command += [*start_options(jar, limits.fast_start), "-jar", str(jar)]
     command += ["-i", str(feed_zip), "-o", str(out_dir), "-t", str(limits.threads), "-svu"]
     log_file = out_dir / "validator.log"

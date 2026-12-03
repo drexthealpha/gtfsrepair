@@ -121,6 +121,8 @@ class Early:
     checked: NodeOutput = field(default_factory=lambda: NodeOutput({}))
     seconds: tuple[float, float, float] = (0.0, 0.0, 0.0)
     facts: dict[tuple[str, ...], FeedFacts] = field(default_factory=dict)
+    zipped: str = ""
+    """The output zip of round 1, written while the validator read it."""
 
 
 def run_validator(feed: FeedState, limits: ValidatorLimits) -> Report:
@@ -153,6 +155,7 @@ class Graph:
     delivered: dict[str, str] = field(default_factory=dict)
     original: dict[str, str] = field(default_factory=dict)
     known_facts: dict[tuple[str, ...], FeedFacts] = field(default_factory=dict)
+    zipped: dict[tuple[tuple[str, str], ...], str] = field(default_factory=dict)
 
     def run(self) -> JobResult:
         """Run every node and return the result."""
@@ -241,6 +244,15 @@ class Graph:
         if files == self.original:
             return FeedFacts(**profile["facts"])
         return self._facts(self.original)
+
+    def _zip_of(self, files: dict[str, str]) -> str:
+        """Write and store the zip of a feed version once; equal files give equal bytes."""
+        key = tuple(sorted(files.items()))
+        if key not in self.zipped:
+            with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
+                written = FeedState(self.blobs, files).write_zip(Path(work) / "output.zip")
+                self.zipped[key] = self.blobs.put(written)
+        return self.zipped[key]
 
     def _facts(self, files: dict[str, str]) -> FeedFacts:
         """Count a feed version once; the same four files give the same facts."""
@@ -358,6 +370,7 @@ class Graph:
         repaired = time.monotonic() - started
         checking = _background(partial(self._validate, early.progress.files, size))
         self._facts(early.progress.files)
+        early.zipped = self._zip_of(early.progress.files)
         early.facts = dict(self.known_facts)
         counted = time.monotonic() - started
         early.after = checking.result()
@@ -372,6 +385,8 @@ class Graph:
         """
         after = early.after.data
         self.known_facts.update(early.facts)
+        if early.zipped:
+            self.zipped[tuple(sorted(early.progress.files.items()))] = early.zipped
         if not all(CODES[name] & set(report["errors"]) for name in early.moved):
             return False
         if _worse(report, after) or _in_scope(after, report) >= _in_scope(report, report):
@@ -573,7 +588,7 @@ class Graph:
         return certify(
             self.job.job_id,
             self.blobs,
-            (feed_zip, progress),
+            (feed_zip, progress, self.zipped.get(tuple(sorted(progress.files.items())), "")),
             reports,
             (changes, checks),
         )

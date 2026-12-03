@@ -73,6 +73,8 @@ POLL_S = 0.2
 START = "fork" if sys.platform == "linux" else "spawn"
 """How the early process starts: a fork has the modules loaded already, a spawn imports them."""
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
+EARLY_WAIT_S = 120.0
+"""The longest the job waits for the early process once the input's report is in."""
 GUESS_BYTES = 2_000_000
 """Before the report is known, duplicates reads only files smaller than this."""
 SAY_S = 0.05
@@ -726,10 +728,15 @@ class EarlyProcess:
         self.final = (cast(Early | None, value),)
 
     def result(self, say: Callable[[str], None]) -> Early | None:
-        """Wait for the process. One that died found nothing: the rounds then run the same
-        families on the report, and any error they raise is the job's."""
+        """Wait for the process. One that died, or is still at work after EARLY_WAIT_S, found
+        nothing: the rounds then run the same families on the report, and any error they raise
+        is the job's."""
+        deadline = time.monotonic() + EARLY_WAIT_S
         while self.final is None:
-            if self.pipe.poll(POLL_S):
+            if time.monotonic() > deadline:
+                self.stop()
+                self.final = (None,)
+            elif self.pipe.poll(POLL_S):
                 self._read(say)
             elif not self.process.is_alive() and not self.pipe.poll():
                 self.final = (None,)

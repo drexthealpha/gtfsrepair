@@ -1,5 +1,6 @@
 """The one retry layer: what is retried, how long it waits, and what the user is told."""
 
+import socket
 from pathlib import Path
 
 import httpx
@@ -182,3 +183,14 @@ def test_a_private_address_written_out_is_refused_without_a_lookup() -> None:
     with pytest.raises(GtfsRepairError):
         require_address("ftp://example.com/a.zip")
     require_address("https://example.com/a.zip")
+
+
+def test_every_request_to_a_public_host_is_checked_and_sent(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GTFSREPAIR_ALLOW_PRIVATE", raising=False)
+    public = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.215.14", 443))]
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *_args, **_kw: public)
+    transport = httpx.MockTransport(lambda _request: httpx.Response(200, content=b"ok"))
+    with make_client(transport) as client:
+        assert client.get("https://feeds.example/feed.zip").content == b"ok"

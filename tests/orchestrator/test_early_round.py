@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import multiprocessing
+import os
 import sqlite3
+from concurrent.futures import Future
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -166,3 +169,88 @@ def test_before_the_report_duplicates_reads_only_small_files(
     monkeypatch.setattr(graph_module, "GUESS_BYTES", 1)
     assert "duplicates" not in graph._early(progress, lambda: None).moved
     assert "duplicates" in graph._early(progress, lambda: frozenset({"duplicate_key"})).moved
+
+
+def test_a_stopped_early_process_ends(tmp_path: Path) -> None:
+    blobs = BlobStore(tmp_path / "blobs")
+    feed = FeedState.unpack(make_feed(tmp_path / "feed.zip", **OVERLAP), blobs)
+    ahead = graph_module.EarlyProcess(blobs.root, Progress(files=feed.files), 1)
+    ahead.stop()
+    assert not ahead.process.is_alive()
+
+
+def test_an_early_process_past_its_time_found_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    blobs = BlobStore(tmp_path / "blobs")
+    feed = FeedState.unpack(make_feed(tmp_path / "feed.zip", **OVERLAP), blobs)
+    monkeypatch.setattr(graph_module, "EARLY_WAIT_S", -1.0)
+    ahead = graph_module.EarlyProcess(blobs.root, Progress(files=feed.files), 1)
+    assert ahead.result(lambda _text: None) is None
+    assert not ahead.process.is_alive()
+
+
+class Ended:
+    """A process that has ended."""
+
+    def is_alive(self) -> bool:
+        return False
+
+    def join(self) -> None:
+        """Nothing to wait for."""
+
+
+def quiet_process(sent: list[object]) -> graph_module.EarlyProcess:
+    """An EarlyProcess whose process has ended, with these messages waiting on its pipe."""
+    ahead = object.__new__(graph_module.EarlyProcess)
+    ahead.final = None
+    ahead.pipe, writer = multiprocessing.Pipe(duplex=False)
+    for message in sent:
+        writer.send(message)
+    ahead.process = cast(Any, Ended())
+    ahead.writer = writer  # type: ignore[attr-defined]  # keeps the pipe open: no end of file
+    return ahead
+
+
+def test_an_empty_line_is_not_said_and_an_ended_process_found_nothing() -> None:
+    said: list[str] = []
+    ahead = quiet_process([("found", "")])
+    ahead.heard(said.append)
+    assert ahead.result(said.append) is None
+    assert said == []
+
+
+def test_a_thread_line_that_is_empty_is_not_said() -> None:
+    said: list[str] = []
+    graph_module.EarlyThread(Future(), [""]).heard(said.append)
+    assert said == []
+
+
+def test_no_change_rows_say_nothing(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({}, {}))
+    feed = FeedState.unpack(make_feed(tmp_path / "f.zip", **OVERLAP), graph.blobs)
+    assert graph._first_found(graph_module.Early([], Progress(files=feed.files), [])) == ""
+
+
+def test_the_early_child_hears_the_codes_and_sends_its_line_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("nice", "setpgrp"):
+        monkeypatch.setattr(os, name, lambda *_args: None, raising=False)
+    blobs = BlobStore(tmp_path / "blobs")
+    feed = FeedState.unpack(make_feed(tmp_path / "feed.zip", **OVERLAP), blobs)
+    reader, pipe = multiprocessing.Pipe(duplex=False)
+    inbox, outbox = multiprocessing.Pipe(duplex=False)
+    outbox.send(frozenset({BLOCK}))
+    progress = Progress(files=feed.files)
+    graph_module._early_child(pipe, inbox, str(blobs.root), progress.to_json(), 1)
+    kind, text = reader.recv()
+    assert (kind, text.endswith(f"({BLOCK})")) == ("found", True)
+    assert reader.recv()[0] == "done"
+
+
+def test_rounds_go_on_after_a_kept_early_round(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({BLOCK: 1, "duplicate_key": 1}, {"duplicate_key": 1}))
+    graph.run()
+    assert "early repair(blocks)" in graph.nodes.ran
+    assert "repair(duplicates)" in graph.nodes.ran

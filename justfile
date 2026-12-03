@@ -19,7 +19,7 @@ fmt:
 
 # all Python tests with coverage; the gate is FastAPI's: coverage report --fail-under=100
 test:
-    pytest --cov --cov-report=xml --junitxml=junit.xml
+    pytest --cov --cov-report=xml --junitxml=junit.xml -o faulthandler_timeout=120
     coverage report --fail-under=100 --show-missing --skip-covered
 
 # the invariant tests, one PASS line per test

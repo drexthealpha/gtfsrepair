@@ -238,3 +238,12 @@ def test_only_reference_sentences_are_offered_to_quote() -> None:
     assert [item["text"] for item in problem["notice"]] == [
         "Trips with the same block id have overlapping stop times."
     ]
+
+
+def test_a_field_description_and_a_short_whole_sentence_are_on_the_page() -> None:
+    assert on_reference_page("Translated value.")
+    assert not on_reference_page("Translation of the text.")
+    assert on_reference_page("Identifies a route.")
+    assert not on_reference_page("Identifies a")
+    assert not on_reference_page("")
+    assert not on_reference_page("Duplicated entity.")

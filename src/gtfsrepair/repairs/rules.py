@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -30,11 +31,36 @@ def sections() -> dict[str, Any]:
 
 
 def on_reference_page(quote: str) -> bool:
-    """Say whether a quote of 20 or more characters is on the GTFS reference page."""
+    """Say whether a quote is on the GTFS reference page: its prose or its field tables.
+
+    A quote of 20 or more characters may be any part of the page; a shorter one must be one
+    whole sentence of it, such as the description of a field.
+    """
     words = " ".join(quote.split())
-    if len(words) < MIN_QUOTE:
+    if not words:
         return False
-    return any(words in " ".join(item["text"].split()) for item in sections().values())
+    texts = _page_texts()
+    if len(words) >= MIN_QUOTE:
+        return any(words in text for text in texts)
+    return words in _page_sentences()
+
+
+@cache
+def _page_texts() -> tuple[str, ...]:
+    """The prose of every section and the description of every field, spaces made single."""
+    found = []
+    for section in sections().values():
+        found.append(" ".join(section["text"].split()))
+        found += [" ".join(row["text"].split()) for row in section.get("fields", {}).values()]
+    return tuple(text for text in found if text)
+
+
+@cache
+def _page_sentences() -> frozenset[str]:
+    """Every sentence of the page texts, ended by a full stop."""
+    return frozenset(
+        part.strip() for text in _page_texts() for part in re.split(r"(?<=\.)\s+", text)
+    )
 
 
 def notices() -> dict[str, Any]:

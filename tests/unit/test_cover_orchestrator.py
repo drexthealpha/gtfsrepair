@@ -713,3 +713,17 @@ def test_a_host_with_no_worker_slots_queues_jobs_without_reading_them(
     queue.tick()
     assert queue.workers == {}
     assert db.job("j_wait")["status"] == JobStatus.QUEUED
+
+
+def test_the_log_is_folded_at_most_once_a_second(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    queue, db, _ = make_queue(tmp_path)
+    folds: list[int] = []
+    monkeypatch.setattr(db, "fold_log", lambda: folds.append(1))
+    queue.start()
+    for _ in range(5):
+        queue.wake.set()
+        threading.Event().wait(0.05)
+    queue.stop()
+    assert len(folds) == 1

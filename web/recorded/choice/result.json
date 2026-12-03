@@ -1,5 +1,5 @@
 {
-  "job_id": "j_76bfefd82b11",
+  "job_id": "j_6e3214418e5d",
   "status": "done",
   "verdict": "repaired",
   "errors_before": {
@@ -13,10 +13,10 @@
   "changes": 2,
   "agency_decisions": 0,
   "error": null,
-  "seconds": 13.2,
+  "seconds": 10.8,
   "explanations": {
-    "c1": "stop_lat was 0, a point near the origin that fails the required-location rule for stops. It is now 50.952636, taken from stop 1702, which has the same name and is its opposite-direction stop.",
-    "c2": "stop_lon was 0, a point near the origin that fails the required-location rule for stops. It is now 2.204897, taken from stop 1702, which has the same name and is its opposite-direction stop."
+    "c1": "The stop_lat was 0, which is a placeholder that falls under the point_near_origin rule requiring real coordinates for stops. It is now 50.952636, taken from stop 1702, which has the same name and is likely the paired stop for the opposite direction, so the position is nearby but interpolated rather than surveyed.",
+    "c2": "The stop_lon was 0, which is a placeholder that falls under the point_near_origin rule requiring real coordinates for stops. It is now 2.204897, taken from stop 1702, which has the same name and is likely the paired stop for the opposite direction, so the position is nearby but interpolated rather than surveyed."
   },
   "nodes_run": 13,
   "nodes_skipped": 0

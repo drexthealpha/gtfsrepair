@@ -1,6 +1,6 @@
 {
  "mode": "walk",
- "seconds": 13.0,
+ "seconds": 10.96,
  "tasks": 3,
  "url": "https://special-space-umbrella-jj59rwvwv4g63p6-8080.app.github.dev/",
  "uncut": true,
@@ -10,40 +10,40 @@
  "mismatches": 0,
  "numbers": 6,
  "video": "video/walkthrough-live.mp4",
- "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/47108095361",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/47124504962",
  "steps": [
   {
    "feed": "Lons",
-   "first_output_s": 0.99,
+   "first_output_s": 0.87,
    "first_output": "errors before",
-   "verdict_s": 1.52,
+   "verdict_s": 1.39,
    "before": "1,381",
    "after": "0",
    "trips": "80 of 80 trips kept \u00b7 1,461 changes",
-   "footer": "commit 40f1fb9 \u00b7 local \u00b7 gtfs-validator 9.0.0 \u00b7 JAR 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350",
-   "starts_at_s": 1.52
+   "footer": "commit fd55bf3 \u00b7 local \u00b7 gtfs-validator 9.0.0 \u00b7 JAR 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350",
+   "starts_at_s": 0.65
   },
   {
    "feed": "Big Blue Bus",
-   "first_output_s": 1.42,
+   "first_output_s": 0.94,
    "first_output": "17 cited changes, first fare_rules.txt row 19 (duplicate_key)",
-   "verdict_s": 2.51,
+   "verdict_s": 2.1,
    "before": "17",
    "after": "0",
    "trips": "3,277 of 3,277 trips kept \u00b7 17 changes",
-   "footer": "commit 40f1fb9 \u00b7 local \u00b7 gtfs-validator 9.0.0 \u00b7 JAR 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350",
-   "starts_at_s": 4.78
+   "footer": "commit fd55bf3 \u00b7 local \u00b7 gtfs-validator 9.0.0 \u00b7 JAR 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350",
+   "starts_at_s": 3.75
   },
   {
    "feed": "Dk Bus",
-   "first_output_s": 1.95,
+   "first_output_s": 1.7,
    "first_output": "errors before",
-   "verdict_s": 2.48,
+   "verdict_s": 2.26,
    "before": "1",
    "after": "1",
    "trips": "6,851 of 6,851 trips kept \u00b7 0 changes",
-   "footer": "commit 40f1fb9 \u00b7 local \u00b7 gtfs-validator 9.0.0 \u00b7 JAR 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350",
-   "starts_at_s": 9.02
+   "footer": "commit fd55bf3 \u00b7 local \u00b7 gtfs-validator 9.0.0 \u00b7 JAR 80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350",
+   "starts_at_s": 7.51
   }
  ]
 }

@@ -1,4 +1,4 @@
-start 2026-12-03T12:34:09Z
+start 2026-12-03T14:19:45Z
 not retrying
-{"case": "cstall", "outcome": "UpstreamTimeoutError", "seconds": 600.12, "message_shown": "An outside service took too long to answer. Try again in a few minutes. Wait a few minutes, then send the same request with the same Idempotency-Key."}
-end 2026-12-03T12:44:11Z
+{"case": "cstall", "outcome": "UpstreamTimeoutError", "seconds": 600.13, "message_shown": "An outside service took too long to answer. Try again in a few minutes. Wait a few minutes, then send the same request with the same Idempotency-Key."}
+end 2026-12-03T14:29:47Z

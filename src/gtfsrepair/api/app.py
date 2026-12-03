@@ -284,9 +284,7 @@ def _version(service: Service) -> dict[str, Any]:
 
 def _add_create(app: FastAPI, service: Service) -> None:
     @app.post("/api/jobs", status_code=202)
-    async def create(
-        request: Request, background: BackgroundTasks, fault: str = ""
-    ) -> dict[str, str]:
+    async def create(request: Request, background: BackgroundTasks, fault: str = "") -> Response:
         key = request.headers.get("idempotency-key", "")
         if not key or len(key) > MAX_KEY:
             raise KeyRequiredError
@@ -309,18 +307,22 @@ def _add_create(app: FastAPI, service: Service) -> None:
         if service.db.rows("SELECT 1 FROM jobs WHERE job_id = ?", job_id):
             if service.db.job(job_id)["request"].get("body_sha256") != digest:
                 raise KeyReusedError(job_id)
-            return {"job_id": job_id, "url": f"/jobs/{job_id}"}
-        service.limits.take(owner)
+            return JSONResponse({"job_id": job_id, "url": f"/jobs/{job_id}"}, ACCEPTED)
+        counted = service.limits.take(owner)
         check_fault(job)
         require_address(job.feed_url)
         request_body = job.model_dump() | {"body_sha256": digest}
         known = SIZES.get(job.feed_url)
         if known is not None and time.monotonic() - known[0] <= SIZE_TTL_S:
             size = size_class(known[1])
-            return add_job(service, owner, request_body | {"size": size}, size, job_id)
+            made = add_job(service, owner, request_body | {"size": size}, size, job_id)
+            return JSONResponse(made, ACCEPTED, headers=counted)
         service.db.add_job(job_id, owner, request_body, SIZING, "Waiting for a worker.")
         background.add_task(place, service, job_id, job.feed_url)
-        return {"job_id": job_id, "url": f"/jobs/{job_id}"}
+        url = f"/jobs/{job_id}"
+        return JSONResponse(
+            {"job_id": job_id, "url": url}, ACCEPTED, headers=counted, background=background
+        )
 
 
 def _add_jobs(app: FastAPI, service: Service) -> None:
@@ -600,6 +602,7 @@ def _home_page(web: Path, version: dict[str, Any]) -> str:
     )
 
 
+ACCEPTED = 202
 WAIT_S = 10.0
 """The longest a request for new job lines is held."""
 WAIT_STEP_S = 0.05

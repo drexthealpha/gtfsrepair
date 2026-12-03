@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -51,16 +51,13 @@ class RateLimit:
 
     def headers(self, owner: str) -> dict[str, str]:
         """Return the X-RateLimit headers of the window with the least left."""
-        windows = self.state(owner).values()
-        window = min(windows, key=lambda item: (item["remaining"], -item["limit"]))
-        return {
-            "X-RateLimit-Limit": str(window["limit"]),
-            "X-RateLimit-Remaining": str(window["remaining"]),
-            "X-RateLimit-Reset": str(window["reset"]),
-        }
+        return _headers(self.state(owner).values())
 
-    def take(self, owner: str) -> None:
-        """Count one request, or refuse it with the headers of the window that is full."""
+    def take(self, owner: str) -> dict[str, str]:
+        """Count one request, or refuse it with the headers of the window that is full.
+
+        Returns the X-RateLimit headers as they stand once this request is counted.
+        """
         state = self.state(owner)
         for name, window in state.items():
             if window["remaining"] == 0:
@@ -74,4 +71,26 @@ class RateLimit:
                         "retry-after": str(wait),
                     },
                 )
-        self._times(owner, self.clock()).append(self.clock())
+        now = self.clock()
+        self._times(owner, now).append(now)
+        after = {
+            name: {
+                "limit": window["limit"],
+                "remaining": max(window["remaining"] - 1, 0),
+                "reset": window["reset"]
+                if window["used"]
+                else int((now + WINDOWS[name][0]) * 1000),
+            }
+            for name, window in state.items()
+        }
+        return _headers(after.values())
+
+
+def _headers(windows: Iterable[dict[str, Any]]) -> dict[str, str]:
+    """The X-RateLimit headers of the window with the least left."""
+    window = min(windows, key=lambda item: (item["remaining"], -item["limit"]))
+    return {
+        "X-RateLimit-Limit": str(window["limit"]),
+        "X-RateLimit-Remaining": str(window["remaining"]),
+        "X-RateLimit-Reset": str(window["reset"]),
+    }

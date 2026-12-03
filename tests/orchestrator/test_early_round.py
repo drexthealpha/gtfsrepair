@@ -274,3 +274,12 @@ def test_a_stop_past_its_shape_waits_for_the_report(tmp_path: Path) -> None:
     assert "stop_distances" not in graph._early(progress, lambda: None).moved
     exceeds = frozenset({"trip_distance_exceeds_shape_distance"})
     assert "stop_distances" in graph._early(progress, lambda: exceeds).moved
+
+
+def test_after_a_change_the_early_round_guesses_no_more(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({}, {}))
+    feed = FeedState.unpack(make_feed(tmp_path / "b.zip", **BROKEN), graph.blobs)
+    progress = Progress(files=feed.files)
+    assert graph._early(progress, lambda: None).moved == ["duplicates"]
+    both = frozenset({"duplicate_key", "decreasing_or_equal_stop_time_distance"})
+    assert graph._early(progress, lambda: both).moved == ["duplicates", "stop_distances"]

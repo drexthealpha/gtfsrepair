@@ -324,8 +324,9 @@ class Graph:
     def _early(self, progress: Progress, told: Told = lambda: None) -> Early:
         """Run the early families on the input, each on the last one's output.
 
-        A family runs when its column is there and, once the input's report is known, only when
-        the report holds one of its codes.
+        A family runs when its column is there. Once the input's report is known, it runs only
+        when the report holds one of its codes; before that it runs only while no family has
+        changed the feed, so a found change is validated at once rather than after more guesses.
         """
         steps: list[tuple[str, NodeOutput, NodeOutput]] = []
         current, moved = progress, []
@@ -333,7 +334,7 @@ class Graph:
             file, column = NEEDS.get(name, ("", ""))
             feed = FeedState(self.blobs, current.files)
             known = told()
-            wanted = known is None or bool(CODES[name] & known)
+            wanted = not moved if known is None else bool(CODES[name] & known)
             if wanted and (not file or column in feed.header(file)):
                 found = self._early_repair(name, current.files, sure=known is not None)
             else:

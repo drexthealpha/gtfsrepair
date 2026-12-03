@@ -162,3 +162,16 @@ class NodeRunner:
         """Add one line to the job page; a skipped node said its line before."""
         if node not in self.skipped or node in self.ran:
             self.ledger.event(self.job_id, node, text)
+
+
+def stop_after_first_repair(nodes: NodeRunner, stop: Callable[[], None]) -> None:
+    """Fault switch kill_mid_job: call `stop` after the first repair node of round 1, found early
+    or in the rounds, as a kill of the worker would stop the job there."""
+
+    def after(number: int, node: str) -> None:
+        if number == 1 and node.startswith(("repair(", "early repair(")):
+            changes = "finished steps are kept; press Resume"
+            nodes.say(node, f"Worker stopped at round {number}, node {node}; {changes}")
+            stop()
+
+    nodes.after_node = after

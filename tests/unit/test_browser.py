@@ -77,3 +77,14 @@ def test_a_tab_job_replays_from_a_checkpoint_id(tmp_path: Path) -> None:
     rows = page["trace"]["nodes"]  # type: ignore[index]
     assert all(row["runs"] == 1 for row in rows)
     assert {row["node"] for row in rows} >= {"fetch", "validate", "deliver"}
+
+
+def test_the_kill_fault_stops_a_tab_job_once_and_it_resumes(tmp_path: Path) -> None:
+    job = BrowserJob(str(tmp_path / "root"), "j_tab")
+    job.create(str(make_feed(tmp_path / "feed.zip", **BROKEN)), "feed.zip", "kill_mid_job")
+    stopped = play(job, tmp_path)
+    assert stopped["want"] == "killed"
+    assert stopped["job"]["status"] == "killed"  # type: ignore[index]
+    done = play(job, tmp_path)
+    assert done["want"] == "done"
+    assert done["job"]["result"]["verdict"] == "repaired"  # type: ignore[index]

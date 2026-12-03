@@ -19,7 +19,7 @@ from gtfsrepair.agent.factory import make_chooser
 from gtfsrepair.config import Settings
 from gtfsrepair.errors import GtfsRepairError, JobKilledError, ValidatorOutOfMemoryError
 from gtfsrepair.jsonlog import setup_logging
-from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner
+from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner, stop_after_first_repair
 from gtfsrepair.orchestrator.graph import Graph, JobInput
 from gtfsrepair.orchestrator.queue import Queue
 from gtfsrepair.orchestrator.remote import HttpLedger
@@ -40,16 +40,8 @@ def keep_lease(db: Database, job_id: str, owner: str, stop: threading.Event) -> 
 
 
 def kill_after(nodes: NodeRunner) -> None:
-    """Fault switch kill_mid_job: stop this process after the first repair node of round 1,
-    found early or in the rounds."""
-
-    def after(number: int, node: str) -> None:
-        if number == 1 and node.startswith(("repair(", "early repair(")):
-            changes = "finished steps are kept; press Resume"
-            nodes.say(node, f"Worker stopped at round {number}, node {node}; {changes}")
-            os._exit(KILLED_EXIT)
-
-    nodes.after_node = after
+    """Fault switch kill_mid_job: end this process after the first repair node of round 1."""
+    stop_after_first_repair(nodes, lambda: os._exit(KILLED_EXIT))
 
 
 def run_box_job(job_id: str, settings: Settings) -> int:

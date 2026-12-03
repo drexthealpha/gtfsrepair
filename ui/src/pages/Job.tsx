@@ -304,6 +304,7 @@ export default function Job() {
     const drawTab = (page: any) => {
       log(page.events);
       draw(page.job);
+      if (page.job.status === "killed") setTabResume(true);
       if (page.want !== "done" && page.job.status !== "done") return;
       say("");
       held = page.changes ?? [];

@@ -17,7 +17,7 @@ from gtfsrepair.agent.caller import Caller, CassetteCaller, FaultCaller
 from gtfsrepair.agent.claude import SONNET, ClaudeChooser
 from gtfsrepair.agent.spend import Caps, SpendLedger
 from gtfsrepair.errors import GtfsRepairError
-from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner
+from gtfsrepair.orchestrator.checkpoint import LocalLedger, NodeRunner, stop_after_first_repair
 from gtfsrepair.orchestrator.graph import Graph, JobInput
 from gtfsrepair.protocol import JobStatus
 from gtfsrepair.repairs.changes import expand, read_changes
@@ -38,6 +38,14 @@ class NeedsReportError(Exception):
         super().__init__(key)
         self.key = key
         self.path = path
+
+
+class TabStoppedError(Exception):
+    """The fault kill_mid_job stopped the job in the tab, where a killed worker would stop."""
+
+
+def _stop() -> None:
+    raise TabStoppedError
 
 
 class BrowserJob:
@@ -94,12 +102,19 @@ class BrowserJob:
         nodes = NodeRunner(self.job_id, LocalLedger(self.db, self.blobs), self.blobs)
         nodes.owns_job = lambda: self.db.lease_owner(self.job_id) == OWNER
         start = JobInput(self.job_id, upload_sha256=job["request"]["upload"])
-        chooser = self._chooser(job["request"].get("fault", ""))
-        graph = Graph(start, nodes, self.blobs, chooser, self._check)
+        fault = job["request"].get("fault", "")
+        stopped = self.root / "stopped"
+        if fault == "kill_mid_job" and not stopped.exists():
+            stop_after_first_repair(nodes, _stop)
+        graph = Graph(start, nodes, self.blobs, self._chooser(fault), self._check)
         try:
             result = graph.run()
         except NeedsReportError as need:
             return self._page("validate", key=need.key, zip=str(need.path))
+        except TabStoppedError:
+            stopped.touch()
+            self.db.set_job(self.job_id, status=JobStatus.KILLED)
+            return self._page("killed")
         except GtfsRepairError as exc:
             self.db.add_event(self.job_id, "error", exc.user_message)
             self.db.set_job(self.job_id, status=JobStatus.FAILED, result=json.dumps(exc.as_dict()))

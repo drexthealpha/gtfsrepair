@@ -47,17 +47,24 @@ def prompt(name: str) -> str:
     raise FileNotFoundError(name)
 
 
-def choose_request(case: dict[str, Any], model: str) -> dict[str, Any]:
-    """Build the request for one case. Feed text appears only inside the JSON."""
+def choose_request(
+    case: dict[str, Any], model: str, *, notice_apart: bool = True
+) -> dict[str, Any]:
+    """Build the request for one case. Feed text appears only inside the JSON.
+
+    The validator's notice goes apart from the reference sentences the reply may quote; with
+    notice_apart False, as the baselines of the eval were recorded, it leads the rules.
+    """
     candidates = [
         {"choice": at, "label": item["label"], "evidence": item["evidence"]}
         for at, item in enumerate(case["candidates"])
     ]
     found = lookup_rule(case["notice_code"], case["first"]["file"], case["column"])
+    notice = [item for item in found if not item["url"].startswith(REFERENCE)]
+    parts = {"notice": notice, "rules": [item for item in found if item not in notice]}
     problem = {
         "notice_code": case["notice_code"],
-        "notice": [item for item in found if not item["url"].startswith(REFERENCE)],
-        "rules": [item for item in found if item["url"].startswith(REFERENCE)],
+        **(parts if notice_apart else {"rules": found}),
         "question": case["question"],
         "file": case["first"]["file"],
         "field": case["column"],

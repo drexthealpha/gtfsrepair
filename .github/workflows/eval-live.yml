@@ -31,7 +31,7 @@ jobs:
           RUNS: ${{ inputs.runs }}
         run: |
           python -m eval.run --record --out out/choices.json
-          python -m eval.run --live --runs "$RUNS" --only-product --out out/choices-live.json
+          if [ "$RUNS" != 0 ]; then python -m eval.run --live --runs "$RUNS" --only-product --out out/choices-live.json; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

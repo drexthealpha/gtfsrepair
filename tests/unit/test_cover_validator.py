@@ -295,12 +295,14 @@ def test_an_empty_edit_keeps_the_file(tmp_path: Path) -> None:
     assert (folder / "x.txt").read_bytes() == b"a\n1\n"
 
 
-def test_a_feed_between_20_and_40_mb_starts_the_jvm_as_usual(
+def test_a_feed_between_10_and_40_mb_gets_parallel_gc_and_its_heap_at_start(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("GTFSREPAIR_HEAP", raising=False)
-    assert limits_for(30_000_000) == ValidatorLimits("2g", threads=runner.THREADS)
+    limits = limits_for(30_000_000)
+    assert limits == ValidatorLimits("2g", threads=runner.THREADS, parallel_gc=True)
     assert limits_for(1_000_000).fast_start
+    assert not limits_for(1_000_000).parallel_gc
 
 
 def test_records_are_counted_as_select_reads_them(tmp_path: Path) -> None:
@@ -359,3 +361,22 @@ def test_the_jar_is_hashed_once_until_it_is_written_again(
     with pytest.raises(ValidatorFailedError):
         runner.jar_path()
     assert len(hashed) == 2
+
+
+def test_parallel_gc_starts_the_jvm_with_its_heap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[list[str]] = []
+
+    def fake(command: list[str], **_kw: object) -> subprocess.CompletedProcess[bytes]:
+        seen.append(command)
+        raise subprocess.TimeoutExpired(command, 1)
+
+    monkeypatch.setattr(subprocess, "run", fake)
+    monkeypatch.setattr(runner, "jar_path", lambda: tmp_path / "validator.jar")
+    monkeypatch.setattr(shutil, "which", lambda _name: "java")
+    with pytest.raises(ValidatorTimeoutError):
+        runner.validate(
+            tmp_path / "feed.zip", tmp_path / "out", ValidatorLimits("2g", parallel_gc=True)
+        )
+    assert {"-XX:+UseParallelGC", "-Xms2g", "-Xmx2g"} <= set(seen[0])

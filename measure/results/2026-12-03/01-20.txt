@@ -34,4 +34,4 @@ tests/invariants/test_service_hours.py ..                                [ 80%]
 tests/invariants/test_single_owner.py ...                                [ 87%]
 tests/invariants/test_verdict.py ......                                  [100%]
 
-============================== 47 passed in 6.68s ==============================
+============================== 47 passed in 4.83s ==============================

@@ -1,8 +1,8 @@
 {
- "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/47106150638",
+ "run": "https://github.com/drexthealpha/gtfsrepair/actions/runs/47134106123",
  "coverage": 100.0,
- "tests": 465,
- "tests_passed": 465,
+ "tests": 468,
+ "tests_passed": 468,
  "invariant_tests": 47,
  "invariant_tests_passed": 47,
  "docs_tests": 19,
@@ -105,12 +105,12 @@
    5
   ],
   "tests/unit/test_cover_api.py": [
-   31,
-   31
+   32,
+   32
   ],
   "tests/unit/test_cover_orchestrator.py": [
-   38,
-   38
+   39,
+   39
   ],
   "tests/unit/test_cover_repairs.py": [
    49,
@@ -145,12 +145,12 @@
    17
   ],
   "tests/unit/test_warm.py": [
-   11,
-   11
+   12,
+   12
   ]
  },
  "docs_files": 4,
  "docs_files_run": 4,
- "docs_job": "https://github.com/drexthealpha/gtfsrepair/actions/runs/47106150638/job/144252397430",
- "commit": "40f1fb9"
+ "docs_job": "https://github.com/drexthealpha/gtfsrepair/actions/runs/47134106123/job/144351398797",
+ "commit": "92586e2"
 }

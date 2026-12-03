@@ -1,2 +1,2 @@
-run: https://github.com/drexthealpha/gtfsrepair/actions/runs/47125328109
-commit: fd55bf381eac36308239a81cd278a3f524a07659
+run: https://github.com/drexthealpha/gtfsrepair/actions/runs/47134622603
+commit: 92586e292fe70cd3f530b556105d00a5c732b0ab

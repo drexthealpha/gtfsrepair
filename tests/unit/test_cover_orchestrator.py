@@ -727,3 +727,29 @@ def test_the_log_is_folded_at_most_once_a_second(
         threading.Event().wait(0.05)
     queue.stop()
     assert len(folds) == 1
+
+
+def test_the_kill_fault_stops_after_a_repair_found_early_or_in_the_rounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Nodes:
+        after_node: Any = None
+
+        def __init__(self) -> None:
+            self.said: list[str] = []
+
+        def say(self, node: str, text: str) -> None:
+            self.said.append(f"{node}: {text}")
+
+    def stop(code: int) -> None:
+        raise SystemExit(code)
+
+    monkeypatch.setattr(os, "_exit", stop)
+    nodes = Nodes()
+    worker.kill_after(cast("NodeRunner", nodes))
+    nodes.after_node(1, "fetch")
+    nodes.after_node(2, "repair(blocks)")
+    for node in ("early repair(duplicates)", "repair(blocks)"):
+        with pytest.raises(SystemExit):
+            nodes.after_node(1, node)
+    assert len(nodes.said) == 2

@@ -40,10 +40,11 @@ def keep_lease(db: Database, job_id: str, owner: str, stop: threading.Event) -> 
 
 
 def kill_after(nodes: NodeRunner) -> None:
-    """Fault switch kill_mid_job: stop this process after the first repair node of round 1."""
+    """Fault switch kill_mid_job: stop this process after the first repair node of round 1,
+    found early or in the rounds."""
 
     def after(number: int, node: str) -> None:
-        if number == 1 and node.startswith("repair("):
+        if number == 1 and node.startswith(("repair(", "early repair(")):
             changes = "finished steps are kept; press Resume"
             nodes.say(node, f"Worker stopped at round {number}, node {node}; {changes}")
             os._exit(KILLED_EXIT)

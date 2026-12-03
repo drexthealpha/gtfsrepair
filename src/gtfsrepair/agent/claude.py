@@ -25,7 +25,7 @@ from gtfsrepair.http.client import RetryLog, call_with_retries
 from gtfsrepair.orchestrator.checkpoint import Usage
 from gtfsrepair.orchestrator.refine import Answer
 from gtfsrepair.protocol import ChooseCandidate, ExplainChange
-from gtfsrepair.repairs.rules import lookup_rule, on_reference_page
+from gtfsrepair.repairs.rules import REFERENCE, lookup_rule, on_reference_page
 
 log = logging.getLogger(__name__)
 SONNET = "claude-sonnet-5-5"
@@ -53,9 +53,11 @@ def choose_request(case: dict[str, Any], model: str) -> dict[str, Any]:
         {"choice": at, "label": item["label"], "evidence": item["evidence"]}
         for at, item in enumerate(case["candidates"])
     ]
+    found = lookup_rule(case["notice_code"], case["first"]["file"], case["column"])
     problem = {
         "notice_code": case["notice_code"],
-        "rules": lookup_rule(case["notice_code"], case["first"]["file"], case["column"]),
+        "notice": [item for item in found if not item["url"].startswith(REFERENCE)],
+        "rules": [item for item in found if item["url"].startswith(REFERENCE)],
         "question": case["question"],
         "file": case["first"]["file"],
         "field": case["column"],

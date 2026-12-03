@@ -1,5 +1,6 @@
 """Claude's replies are checked, failures become agency decisions, and the caps hold."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from gtfsrepair.agent.factory import make_chooser
 from gtfsrepair.agent.nokey import NoKeyChooser
 from gtfsrepair.agent.spend import Caps, SpendLedger, price
 from gtfsrepair.errors import ModelReplyInvalidError, SpendCapReachedError
-from gtfsrepair.repairs.rules import on_reference_page
+from gtfsrepair.repairs.rules import REFERENCE, on_reference_page
 from gtfsrepair.store.db import Database
 
 CASE: dict[str, Any] = {
@@ -228,3 +229,12 @@ def test_a_rule_quote_must_be_a_real_sentence_of_the_reference() -> None:
     assert on_reference_page(QUOTE)
     assert not on_reference_page("Identifies a")
     assert not on_reference_page("The default rider category must be the cheapest one.")
+
+
+def test_only_reference_sentences_are_offered_to_quote() -> None:
+    problem = json.loads(choose_request(CASE, SONNET)["messages"][0]["content"])
+    assert problem["rules"]
+    assert all(item["url"].startswith(REFERENCE) for item in problem["rules"])
+    assert [item["text"] for item in problem["notice"]] == [
+        "Trips with the same block id have overlapping stop times."
+    ]

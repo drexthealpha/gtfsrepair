@@ -246,13 +246,10 @@ class Graph:
         return self._facts(self.original)
 
     def _zip_of(self, files: dict[str, str]) -> str:
-        """Write and store the zip of a feed version once; equal files give equal bytes."""
-        key = tuple(sorted(files.items()))
-        if key not in self.zipped:
-            with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
-                written = FeedState(self.blobs, files).write_zip(Path(work) / "output.zip")
-                self.zipped[key] = self.blobs.put(written)
-        return self.zipped[key]
+        """Write and store the zip of a feed version; equal files give equal bytes."""
+        with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
+            written = FeedState(self.blobs, files).write_zip(Path(work) / "output.zip")
+            return self.blobs.put(written)
 
     def _facts(self, files: dict[str, str]) -> FeedFacts:
         """Count a feed version once; the same four files give the same facts."""
@@ -385,8 +382,7 @@ class Graph:
         """
         after = early.after.data
         self.known_facts.update(early.facts)
-        if early.zipped:
-            self.zipped[tuple(sorted(early.progress.files.items()))] = early.zipped
+        self.zipped[tuple(sorted(early.progress.files.items()))] = early.zipped
         if not all(CODES[name] & set(report["errors"]) for name in early.moved):
             return False
         if _worse(report, after) or _in_scope(after, report) >= _in_scope(report, report):

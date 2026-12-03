@@ -42,7 +42,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CLAUDE_MONTHLY_CAP_USD: ${{ vars.CLAUDE_MONTHLY_CAP_USD }}
           CLAUDE_DAILY_CAP_USD: ${{ vars.CLAUDE_DAILY_CAP_USD }}
-          CLAUDE_CAP_SHARES: "20"
+          CLAUDE_CAP_SHARES: "25"
         run: |
           if [ "$(curl -sI "$URL" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')" -gt 320000000 ]; then export GTFSREPAIR_HEAP=10g; fi
           if [ "$CHOICE" = yes ]; then

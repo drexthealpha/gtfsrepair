@@ -42,7 +42,7 @@ from gtfsrepair.orchestrator.refine import (
     write_outcome,
 )
 from gtfsrepair.protocol import JobResult, JobStatus
-from gtfsrepair.repairs import duplicates
+from gtfsrepair.repairs import duplicates, shape_dist
 from gtfsrepair.repairs.base import Outcome, RepairContext
 from gtfsrepair.repairs.changes import read_changes
 from gtfsrepair.repairs.families import FAMILIES, detect, plan
@@ -80,6 +80,9 @@ if START == "forkserver":  # pragma: no branch - the platform is fixed for a run
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
 EARLY_WAIT_S = 120.0
 """The longest the job waits for the early process once the input's report is in."""
+ONLY_WHEN_KNOWN = frozenset({shape_dist.EXCEEDS})
+"""Codes the early round acts on only once the input's report holds them: finding them reads every
+shape, and no feed of the 61 has them."""
 GUESS_BYTES = 2_000_000
 """Before the report is known, duplicates reads only files smaller than this."""
 SAY_S = 0.05
@@ -301,10 +304,13 @@ class Graph:
     def _early_repair(self, name: str, files: dict[str, str], *, sure: bool = True) -> NodeOutput:
         """Run one early family as if every code it answers were in the report; no choices.
 
-        Before the report is known, duplicates reads only the small files: a repeated row in a
-        big file waits for the rounds, which check every file the report names.
+        Before the report is known, duplicates reads only the small files, and the codes of
+        ONLY_WHEN_KNOWN are not assumed: what they would find waits for the rounds, which act on
+        every code the report names.
         """
-        codes = sorted(set().union(*(CODES[item] for item in EARLY)))
+        codes = sorted(
+            set().union(*(CODES[item] for item in EARLY)) - (set() if sure else ONLY_WHEN_KNOWN)
+        )
         samples: dict[str, list[dict[str, Any]]] = {}
         if name == "duplicates" and not sure:
             feed = FeedState(self.blobs, files)

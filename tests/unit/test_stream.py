@@ -12,6 +12,7 @@ from gtfsrepair.errors import (
 )
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState, _check_entry
+from gtfsrepair.validator import stream
 from gtfsrepair.validator.stream import BOM, FileEdits, read_rows, rewrite, select
 
 TEXT = BOM + 'id,name\r\n1,"a, b"\r\n\r\n2, c \r\n3,"two\nlines"\r\n4,"q""q"\r\n'
@@ -97,3 +98,30 @@ def test_select_skips_blank_lines_before_the_header_and_reads_quoted_rows(tmp_pa
         (4, ["Main, North", "S1"]),
         (6, ["South", "S2"]),
     ]
+
+
+QUOTED_CASES = {
+    "plain quotes": b'id,name\r\n1,"Main St"\r\n\r\n2,"Oak, North"\r\n   \r\n3,""\r\n',
+    "an odd quote on a line": b'id,name\n1,"two\nlines"\n2,x\n',
+    "a lone carriage return": b'id,name\r1,"a"\r2,b\r',
+    "a record that spans lines late": b'id,name\n1,"a"\n2,x"y,"z\n3,w\n',
+    "a field past the csv limit": b'id,name\n1,"a"\n2,' + b"x" * 140_000 + b"\n3,b\n",
+    "a blank first line": b'\nid,name\n1,"a"\n',
+    "no quote at all": b"id,name\n1,a\n",
+}
+
+
+@pytest.mark.parametrize("name", sorted(QUOTED_CASES))
+def test_select_reads_every_file_as_line_by_line_does(tmp_path: Path, name: str) -> None:
+    path = tmp_path / "f.txt"
+    path.write_bytes(QUOTED_CASES[name])
+    names = ("name", "id", "absent")
+    assert list(select(path, names)) == list(stream._select_lines(path, names))
+
+
+def test_a_large_file_is_read_line_by_line(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "f.txt"
+    path.write_bytes(b'id,name\n1,"a"\n')
+    monkeypatch.setattr(stream, "PLAIN_BYTES", 1)
+    assert stream._one_line_records(path) is None
+    assert list(select(path, ("name",))) == [(2, ["a"])]

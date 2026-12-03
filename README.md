@@ -113,27 +113,27 @@ Labels come from the agencies: dataset N fails, the same feed's next dataset doe
 <!-- numbers:choices -->
 | real (97 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| product | 20 of 28 | 4 | 4 | 31 of 49 | 0 | 97 | 0.630 |
+| product | 5 of 28 | 19 | 4 | 34 of 49 | 0 | 97 | 0.689 |
 | tools_only | 0 of 28 | 28 | 0 | 49 of 49 | 0 | 0 | 0.000 |
-| single_prompt | 0 of 28 | 28 | 0 | 48 of 49 | 0 | 97 | 0.340 |
-| facts_prompt | 8 of 28 | 15 | 5 | 32 of 49 | 0 | 97 | 0.639 |
+| single_prompt | 0 of 28 | 23 | 5 | 44 of 49 | 0 | 97 | 0.417 |
+| facts_prompt | 2 of 28 | 23 | 3 | 37 of 49 | 0 | 97 | 0.648 |
 | free_write | 12 of 28 | 14 | 2 | 43 of 49 | 3 | 97 | 0.488 |
 
 | mutated (30 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| product | 25 of 30 | 1 | 4 | 0 of 0 | 0 | 30 | 0.154 |
+| product | 20 of 30 | 6 | 4 | 0 of 0 | 0 | 30 | 0.176 |
 | tools_only | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 0 | 0.000 |
-| single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.094 |
-| facts_prompt | 13 of 30 | 13 | 4 | 0 of 0 | 0 | 30 | 0.188 |
+| single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.122 |
+| facts_prompt | 16 of 30 | 8 | 6 | 0 of 0 | 0 | 30 | 0.217 |
 | free_write | 1 of 30 | 28 | 1 | 0 of 0 | 1 | 30 | 0.100 |
 
 | mutated_heldout (30 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| product | 21 of 30 | 5 | 4 | 0 of 0 | 0 | 30 | 0.155 |
+| product | 20 of 30 | 9 | 1 | 0 of 0 | 0 | 30 | 0.174 |
 | tools_only | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 0 | 0.000 |
-| single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.101 |
-| facts_prompt | 11 of 30 | 15 | 4 | 0 of 0 | 0 | 30 | 0.182 |
-| free_write | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.091 |
+| single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.123 |
+| facts_prompt | 8 of 30 | 12 | 10 | 0 of 0 | 0 | 30 | 0.216 |
+| free_write | 0 of 30 | 29 | 1 | 0 of 0 | 1 | 30 | 0.095 |
 <!-- /numbers -->
 
 ```sh

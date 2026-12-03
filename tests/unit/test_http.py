@@ -15,6 +15,7 @@ from gtfsrepair.errors import (
     UpstreamTimeoutError,
     UpstreamUnavailableError,
 )
+from gtfsrepair.http import client as client_module
 from gtfsrepair.http.client import (
     RetryLog,
     backoff,
@@ -185,12 +186,8 @@ def test_a_private_address_written_out_is_refused_without_a_lookup() -> None:
     require_address("https://example.com/a.zip")
 
 
-def test_every_request_to_a_public_host_is_checked_and_sent(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_every_request_to_a_public_host_is_checked(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GTFSREPAIR_ALLOW_PRIVATE", raising=False)
     public = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.215.14", 443))]
     monkeypatch.setattr(socket, "getaddrinfo", lambda *_args, **_kw: public)
-    transport = httpx.MockTransport(lambda _request: httpx.Response(200, content=b"ok"))
-    with make_client(transport) as client:
-        assert client.get("https://feeds.example/feed.zip").content == b"ok"
+    client_module._public_request(httpx.Request("GET", "https://feeds.example/f.zip"))

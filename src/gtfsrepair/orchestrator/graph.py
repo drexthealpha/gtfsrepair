@@ -70,8 +70,12 @@ FACT_FILES = ("trips.txt", "stops.txt", "routes.txt", "stop_times.txt")
 CODES = {item.name: item.codes for item in FAMILIES}
 EARLY = ("duplicates", "shapes", "stop_distances", "timepoints", "currency", "blocks")
 POLL_S = 0.2
-START = "fork" if sys.platform == "linux" else "spawn"
-"""How the early process starts: a fork has the modules loaded already, a spawn imports them."""
+START = "forkserver" if sys.platform == "linux" else "spawn"
+"""How the early process starts. A fork server is one quiet process with the modules loaded that
+forks each early process: a plain fork of the job's process, which has threads running, can leave
+the child stuck on a lock one of those threads held."""
+if START == "forkserver":  # pragma: no branch - the platform is fixed for a run
+    multiprocessing.get_context(START).set_forkserver_preload([__name__])
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
 EARLY_WAIT_S = 120.0
 """The longest the job waits for the early process once the input's report is in."""
@@ -786,3 +790,7 @@ def warm(feed_zip: Path) -> None:
         run_validator(feed, limits_for(feed_zip.stat().st_size))
         graph = Graph(JobInput("warm"), cast(NodeRunner, None), blobs, cast(Chooser, None))
         graph._early(Progress(files=feed.files))
+        context: Any = multiprocessing.get_context(START)
+        started = context.Process(target=_nothing)
+        started.start()
+        started.join()

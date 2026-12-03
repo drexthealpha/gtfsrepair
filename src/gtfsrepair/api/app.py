@@ -54,7 +54,7 @@ from gtfsrepair.errors import (
     RouteNotFoundError,
     UnauthorizedError,
 )
-from gtfsrepair.http.client import make_client, require_address
+from gtfsrepair.http.client import download, make_client, require_address
 from gtfsrepair.orchestrator.graph import warm
 from gtfsrepair.orchestrator.queue import Queue, size_class
 from gtfsrepair.orchestrator.remote import SIGNATURE_HEADER, signature_ok
@@ -593,6 +593,30 @@ def _home_page(web: Path, version: dict[str, Any]) -> str:
     )
 
 
+DEMO_BYTES = 100_000_000
+"""The largest demo feed fetched at a start."""
+
+
+def prefetch_demos(blobs: BlobStore) -> None:
+    """Fetch the pinned demo feeds into the store, so a demo job starts on a stored copy.
+
+    A copy whose sha256 is not the pinned one is not kept; a feed that cannot be fetched is
+    left to the job, which fetches it as any feed.
+    """
+    demos = json.loads((web_folder() / "demo_feeds.json").read_text(encoding="utf-8"))
+    for demo in demos:
+        digest = str(demo.get("sha256", ""))
+        if not digest or blobs.has(digest):
+            continue
+        with tempfile.TemporaryDirectory(dir=blobs.root) as work:
+            try:
+                part = download(str(demo["url"]), Path(work) / "feed.zip", DEMO_BYTES)
+            except (GtfsRepairError, OSError):
+                continue
+            if sha256_file(part) == digest:
+                blobs.put(part)
+
+
 def main() -> int:
     """Start the server."""
     import uvicorn  # noqa: PLC0415 - only the server process needs it
@@ -603,6 +627,7 @@ def main() -> int:
     port = int(os.environ.get("PORT") or 8080)
     app = make_app()
     threading.Thread(target=warm, args=(web_folder() / "warm.zip",), daemon=True).start()
+    threading.Thread(target=prefetch_demos, args=(app.state.service.blobs,), daemon=True).start()
     gc.collect()
     gc.freeze()
     uvicorn.run(app, host="0.0.0.0", port=port, log_config=None, access_log=False)  # noqa: S104

@@ -1,5 +1,6 @@
 """The rare paths of the API, the agent wiring, the CLI, HTTP and the store."""
 
+import hashlib
 import json
 import logging
 import os
@@ -471,3 +472,36 @@ def test_a_url_of_known_size_is_placed_in_the_same_write(
     reply = client.post("/api/jobs", json={"feed_url": url}, headers={"idempotency-key": "known"})
     job = service.db.job(reply.json()["job_id"])
     assert (job["place"], job["request"]["size"]) == ("box", "small")
+
+
+def test_the_demo_feeds_are_fetched_once_and_only_as_pinned(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    web = tmp_path / "web"
+    web.mkdir()
+    good = b"pinned feed"
+    demos = [
+        {"url": "https://a.example/good.zip", "sha256": hashlib.sha256(good).hexdigest()},
+        {"url": "https://a.example/other.zip", "sha256": "0" * 64},
+        {"url": "https://a.example/gone.zip", "sha256": "1" * 64},
+        {"url": "https://a.example/plain.zip"},
+    ]
+    (web / "demo_feeds.json").write_text(json.dumps(demos), encoding="utf-8")
+    monkeypatch.setattr(app_module, "web_folder", lambda: web)
+    fetched: list[str] = []
+
+    def fake(url: str, target: Path, _limit: int) -> Path:
+        fetched.append(url)
+        if url.endswith("gone.zip"):
+            raise OSError(url)
+        target.write_bytes(good if url.endswith("good.zip") else b"something else")
+        return target
+
+    monkeypatch.setattr(app_module, "download", fake)
+    blobs = BlobStore(tmp_path / "blobs")
+    app_module.prefetch_demos(blobs)
+    assert blobs.has(demos[0]["sha256"])
+    assert not blobs.has(demos[1]["sha256"])
+    app_module.prefetch_demos(blobs)
+    assert fetched.count("https://a.example/good.zip") == 1
+    assert "https://a.example/plain.zip" not in fetched

@@ -41,8 +41,8 @@ SMALL_FEED_BYTES = 10_000_000
 """Below this size the C1 compiler and serial GC win; above it the default compilers win.
 
 From the controls of bench/results/line13-2026-12-02.json (validator alone, same runner): C1,
-serial GC and the class archive took the mean of 61 feeds from 2.06 s to 1.32 s, but mdb-29
-(22 MB) from 7.65 s to 10.46 s; a 2 GB heap with the archive took it to 7.40 s."""
+serial GC and the class archive took the mean of 61 feeds from 2.06 s to 1.32 s, but the
+22 MB feed from 7.65 s to 10.46 s; a 2 GB heap with the archive took it to 7.40 s."""
 
 
 def sha256_file(path: Path) -> str:

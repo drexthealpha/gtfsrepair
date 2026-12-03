@@ -1,0 +1,84 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '高知橋' is at 0, 0. Which place is its own?\n0: 33.564564, 133.543333\n1: 33.562765, 133.543450"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_01AiYexsuQeztk9um6vJmAwN",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "高知橋 (Kochibashi) in Kochi city, the Tosaden tram stop at the Kochi bridge. I'm going from memory, not from the feed, and the two candidates are only about 200 m apart. Kochibashi is near the Kagami River at about 33.5646 N, 133.5433 E. Candidate 0 is a little closer to that point, but the facts barely separate the two, so my confidence is low.",
+     "rule_quote": "stop_lat - Latitude of the location.",
+     "confidence": 0.4
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   696,
+   270
+  ],
+  "request_id": "req_011CheKeKAEbdg3KrouxvDo5"
+ }
+}

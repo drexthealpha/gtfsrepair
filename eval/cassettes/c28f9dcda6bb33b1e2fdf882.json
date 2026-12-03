@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of trips.txt share one primary key but differ. Which row is right?\", \"file\": \"trips.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'trip_id': 'VANNAN200920260030'}\", \"columns_that_differ\": \"service_id\", \"header\": \"route_id,service_id,trip_id,trip_headsign,shape_id\", \"rows\": \"row 2055: VAN-NAN,20260921,VANNAN200920260030,NAN,VAN-NAN-SHAPE | row 2579: VAN-NAN,20261121,VANNAN200920260030,NAN,VAN-NAN-SHAPE\", \"rows_next_to_them\": \"row 2054: VAN-NAN,20260920,VANNAN200920261159,NAN,VAN-NAN-SHAPE | row 2056: NAN-VAN,20260921,NANVAN210920260715,VAN,NAN-VAN-SHAPE | row 2578: VAN-NAN,20261121,VANNAN211120261930,NAN,VAN-NAN-SHAPE | row 2580: NAN-VAN,20261122,NANVAN221120260700,VAN,NAN-VAN-SHAPE\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 2055\", \"evidence\": \"service_id=20260921 (in 7 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 2579\", \"evidence\": \"service_id=20261121 (in 14 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The trip_id is VANNAN200920260030. It appears to encode the date 20-09-2026 and the time 00:30. That means the service date should be 20260920, and neither candidate matches it exactly.\n\nRow 2055 sits among rows for service 20260920 and 20260921. Its neighbors are row 2054 (service 20260920, trip 200920261159) and row 2056 (service 20260921, trip 210920260715). A trip on 20 Sep at 00:30 would sort near the 20260920 rows. Its place at the boundary between 20260920 and 20260921 fits a trip that is either late on the 20th or early on the 21st. Row 2055 is a plausible fit with service 20260921, since 00:30 may belong to the service day of the 21st.\n\nRow 2579 has neighbors with service 20261121 (trip 211120261930) and 20261122 (trip 221120260700). The trip_id date 20/09 matches the September block, not November. So row 2579's position is the November block, which is the wrong place for a September trip_id.\n\nThe ID's date is 20 Sep, and the row 2055 service is 20260921, which is close. Row 2579's service is 20261121, which is two months off. Row 2055 is the better choice.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01AqsXrwnBzeRcGHx8j7c2w4",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The trip_id encodes September 20 at 00:30. Row 2055 sits in the September block of the file with service 20260921, which is close. Row 2579 sits in the November block with service 20261121, which doesn't match the ID's date. Row 2579 looks like a copy of a November row.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.7
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1252,
+   621
+  ],
+  "request_id": "req_011CheKFbKwQBKzMythwjeKQ"
+ }
+}

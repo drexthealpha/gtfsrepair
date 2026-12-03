@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop 'E CASINO RD & EVERGREEN WAY - EB' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"1158\", \"stop_name\": \"E CASINO RD & EVERGREEN WAY - EB\"}, \"candidates\": [{\"choice\": 0, \"label\": \"47.921848, -122.230514\", \"evidence\": \"the place of stop 30339, which has the same name\"}, {\"choice\": 1, \"label\": \"47.921650, -122.226723\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The stop is \"E CASINO RD & EVERGREEN WAY - EB\", and it sits at 0,0. There are two candidate locations.\n\nCandidate 0 is the location of stop 30339, which has the same name. The two stops could be different physical stops, though. One could be the stop for a different route or direction, or a stop in a different feed. Stop IDs like 1158 and 30339 suggest two different numbering schemes. Matching names don't guarantee the same place, but a duplicate name with the same direction suffix (EB) is strong evidence.\n\nCandidate 1 is a point between the neighboring stops, found by scheduled time. It is an interpolation, so it is only approximate. It is about 0.0038 degrees of longitude away from candidate 0, which is roughly 280 m. That is a real gap, but both candidates are on Casino Rd.\n\nAn identical name that includes the direction is more specific than interpolation. Still, a different stop ID with the same name might be a stop on the opposite side of the street, or a nearby stop that serves a different purpose. Since this one is marked EB and the name matches exactly, I lean toward candidate 0. Interpolation between the neighbors by time is also plausible, and its position sits between the stops before and after. That makes this a close call. I choose candidate 0 with moderate confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01LuHpc4dt8matkvZtV2AfZz",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "A stop with the identical name, including the EB direction, is the more specific evidence of the true location. Time-based interpolation is only approximate. The two stops could still be different physical stops, so confidence is moderate.",
+     "rule_quote": "Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops).",
+     "confidence": 0.55
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1241,
+   718
+  ],
+  "request_id": "req_011CheKyrr1Ez8QuhdXYAtTy"
+ }
+}

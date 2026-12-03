@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '久保坂' is at 0, 0. Which place is its own?\n0: 34.676480, 131.939752\n1: 34.676163, 131.941827"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQS5wkKEAgUGAI4AUIIdGhpbmtpbmcSDLGNrQ9br9ln2nCTOBoM/hy26rZy6dYaYF5gIjCl0qcaLvv8TEe4kVspAxzkCfavJFMiDyu9RO51eY9PaKxc5u0nKJpto1OojIBJRkYqhAl4KFDQvPWJOKfBtPGLTMV62kLfF94EIcsKEwQyKLQ/2ni0qrYIW77S5SLNde5zscGGyWoRUnNHLb+SN01SHm0xl1o9DyJzxgRa43KZbTD/LtqGbroT46k0voxd2diKiFgH56R1wlXd3ezp/F2F0XNe8Qu5+AJ1Db38qCqATrfJB69g/9vtRAwi94v03z8xC6VMYhVZWfhHXdVc+9tRnVYSUe8jNjfwakKFMiRE30tEAqH9E7JDsU05TfnbY3zRBl+Hp8xJxtesvov7j9n3PHonJktnzxNYK5GiB2/mIhPmf5gvHaxZKrccrz54Ej3BmBSNJEkt6EYHdzNHKe7NTFlZNKgmeEY0vBTJtPcrUV7V30QIOqsCpTFUch1tGJJvXtcmazpAfIueYp7mTRgGEo9fvLyCHOBFxVvg/eU2HvK8nU2zvh0KryTB6ilz2dpYr02TxftsgnWgcLxy33WA8Um9WUjgvGk6miezWN3BanbBhCbPniqp0WIvdyCJG27Pv7GS41tRxn6O+L1mVhGWGrvyq85c0WvitKO3Q+Q0ll1FUYZdtJ2cKJI0/FQdMZITwwR48zDi2saNzKTpJpiU3lo4XyKYwtUB6M2BKmSj5JqNJ0gkJQTM6Fv3gYmKSJt3bif1qFLO+VN+jg62ODVcz9Y2u9jz2FEiiUitHhk4lql3MUSKvkUyV6yyhmpzsxdE43tjmFSn8vobafeA+Y+tSb0n/hVgncjk5Y4KSt5hAKuCIAn5/t4xMozvGXRIz9gYUcMpBMGCAqp3dxR3FrudMZgdNhgGLk0bh53XjsIS410AN1rlrtKTNkH5PvWeZEu/uSaILWOI5e++Rljlp6STdrzsYonczb+iJxHlk1vL9KzGZTGLqb8jyzLZGLYJNjyGWvMSK8mzVnAo1V1UGamvnds9CzUUz5xkpeE6LOdL8SO+SUq8r4FvM1Hf+BJSCdBNtMolYUVYQiq3qwvv+vRzh4iIEb76fHgmxVuGs9/Cme2En6CR88kB6/sDPB52M4sgC57aNa/9K8un/+iaHVNLdX+M9fLzawX5lVO1Vv75s4V4LNkCnZTQGEbg/bxlaJYltai7nWNYOL+1C/48pCE3mnkYinuS2rLk0Om6B7zYAPwVWKGOheSdy7rbmB5ERdQriBXzBrQ7El2E+Y2gB0C38bVtbfltu3EDZYMfQ8MChUUU7NR3DlFpDD0ZJouy+Qu73TW79qNbJpjNiRIpQ6ht0vSyMLcb8DVYBL4LXdFqEmSdOv8NI0Xl0I0DM6CtwuIgteWFDfYlloglEbKSkmv4N16NY86BXX63a12QdIjFI4ZV4DJ77O0wabOiMP6cRODcCSD8KYTsI6IPjM1+GIo2S1iZJjF4S8ugC9YUiNduL5YbM7hGmgHgDFC2nzY0Qgg79lKRftLvxGdvksKyOoRHcn7pbQOfNRMMcq6/ymOq9NB6zh7+TfbddQ3c94+BYaMCQ4NKc/sGvLIxoZjZOGLOEwDA+kwjTHXmf9TzPbLNGtNVfovpRlHHnEPzh+b/og+nLseiPu4yGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01CTYuPC5zLKuB3nXFJYNxpR",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop is at 0,0, which is not a real location. Both candidates are about 190 m apart in the same area of Japan. Nothing in the facts says which one is the stop 久保坂, so this choice is a guess and the agency should decide.",
+     "rule_quote": "stop_lat: Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   696,
+   464
+  ],
+  "request_id": "req_011CheLDqiRkbQ4FshcrNpRa"
+ }
+}

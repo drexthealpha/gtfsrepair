@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"foreign_key_violation\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule\", \"text\": \"Wrong foreign key.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies a set of dates when service is available for one or more routes.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"service_id Foreign ID referencing calendar.service_id or calendar_dates.service_id Required\"}], \"question\": \"trips.txt service_id names a row that does not exist. Which row is meant?\", \"file\": \"trips.txt\", \"field\": \"service_id\", \"wrong_value\": \"5889_NI\", \"rows_with_it\": 1480, \"facts\": {\"rows_using_it\": \"1480\", \"parent_file\": \"calendar.txt\"}, \"candidates\": [{\"choice\": 0, \"label\": \"5890_NI\", \"evidence\": \"text similarity 0.86\"}, {\"choice\": 1, \"label\": \"5888_NI\", \"evidence\": \"text similarity 0.86\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The facts don't separate the two candidates. 5890_NI and 5888_NI both have a text similarity of 0.86 to the wrong value 5889_NI. Nothing in the data says which service_id the 1480 trips should use, so the agency should decide. I'm choosing candidate 0 with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01Qbuy38dX6oj6THqgPCEFrv",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both candidates are equally similar (0.86) to the missing service_id 5889_NI, and no other facts distinguish them, so this is a guess and the agency should decide.",
+     "rule_quote": "service_id Foreign ID referencing calendar.service_id or calendar_dates.service_id Required",
+     "confidence": 0.2
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1034,
+   306
+  ],
+  "request_id": "req_011CheKVh7Laecw3USEZSzQn"
+ }
+}

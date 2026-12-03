@@ -1,0 +1,95 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"foreign_key_violation\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule\", \"text\": \"Wrong foreign key.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stop_timestxt\", \"text\": \"Identifies the serviced stop. All stops serviced during a trip must have a record in stop_times.txt. Referenced locations must be stops/platforms, i.e. their stops.location_type value must be 0 or empty. A stop may be serviced multiple times in the same trip, and multiple trips and routes may service the same stop. On-demand service using stops should be referenced in the sequence in which service is available at those stops. A data consumer should assume that travel is possible from one stop or location to any stop or location later in the trip, provided that the pickup/drop_off_type of each \"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stop_timestxt\", \"text\": \"stop_id Foreign ID referencing stops.stop_id Conditionally Required\"}], \"question\": \"stop_times.txt stop_id names a row that does not exist. Which row is meant?\", \"file\": \"stop_times.txt\", \"field\": \"stop_id\", \"wrong_value\": \"STA_ZCD_BT_QUAI_01_SAB\", \"rows_with_it\": 238, \"facts\": {\"rows_using_it\": \"238\", \"parent_file\": \"stops.txt\"}, \"candidates\": [{\"choice\": 0, \"label\": \"STA_ZCD_BT_QUAI_01_SUN\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 1, \"label\": \"STA_ZCD_BT_QUAI_01_SDR\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 2, \"label\": \"STA_ZCD_BT_QUAI_01_PAN\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 3, \"label\": \"STA_ZCD_BT_QUAI_01_ILB\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 4, \"label\": \"STA_ZCD_BT_QUAI_01_IDS\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 5, \"label\": \"STA_ZCD_BT_QUAI_01_CAN\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 6, \"label\": \"STA_ZCD_BT_QUAI_01_BFC\", \"evidence\": \"text similarity 0.91\"}, {\"choice\": 7, \"label\": \"STA_ZCD_BT_QUAI_01_A40\", \"evidence\": \"text similarity 0.91\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The facts don't separate the candidates. All eight have the same text similarity of 0.91, and each differs from the wrong value only in its three-letter suffix. Nothing in the notice, such as route, trip, or neighbouring stop information, indicates which suffix is meant. So I'm choosing a candidate at random and setting the confidence low, which leaves the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_015sTXwg4QsUv7SycTmGD8Y9",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "All eight candidates have identical text similarity (0.91) and differ only in the three-letter suffix. Nothing in the facts says which stop is meant, so this pick is arbitrary and the agency should decide.",
+     "rule_quote": "stop_id Foreign ID referencing stops.stop_id Conditionally Required",
+     "confidence": 0.05
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1568,
+   333
+  ],
+  "request_id": "req_011CheKXMn3FpwXtjSTjkaQQ"
+ }
+}

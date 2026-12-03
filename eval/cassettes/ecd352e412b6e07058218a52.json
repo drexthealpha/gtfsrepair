@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of translations.txt share one primary key but differ. Which row is right?\", \"file\": \"translations.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'table_name': 'stop_times', 'field_name': 'stop_headsign', 'language': 'en', 'record_id': '', 'record_sub_id': '', 'field_value': '左回り市役所'}\", \"columns_that_differ\": \"translation\", \"header\": \"table_name,field_name,language,translation,record_id,record_sub_id,field_value\", \"rows\": \"row 374: stop_times,stop_headsign,en,for Shiyakusho (Counterclockwise),,,左回り市役所 | row 383: stop_times,stop_headsign,en,Shiyakusho (Counterclockwise),,,左回り市役所\", \"rows_next_to_them\": \"row 373: stop_times,stop_headsign,en,for Shiyakusho (Clockwise),,,右回り市役所方面 | row 375: stop_times,stop_headsign,en,for Shiyakusho (Counterclockwise),,,左回り市役所方面 | row 382: stop_times,stop_headsign,en,Shiyakusho (Clockwise),,,右回り市役所 | row 384: stop_times,stop_headsign,en,Shiyakusho via Funato Hakoyama,,,船戸箱山経由市役所\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 374\", \"evidence\": \"translation=for Shiyakusho (Counterclockwise) (in 2 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 383\", \"evidence\": \"translation=Shiyakusho (Counterclockwise) (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two rows share the key field_value=左回り市役所, which has no \"方面\" suffix. Row 374 translates it as \"for Shiyakusho (Counterclockwise)\". Row 383 translates it as \"Shiyakusho (Counterclockwise)\".\n\nThe neighbouring rows show a pattern. Source text with \"方面\" gets \"for ...\" (rows 373 and 375). Source text without \"方面\" gets a plain translation (row 382, \"Shiyakusho (Clockwise)\", and row 384). Row 383 sits next to rows 382 and 384, so it matches the no-\"方面\" pattern. Row 374 sits next to row 373 and likely belongs to the \"方面\" group, so it is probably a copy of row 375 with the \"方面\" dropped by mistake.\n\nRow 383 is therefore the better choice.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01RY99g2KfYxgfE77rEA28on",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Source text 左回り市役所 has no 方面 suffix. Rows with no 方面 get a plain translation without \"for\" (rows 382 and 384), and row 383 matches that. Row 374 looks like a copy of row 375's \"for ...\" form.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.7
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1327,
+   477
+  ],
+  "request_id": "req_011CheK2AdmLqmYzBkyr8Tkt"
+ }
+}

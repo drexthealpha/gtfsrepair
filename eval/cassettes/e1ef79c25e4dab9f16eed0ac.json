@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '中央町一丁目' is at 0, 0. Which place is its own?\n0: 33.595180, 131.191035\n1: 33.593923, 131.200162"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQS2QcKEAgUGAI4AUIIdGhpbmtpbmcSDOtRyIe5CyCVMPG7yhoMtgyEKC5Lr2BKBJuGIjAguS/b7XJaxgikzfQEC5RY5d229UhnsJLWohoYfgqRdWiBKPZXgMjDmVDBCRuNXwMq9ga7kMkFXDMeaDoG6gOtnbkTu8FyG93OatH6UwAGLXJkIwMNISIGJmlZqGmHxPMQtJLLXS5GXvFYNE1Vii/2KRiFfWn38EUjH+iRen4fA4z9Dek3Yd46SqNFTTVGTz7J30dYQ0fNQfYKMoZIyJYsFOV2egmmcSnk7mSfrFHf4sAAVMBbkxyOdTbSLWYGdKw2h6yF27nrQkxcKIs80Q+A1NhcH+fiTaLyD9uj+1+2emZEKo352ioFlR6qe0qx3dmaBvIZqxrpRa+DjJv8tSaWiht4So++HftfBjXZShliwgqk5AROXPcMQUgiwDL56xDDzqSprcWM6NNOxJjMi/efBopvQocpxbLkejCwB4KjJdAGYpKgg3fA+NgaYmBvZeqvtiTHtWi2XP8bWjkwmNMRO6e3zxpdxb2T0hbulBMP7C361XArbitfNkT6PHdbt+AqE7V4bGmLBdCmamjAmZLK/Ngx9zU5C4FImEp1ks6TBcQBu5KwGbJutdLwPUjWtiTGbnBoBfuORTPIv/9WVtIQX9FmZ5Tj2crWWZ/eeO4Ecy8QvNmOlXb5dnkI5FknEjX7sLioVJSjg5KomFOLOlDI41q0pw51eNWLS58N7SR6IjBWdrkk9WO5dw4WMqoIDX82mJHbIcpp/AOY9te2u5fOPqq//Qe0+/DzJKkKTc6rzEntC+4w2v1akP9CI8XZ4SHWB3Lk1N/QoJKhq29FX2GmiKD7rhE9OeL0+ivYc4L57/4F3lgajCIJIYAZnlFT/77O4sBlDohQTqX7461j2LXUh++HUeuS1xz6d4VfQ4SSbor29ZM+rhBHceEilPZb+NkUiv2knrHTEP3VRDGCVPTf9a3Cg1asInomlFSm3Y9xZcvZaIbiif1aLFMQ/KvF6wMi0z4w9s8INlewh1M3MLKnLZKnvvn9J1yr6ZS85VmxpKwzmwwzwMZWlA7GzXQT/75hQh5IhQeuZhfX9YdhT+3ta4V9MmqLOM0m8hQ1G4QIBjiICRqcpRitEoLB8v0F/RjqysgydDlY6v2BrK87WKXOxNvGbf8qvc37mE//2gn2d+fweUpnnb0FK4noBXjGNzITxR4mfZNbwg3p8b2Mlv0mPJm8FTarfijy1G0Effn6MJ7PxqLLnUOmhlO+AA7x/G+Hfg0BIsOIJMj+aYWOUt4GGKNVMsU+FlzcGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_017zPXEHHN4YLKwywjHhMyMX",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop is at 0,0, which is a placeholder. Nothing in the facts links the name '中央町一丁目' to either candidate. They are about 0.9 km apart and both look plausible, so the agency should decide.",
+     "rule_quote": "WGS84 latitude of the stop or station.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   699,
+   344
+  ],
+  "request_id": "req_011CheKihCQ3gH4eAK3tpzbH"
+ }
+}

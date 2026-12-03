@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of calendar.txt share one primary key but differ. Which row is right?\", \"file\": \"calendar.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'service_id': 'SD_MTTHF'}\", \"columns_that_differ\": \"start_date, end_date\", \"header\": \"service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\", \"rows\": \"row 4: SD_MTTHF,1,1,0,1,1,0,0,20260329,20260606 | row 10: SD_MTTHF,1,1,0,1,1,0,0,20250111,20260328\", \"rows_next_to_them\": \"row 3: SD,1,1,1,1,1,0,0,20260329,20260606 | row 5: SD_WD,0,0,1,0,0,0,0,20260329,20260606 | row 9: SD,1,1,1,1,1,0,0,20250111,20260328 | row 11: SD_WD,0,0,1,0,0,0,0,20250111,20260328\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 4\", \"evidence\": \"start_date=20260329 (in 6 rows of the file), end_date=20260606 (in 6 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 10\", \"evidence\": \"start_date=20250111 (in 6 rows of the file), end_date=20260328 (in 6 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two rows cover consecutive, non-overlapping date ranges. Row 10 runs 20250111–20260328 and row 4 runs 20260329–20260606. Both ranges are well supported by the neighbouring rows. SD and SD_WD each have the same two periods, so the feed probably meant two separate periods for SD_MTTHF as well. The key is duplicated, though, so I can't tell which row the agency wants kept. Each choice is about equally likely, so I'm giving a low confidence and leaving the decision to the agency.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01XXQ81sF1T3u7wqPk7uneBQ",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The two rows cover consecutive, non-overlapping periods, and the neighbouring services (SD, SD_WD) have the same two periods. Both rows look legitimate, so the facts do not show which one the agency wants kept. The agency should decide, or the service should be split or merged into one date range.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1233,
+   395
+  ],
+  "request_id": "req_011CheKGe69PBxFLJXWhgCk8"
+ }
+}

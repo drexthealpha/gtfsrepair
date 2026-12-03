@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '第二小学校入口' is at 0, 0. Which place is its own?\n0: 35.484199, 137.889135\n1: 35.485086, 137.889962"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQStwkKEAgUGAI4AUIIdGhpbmtpbmcSDK9aNzxppaxiXDrObhoMRssqtbpVEzALGGJxIjCRR7Fl+OkUFrS3iwu8cwoSs/YTh3mgT1HV/s+WBNm+AJoZhKjA0hoKTV+6hc5W8d0q1AhmhxRJ8AgNkiYmIPZqWgCDSiv0rhvO0Qfs6/qdMCvu7M/5s6UIoWliZ1zQ/Q/BVdCAtL54R5UgJ1fSyD65A5DUVIv31uaygJd2KpysOY09pGGCP5EBXWqCauzQppI4k7nSqAGK0eM8DZSf7VRY6tLYUyz4JC9Or8bpnVVykNLF0PtFg64CCjJH+Z+FxrrLupqMiJVzGHQ71xwf7XbZKd7ZNeGkVK/fmEfurmBR4sisLV1o+DoEzFLsXxoMcJMIQzOIz3m+Z4PJ1XH6F1tYMd5NuRmtisWEeIcEYhOFuk6L5pR8c6ov+8+jqoebBt5g1Jmrkv7BvUPyobtGJDkXEW+v1Mkd2r6Qen5NsoMXjOQcTCWBVEJX/VbSksCDg9DlhBP7xsyozeOT16iFlFWoIr76um5Ps8HA9jGJjsnnJO4QFsgaewWIgZ3881cv+TRCu4EaZebmmj9zNfU63yWke79daCpNpXQgC2jhdGj8jOKnbDqzTBGend6Tg4zm9NPE5JZ0lGixPCmbX7WOPu0qaU+jZAeNefbLOjsjMB+i9VGPje9g2rbIYCKsI9sInG7Mh6YKLUBNyK3CybwpTSTc83P5+5v1bD489LXXKNd7yvTsmuGh3FU/TANimWHHYBhptvoMZM3zaUPX7ZGlEtOyaEocTXv1zWE0RblH0zoAd62GBv/ua3OZBHqrpAzQ32Ti2mD5o1IqmJZIHXDRfHyC9mVajQoAMnaCIhxM3TpVLw6xFLuT0S0fByEnNR2MWqtNZ3O5K58c+EKTGs1/BNompOJ3zWn4t1qeI7cdnHY8m6/M4KT8lcpReswmST6Sbh2oyEm/k4zuBXXvqZPHiPIFwZ+n9I2NhakAZIA3U8pEHmYcCZvoOZ+skGi76/FE2dOTB/6xXxzwkgTAJaWfgVFc0ANEVSE4QDxdwmsGTJ6M8Mc/YQp/YxmJ90P6jdkzILvI5YXGF2C5jp3QrJPF1ojdLTQDz8DQzAlCp/y5SGALnB2yVSCIx1nZ+jyBqW4XmN72QhZCAv+raT1EHl85M28S9V51Hp0VuPfyV3VVpwMzFiX1vK7fnLDBij38V/UoDHk/EOfdKrItIHNz864enWU/oRkWXBZ27YCTdcWX38qw4jyz4FljmdPpaa+AT4mXJERnBF9XNzw/c42eKvCfqgg1lASTRhToB094A9v7OnMCTDb4wglRQmUOAKR42BYhs+Yg/D1sAUb5M+tGpspMim6ZPdcCYa3qKY3QqYvMsxbkpdVnuJ0NVHOH+XWeLCvsV3sLOLagm/tqW3sMV01ni/+ZkoxRIe31tM/8lIfjVpa58EbtUra1qeJMEZWptECGpsplXIqKUGj7Hl5qPerpJBMjlYwXrImDaefwTslqLwZoygaB+mOxUrOKlT7awEZKydfcPyR95uMs66zRPT8x+hlX+saCA/PgrJjALWzmnKAcExJieI5CWNS/2qNXGfLjWMH6KXmkT0IoGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01NuDqpWbaFABxHv7ZqYkiCH",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop is at 0,0, which is a placeholder. Nothing in the facts says which candidate is closer to the real stop. Both are about 100 m apart in the same area. The choice is a guess, so the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   699,
+   412
+  ],
+  "request_id": "req_011CheL7vT1aecqEkEnsS8iw"
+ }
+}

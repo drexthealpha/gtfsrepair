@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '十日町' is at 0, 0. Which place is its own?\n0: 38.481978, 140.388067\n1: 38.480433, 140.387901"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQSlAoKEAgUGAI4AUIIdGhpbmtpbmcSDDnTv61VIJXLe/MV7RoMbSem4N9lh53tjS/TIjC6gKKbxYBNpDWmpkqgb+vb4z85s5797qXVRQDV9Bh/b3vMnU3fuKPKi6Ef2dZYIbMqsQlbaP6rRz2cxnHnm7ydbfSTy0RygTqfv0rNoUTZF7UzORQqln8rnCOooBsNTESfsxWsrhV2VDzX29jQHLMIZnZM/tw8HU4++BTJL522cD2j2AnPsosKxecnkRe0gadtdJGddsQpdwXnn/2MH/WwyknxgZzHmuHabkzk9IyqZc0jCZ3r3iiuw5MxY3z+1HTGB6Sf6OEdKZKuyEAi3IBYbKvi3ytBulswiclh5CB6OBjLyMTVIwt5/TA1NMJH2GBJx0yD5luGj3VzOexeR88eyVxbmbFxxx9LPe3ckZ130s8qr1ZyFLHoLS/aqNLbo7Jl5apixlaBCDUewov3/0naoKj9p0XecQDc1Ratsqd3IgDCnGKPgQnjPWh8hP+A5rHZdRg0fhQmGWJtpT7po2e0xAvOUBG535a4S28GpHP1fjoPHnjmWP6dmIAkwZdk5TJ/Mo5YhCVcWL9nOlxin/U6xu2tpZyV+NYCSwP4vxPAprrk71K3CZqKtEL/OFhwFg8uHewkTX6um8aYCGL4A0axvbUkpuk9xteNx/u1vWCsmQjuJWCnjkObHHZELPzv1cIvEbNMkosTDIH4XWBIAtI6xVTIJUuojldiJ5pi9hR468ToQRbHrp65+sltO9EK0P+QArXTZj5yKPnL0ImeDaucTSHqah+W49RCGzMrQ2ZSAnrSc3yIkZ023WTasnAWirrduxpSeWiBIaDgmt8hroCKjLxEt3iFBhAmHgImV7J0sEf3VL+XVGvPHAKnAO9dGUHzGtXmlp/nDtzZjDenmNEVxA6lBLzHBx5LVhrj+42zhh6L1NsLiGqEEZtMBcOEUFqZ0e3Akmoad1kRDIFPOeqQYq/4aylnEvv5vSam6G7nsIxb4HdJQhjKswgnSjeZNLh3RD1mfYZSKoA68GaRCnL9B6FDT6OVc1Jv37G8/M8wNgW4RPV5aDEhkHt8RoZ9iFEQIfk6jL8IM13nIyX6K6fqsDGgjtfRAoMMI0kZL6X7zjqs1cPeMIDzm0t3xRaCh2WoyeNG9YV2Z9X/5dGp1AOKkywAN5rQYDwEkJtT/UQ6UzPwVCj2kMITtfQbiIc4i5Q/ve7pe7cx0rneVqJUCarN7IbErCK5fBZNFkX69Ge9qVNS44x4St8GcMd+IoLjWvT0bxiCLYB0JlqlsVjhj7Tv6nFoQkzrEQAYt13HNFluWmiMIooB9HAGhIO3WbeFYtAJB1SJ3VIFEI+RINhddJRv+DWJfE6RawPzHUBKACevK9HDzndBcab6Ze2aO++aIanvPE090TrFumEzr5MzNJGqxwfjDdYrgJBJztSwA6P+wDz6Ku+BFiFwM7rqR8OhElY9OJ7E5XIydD1Bu/AsRvqaZz0SmfUpnJncbNdnAxBcNm+ks/b3o/ZgFttybucJ7jOo4fOZsTJAN+BU5KV+VFqX95Cv601ZoQy39E2m6kd3bH0pxRaLhy1I2P677pLrFMqG8Fph/CypO+MZ8QIV/V9sZEcXjrodjiaF1aRlBRboRAUuX1YSWXKvijaqzMjtWImewHCLCurSFmYgwl7cSrkE1Wq6QnINPZLWhk1SfQ0oQE6EPxZB9PUJ0zUCh9p70hnZuG3kGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01NzMAaYU8d2f3LnNSfGXBJ3",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop is at 0,0, which is a placeholder and not a real location. Both candidates are in the same town in Japan, about 170 m apart. Nothing in the facts shows which one is the 十日町 stop, so the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   695,
+   459
+  ],
+  "request_id": "req_011CheKgGhCtbMPn5NX7M4XP"
+ }
+}

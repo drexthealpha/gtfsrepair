@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of calendar.txt share one primary key but differ. Which row is right?\n0: keep row 6\n1: keep row 12"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell these two candidates apart, so I'm calling the tool with low confidence and leaving the decision to the agency.\n\nThe problem gives only the row numbers (6 and 12). It doesn't show the contents of either row, the service_id they share, or the dates and weekday flags that differ. I also wasn't given the GTFS rules text, so I have no exact sentence to quote. I'll quote the GTFS rule that service_id must be unique in calendar.txt, as I remember it, and it may not match your reference word for word.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01ThwDYUGMCGZ9SiEZGaK5av",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "No row contents or rules text were provided, so the two candidates cannot be told apart. Deferring to the agency.",
+     "rule_quote": "service_id | Unique ID | Required | Identifies a set of dates when service is available for one or more routes. Each service_id value can appear at most once in a calendar.txt file.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   685,
+   377
+  ],
+  "request_id": "req_011CheJo8LVgQUKgtXM4K5VP"
+ }
+}

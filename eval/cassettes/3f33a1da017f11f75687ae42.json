@@ -1,0 +1,84 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip t1FE-b47-sl4, route 7, 05:10 to 05:46\n1: move trip t221-b47-sl4, route 7, 05:45 to 06:20"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_01Gn3YbnMkHtstjxgAdorNX9",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The two trips overlap from 05:45 to 05:46. The facts don't show which trip is the wrong one, so this is nearly a coin flip. I picked the later trip. Moving it to its own block keeps the earlier trip in the original block, and that is the smaller change. The rules say nothing about which trip to move.",
+     "rule_quote": "A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service day and block_id.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   740,
+   256
+  ],
+  "request_id": "req_011CheJxni5Cbn9TxPA9gP4z"
+ }
+}

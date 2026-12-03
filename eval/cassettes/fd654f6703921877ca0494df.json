@@ -1,0 +1,84 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of stops.txt share one primary key but differ. Which row is right?\", \"file\": \"stops.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'stop_id': '8700'}\", \"columns_that_differ\": \"stop_code, wheelchair_boarding\", \"header\": \"stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,location_type,wheelchair_boarding\", \"rows\": \"row 1246: 8700,2281,Leavenworth & Saddle Creek SW,,41.25244,-95.985692,0,1 | row 2154: 8700,8700,Leavenworth & Saddle Creek SW,,41.25244,-95.985692,0,0\", \"rows_next_to_them\": \"row 1245: 2921,2280,Leavenworth & 49th SW,,41.2523999260816,-95.9882941923234,0,1 | row 1247: 8701,2282,Leavenworth & 46th SW,,41.2524127538644,-95.9831029084423,0,1 | row 2153: 1102,1219,Regency Pw & Regency Ramp MB,,41.2624909547169,-96.0678110415094,0,1 | row 2155: 9783,3696,103rd & 102nd Cir SE,,41.3228141417452,-96.0736307472347,0,0\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 1246\", \"evidence\": \"stop_code=2281 (in 1 rows of the file), wheelchair_boarding=1 (in 2134 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 2154\", \"evidence\": \"stop_code=8700 (in 1 rows of the file; equals the key of its row, as in 55 of 2155 rows), wheelchair_boarding=0 (in 21 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_0189Qo2uvZwm49FfHjQ6hqBo",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Row 1246 sits in a sequence with neighbouring rows: stop_codes 2280, 2281 and 2282 run in order. Its wheelchair_boarding=1 matches most of the file. Row 2154 looks like a later, auto-generated duplicate with a stop_code copied from the stop_id and wheelchair_boarding unknown (0).",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.7
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1362,
+   243
+  ],
+  "request_id": "req_011CheKD9fHSFiyFNcWD9yjT"
+ }
+}

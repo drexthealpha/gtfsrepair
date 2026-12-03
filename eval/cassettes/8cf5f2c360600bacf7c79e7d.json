@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of stops.txt share one primary key but differ. Which row is right?\", \"file\": \"stops.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'stop_id': '1-6496'}\", \"columns_that_differ\": \"stop_lat, stop_lon\", \"header\": \"stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,wheelchair_boarding\", \"rows\": \"row 23: 1-6496,1045,21 St & Missouri Ave,,46.713423,-92.121985,0,0 | row 774: 1-6496,1045,21 St & Missouri Ave,,46.713436,-92.121465,0,0\", \"rows_next_to_them\": \"row 22: 1-6494,1043,21 St & Logan Ave,,46.71342,-92.119348,0,0 | row 24: 1-6497,1046,21 St & Ohio Ave,,46.713452,-92.129907,0,0 | row 773: NWTC,2963,Northwood Tech,,46.714612,-92.085635,0,0 | row 775: 2-6490,1405,21 St & Washingon Ave,,46.713542,-92.116424,0,0\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 23\", \"evidence\": \"stop_lat=46.713423 (in 1 rows of the file), stop_lon=-92.121985 (in 1 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 774\", \"evidence\": \"stop_lat=46.713436 (in 1 rows of the file), stop_lon=-92.121465 (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Neighboring stops on 21 St give longitudes in order:\n- Logan Ave: -92.119348 (row 22)\n- Missouri Ave: the stop in question\n- Ohio Ave: -92.129907 (row 24)\n- Washington Ave: -92.116424 (row 775)\n\nLongitude gets more negative as you go west, so the sequence runs Washington (-92.116), Logan (-92.119), Missouri, Ohio (-92.130). Missouri should therefore fall between -92.119 and -92.130.\n\nBoth candidates fit that range. Row 23 is -92.121985, which is 0.0026 from Logan. Row 774 is -92.121465, which is 0.0021 from Logan.\n\nSpacing doesn't settle it. The Washington-to-Logan gap is 0.003, and the Ohio-to-Logan gap is 0.0106. Missouri could sit anywhere in the larger gap, so the evidence can't tell the two apart.\n\nRow 23 sits in the original block of stops, next to the other 1-64xx stops. Row 774 sits among the later stops, such as those with 2- prefixes. That points to row 23 as the original entry and row 774 as the duplicate. This is only weak evidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01QauTiq4Vo5SWhNBynQZRmm",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both coordinates fit between the neighboring stops on 21 St, so geography can't separate them. Row 23 sits in the original ordered block of 1-64xx stops, and row 774 looks like a later duplicate. This is a weak preference.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1301,
+   611
+  ],
+  "request_id": "req_011CheKHY14bPdsaP81UrjD5"
+ }
+}

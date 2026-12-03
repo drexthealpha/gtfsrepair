@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop 'Calw, Bauknecht' is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0.0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"gen:8235:26493::1\", \"stop_name\": \"Calw, Bauknecht\"}, \"candidates\": [{\"choice\": 0, \"label\": \"48.708234, 8.762338\", \"evidence\": \"the place of stop de:08235:1120:0:3, which has the same name\"}, {\"choice\": 1, \"label\": \"48.719981, 8.766577\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell the two candidates apart with confidence. Both are plausible places in Calw, and they are about 1.3 km apart.\n\n- **Candidate 0:** a stop with the same name, de:08235:1120:0:3, sits at 48.708234, 8.762338. A same-name stop is often a stop on the opposite side of the road or in the same cluster, so it would be close to the true position. It could also be a different stop that shares the name.\n- **Candidate 1:** this point lies between the stops before and after it, by scheduled time. That is an interpolation, so it only approximates the real position.\n\nI lean slightly toward candidate 0. A same-name stop is a direct match for the place, while interpolation only estimates it. The evidence is thin, though, so I'm giving low confidence and leaving the decision to the agency.\n\nThe quoted rule is the stops.txt coordinate rule, which says the coordinates must be those of the bus pole, or otherwise of where travelers board.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01SqJLdtYNqh9j9F2KzdMZpF",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Same-name stop is a direct match, but it could be a different stop; the interpolated point is only an approximation. The two are about 1.3 km apart, so the facts don't clearly decide.",
+     "rule_quote": "For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops).",
+     "confidence": 0.45
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1237,
+   590
+  ],
+  "request_id": "req_011CheKLVrAEUhyFDdohDtat"
+ }
+}

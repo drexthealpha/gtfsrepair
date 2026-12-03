@@ -1,0 +1,84 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\n0: move trip TRIP_12_ttbl_6_2_1, route 6, 12:37 to 14:00\n1: move trip TRIP_11_ttbl_6_1_1, route 6, 13:10 to 13:22"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_01XBAJmiV85DeRGPMJAh8JqZ",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The facts don't show which trip belongs in the block. The two trips overlap, and trip 11 (13:10-13:22) lies entirely inside trip 12 (12:37-14:00). Moving the shorter trip leaves the longer one in the block and puts less service into a new block. This is a weak guess. Nothing identifies the trip that was assigned to the block by mistake.",
+     "rule_quote": "A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id.",
+     "confidence": 0.4
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   754,
+   276
+  ],
+  "request_id": "req_011CheJuGJPJZiKZfoASTGKX"
+ }
+}

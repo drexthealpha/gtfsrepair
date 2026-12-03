@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"point_near_origin\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#point_near_origin-rule\", \"text\": \"A point is too close to origin (0, 0).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"Latitude of the location. For stops/platforms (location_type=0) and boarding area (location_type=4), the coordinates must be the ones of the bus pole — if exists — and otherwise of where the travelers are boarding the vehicle (on the sidewalk or the platform, and not on the roadway or the track where the vehicle stops). Conditionally Required: - Required for locations which are stops (location_type=0), stations (location_type=1) or entrances/exits (location_type=2). - Optional for locations which are generic nodes (location_type=3) or boarding areas (location_type=4).\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#stopstxt\", \"text\": \"stop_lat Latitude Conditionally Required\"}], \"question\": \"Stop \\\"Perseverance Dam Rd near Samuel Ave hail 'n' ride\\\" is at 0, 0. Which place is its own?\", \"file\": \"stops.txt\", \"field\": \"stop_lat\", \"wrong_value\": \"0\", \"rows_with_it\": 1, \"facts\": {\"stop_id\": \"880061\", \"stop_name\": \"Perseverance Dam Rd near Samuel Ave hail 'n' ride\"}, \"candidates\": [{\"choice\": 0, \"label\": \"-27.269816, 152.061567\", \"evidence\": \"the place of stop 880029, which has the same name\"}, {\"choice\": 1, \"label\": \"-27.268536, 152.061342\", \"evidence\": \"between the stops before and after it, by scheduled time\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I have to choose between two candidates. One is the location of stop 880029, which has the same name. The other is a position between the stops before and after it, based on scheduled time.\n\nA stop with the same name could be on the opposite side of the road, or it could be a different stop on the same road. The two candidates are about 140 m apart. Latitude differs by 0.00128 and longitude by 0.000225.\n\nThe GTFS rule says coordinates must be those of the bus pole, or otherwise of where travelers board. Stop 880029 has the same name, but it is probably the stop for the opposite direction. The \"near Samuel Ave\" name could fit either direction. A same-name stop is often the paired stop on the other side of the road, and that is usually close by.\n\nThe interpolation candidate follows the route sequence for this stop's own trips. Interpolating between the neighboring stops by time places the stop along the actual path. It is only approximate, though.\n\nThe two candidates are about 140 m apart. That is plausible for a hail 'n' ride stop on a long rural road, where stops with the same name can lie at different points along the road. I lean toward the same-name stop because it is an actual surveyed location. But the stop ID 880061 differs from 880029, so the two are distinct stops, perhaps for opposite directions.\n\nI can't tell these apart with much certainty, so I'll choose the interpolated position with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01Y7Ppc3VctemWtQ5gbVpCnq",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The same-name stop 880029 is likely a different stop, possibly the opposite direction. The interpolated position follows this stop's own route sequence. The evidence is weak, so the agency should decide.",
+     "rule_quote": "A point is too close to origin (0, 0).",
+     "confidence": 0.4
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1256,
+   637
+  ],
+  "request_id": "req_011CheLHtiNDNU1wJzQAV2W1"
+ }
+}

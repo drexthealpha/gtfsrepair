@@ -1,0 +1,212 @@
+{
+ "at": "2026-12-03T07:07Z",
+ "mode": "live",
+ "tables": [
+  {
+   "real": {
+    "product": {
+     "cases": 97,
+     "value_labels": 28,
+     "right": 2,
+     "accuracy": 0.0714,
+     "accuracy_when_answered": 0.3333,
+     "agency_decisions": 22,
+     "agency_rate": 0.7857,
+     "silent_wrong": 4,
+     "removed_labels": 49,
+     "removed_left_to_agency": 34,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.4742,
+     "claude_calls": 97,
+     "dollars": 0.6896
+    }
+   },
+   "mutated": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 23,
+     "accuracy": 0.7667,
+     "accuracy_when_answered": 0.8519,
+     "agency_decisions": 3,
+     "agency_rate": 0.1,
+     "silent_wrong": 4,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.9,
+     "claude_calls": 30,
+     "dollars": 0.1742
+    }
+   },
+   "mutated_heldout": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 22,
+     "accuracy": 0.7333,
+     "accuracy_when_answered": 0.9565,
+     "agency_decisions": 7,
+     "agency_rate": 0.2333,
+     "silent_wrong": 1,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.8,
+     "claude_calls": 30,
+     "dollars": 0.1813
+    }
+   }
+  },
+  {
+   "real": {
+    "product": {
+     "cases": 97,
+     "value_labels": 28,
+     "right": 3,
+     "accuracy": 0.1071,
+     "accuracy_when_answered": 0.4286,
+     "agency_decisions": 21,
+     "agency_rate": 0.75,
+     "silent_wrong": 4,
+     "removed_labels": 49,
+     "removed_left_to_agency": 32,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.5361,
+     "claude_calls": 97,
+     "dollars": 0.6897
+    }
+   },
+   "mutated": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 20,
+     "accuracy": 0.6667,
+     "accuracy_when_answered": 0.8696,
+     "agency_decisions": 7,
+     "agency_rate": 0.2333,
+     "silent_wrong": 3,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.8,
+     "claude_calls": 30,
+     "dollars": 0.1696
+    }
+   },
+   "mutated_heldout": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 23,
+     "accuracy": 0.7667,
+     "accuracy_when_answered": 0.9583,
+     "agency_decisions": 6,
+     "agency_rate": 0.2,
+     "silent_wrong": 1,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.8667,
+     "claude_calls": 30,
+     "dollars": 0.1735
+    }
+   }
+  },
+  {
+   "real": {
+    "product": {
+     "cases": 97,
+     "value_labels": 28,
+     "right": 2,
+     "accuracy": 0.0714,
+     "accuracy_when_answered": 0.2857,
+     "agency_decisions": 21,
+     "agency_rate": 0.75,
+     "silent_wrong": 5,
+     "removed_labels": 49,
+     "removed_left_to_agency": 33,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.5258,
+     "claude_calls": 97,
+     "dollars": 0.6888
+    }
+   },
+   "mutated": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 21,
+     "accuracy": 0.7,
+     "accuracy_when_answered": 0.913,
+     "agency_decisions": 7,
+     "agency_rate": 0.2333,
+     "silent_wrong": 2,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.8,
+     "claude_calls": 30,
+     "dollars": 0.1766
+    }
+   },
+   "mutated_heldout": {
+    "product": {
+     "cases": 30,
+     "value_labels": 30,
+     "right": 21,
+     "accuracy": 0.7,
+     "accuracy_when_answered": 0.9545,
+     "agency_decisions": 8,
+     "agency_rate": 0.2667,
+     "silent_wrong": 1,
+     "removed_labels": 0,
+     "removed_left_to_agency": 0,
+     "invalid_values": 0,
+     "invalid_rate": 0.0,
+     "schema_valid_rate": 0.8,
+     "claude_calls": 30,
+     "dollars": 0.1709
+    }
+   }
+  }
+ ],
+ "spread": {
+  "real": {
+   "low": 0.0714,
+   "high": 0.1071,
+   "silent_wrong": [
+    4,
+    4,
+    5
+   ]
+  },
+  "mutated": {
+   "low": 0.6667,
+   "high": 0.7667,
+   "silent_wrong": [
+    4,
+    3,
+    2
+   ]
+  },
+  "mutated_heldout": {
+   "low": 0.7,
+   "high": 0.7667,
+   "silent_wrong": [
+    1,
+    1,
+    1
+   ]
+  }
+ }
+}

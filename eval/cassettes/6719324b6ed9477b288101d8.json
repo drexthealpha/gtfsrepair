@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"block_trips_with_overlapping_stop_times\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#block_trips_with_overlapping_stop_times-rule\", \"text\": \"Trips with the same block id have overlapping stop times.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies the block to which the trip belongs. A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id. A block_id may have trips with different service days, making distinct blocks. See the example below. To provide in-seat transfers information, transfers of transfer_type 4 should be provided instead.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"block_id ID Optional\"}], \"question\": \"Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\", \"file\": \"trips.txt\", \"field\": \"block_id\", \"wrong_value\": \"16-1\", \"rows_with_it\": 1, \"facts\": {\"block_id\": \"16-1\", \"trips_in_block\": \"10\", \"block_by_start_time\": \"CA_LA_ROCHELLE:VehicleJourney:C3527896 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 06:55 to 07:16; CA_LA_ROCHELLE:VehicleJourney:C3527892 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:14 to 07:46; CA_LA_ROCHELLE:VehicleJourney:C3527902 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:16 to 07:44; CA_LA_ROCHELLE:VehicleJourney:C3527893 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:44 to 08:16; CA_LA_ROCHELLE:VehicleJourney:C3527903 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 07:46 to 08:14; CA_LA_ROCHELLE:VehicleJourney:C3527889 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 08:14 to 08:46; CA_LA_ROCHELLE:VehicleJourney:C3527904 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 08:16 to 08:44; CA_LA_ROCHELLE:VehicleJourney:C3527905 route CA_LA_ROCHELLE:Line:16 service CA_LA_ROCHELLE:Timetable:14 08:46 to 09:14\"}, \"candidates\": [{\"choice\": 0, \"label\": \"move trip CA_LA_ROCHELLE:VehicleJourney:C3527889, route CA_LA_ROCHELLE:Line:16, 08:14 to 08:46\", \"evidence\": \"overlaps 2 trips of the block; 9 other trips share its route; it does start where the trip before it ends; it does not end where the trip after it starts\"}, {\"choice\": 1, \"label\": \"move trip CA_LA_ROCHELLE:VehicleJourney:C3527904, route CA_LA_ROCHELLE:Line:16, 08:16 to 08:44\", \"evidence\": \"overlaps 1 trips of the block; 9 other trips share its route; it does not start where the trip before it ends; it does not end where the trip after it starts\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Sorted by start time, the block's trips are:\n- A: 06:55-07:16\n- B: 07:14-07:46\n- C: 07:16-07:44\n- D: 07:44-08:16\n- E: 07:46-08:14\n- F (C3527889): 08:14-08:46\n- G (C3527904): 08:16-08:44\n- H: 08:46-09:14\n\nThere seem to be two interleaved chains:\n- Chain 1: A (ends 07:16), then C (07:16-07:44), then D (07:44-08:16), then G (08:16-08:44), then H (08:46).\n- Chain 2: B (07:14-07:46), then E (07:46-08:14), then F (08:14-08:46).\n\nThe overlaps are:\n- A and B: 07:14 to 07:16.\n- B and C.\n- C and E (07:46 start vs. 07:44 end, which is fine).\n- D and E.\n- D and F: 08:14 to 08:16.\n- F and G.\n- F and H: F ends 08:46 and H starts 08:46, so no overlap.\n\nCandidate 0 is F. It overlaps D and G, and the evidence says it overlaps 2 trips. Moving F fixes both of those overlaps. It starts where E ends, so it belongs to chain 2.\n\nCandidate 1 is G. It overlaps only F, and moving it fixes only that overlap. The D-F overlap would remain.\n\nMoving F removes both overlaps, so it's the better fix. The overlap with D is only a nominal one, since the chains are interleaved. Even so, moving F resolves more conflicts. G fits chain 1 because it starts where D ends, but the evidence says G doesn't start where the trip before it ends. That is probably because the trip before it in start-time order is F.\n\nI choose candidate 0 with moderate confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01TP5nTQWFJQy2Wd8z67YzGi",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Trip C3527889 overlaps two trips in the block, and moving it clears more overlaps than moving the other candidate, which overlaps only one trip.",
+     "rule_quote": "Trips with the same block id have overlapping stop times.",
+     "confidence": 0.55
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1956,
+   782
+  ],
+  "request_id": "req_011CheKQJg4zCAnhqyiN9t7H"
+ }
+}

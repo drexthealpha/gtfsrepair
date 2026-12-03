@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Weeley, The Street' is at 0, 0. Which place is its own?\n0: 51.856310, 1.116096\n1: 51.855826, 1.116019"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQShwoKEAgUGAI4AUIIdGhpbmtpbmcSDG8qOQsRYtJ9NmKzdhoMqTTT1uBwKTMhfnfwIjAGiNK+ALFY3a0QKirxJxK4jQ3gztGZiEtOa9ncBHoM/74ZmTr44i/QDObiMg3LYWQqpAl0FreqwX2PXNEn5XAzp/815REwaJ0lFY/Jakxc26rvb4dDk/a3mGwAh0ijtoHyeCuR5KT7n+Cy+oNE2S1gEeLSBQouNrZZAKtQP7SQioSqPl3n38qFjPrnEC7L1xkhEDB0a0kFchWmKyW8lZvNik/43gWs1JU+n5NWNCY+MjS9kqILP2uePvBaK1pHhAzqRYoMLwUjJn8755HmxPaHkRS6IMiTnphhZ9SdQ/81cfI4J5073QG9QDoY+egeLiFLFZeyhQ3zgKYfTUO8jwNCvBnYZ5hjTenBHx9iZfc0xbq39HmdiEjj1qvr3bBGMEFueHJBAjG9zxkq1O5lQDi+a/h4sc2xn5LfrT0JVoPPeGMXCcCZq2Z/rEs/ODrT5IJK7xU9qu13qRUQykiKLjGJ9epn4gFAzqXN+xlunUGvAfQiRepG9lKzhG5IEfWQaFnOnoZ//EJUgfgiBv2DBnY1oT7cV8P253b4aegDVhlLMsX+Kd30Gq0MzFVeI16BRabaW7/YZQ01rDt1X2QcN8knq/XBVFzM2zdHvKwlzA4Yxa+uApegYomoxRdlNH4l1BPWwElL8WLru3m5u+ZnN5ll3L9wWcv2pql6MAtjZW057GS5VdT4xCSYEHnDdsdZEfMuUJstQ6i5ZRZIsfS1HyScTmhaB+V0rDAdoir3sJwK5u5cAypOfkMScV6+W7xUfbCPVxq6/HRWlgPATlJhsLhtInI2E6FEqaDpXQ8eA9GZdrjfz08yQPYhfCpq9weiX+qtuG6YaJc0/+a24hSVEIDF9yos5P+bHAREGd7/siizLTUYnxjbwFXOpk23J5Vf3WFOoIKbKepr/MAMXIZ71UsQ70GpFjDgUVfOkSLYzQM7NVQEEfRoJ3zJbYbV+QY34f8OTG4xufSudJMHGgf1X1ggatruwdEWi8N7joaKNSzjnhMLvpai/1vr7mmlMy9GFk1j4qsYIf3Zv2NCYKQXdAie6x6NDYia8MUzWrqSa5iHQctar7fYMRWIPV7IU1ZbjYw4FcBkbi6OhPUb6u4N0snMB5AydhJzefEElH1rhAHPnsIxzawUIQnXdiuIxXctg3BTRP+fFO6+zz9SpPnNugLvawkar1qch6tYtdJvqDTf2ldZ2R4EjNpGW2wvzMsFsNgh8F38Y7N/TklPj6O6ZMRJUjKaKf5cr8cFG0gvYRPgkAGM/LgBA5LqUpD9IRJ0gfQEQV4w+ILKSkDo8ovy39dCtN4gBAavlztHOGQxPWGjjll7iux/NQ1bUvNyc9v8ZfbeajZN455NIaedS+YdttOPfXW1iSeUpQHKWO/COrC28VFiQTOcHRIoOhRhcrMdP/uzPE2L36SfVkgzQbt1XbSzNBcKSSM3KXm0R4j7O/z57f4HCa9NvCWkXU8Avk1lbhcKfHeq09thVAQx1QrB0ebsgO36cKPH4DF7MQU6RVgJ3Yx72wmFB4Wr6rCzpz2lA028elVt2etcNf5eW/RnuXl3zvZoNzceQy3Z8+5cBPseQd5wMLfzHgSiyN43UO8TE2x8UqEa4JAECkJELS2rEDp9RGRgudy2G5X0sR9ZVx/d36roOq8b1ikYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01WXZnZZ8tBaf2ggJZN2Qboa",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both candidates are about 50 m apart in Weeley, Essex. Nothing in the facts separates them, so this is a guess and the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   701,
+   411
+  ],
+  "request_id": "req_011CheJhuuFCrrUZP2SQ9LUo"
+ }
+}

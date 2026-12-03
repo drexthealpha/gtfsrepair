@@ -1,0 +1,91 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Rows of fare_transfer_rules.txt share one primary key but differ. Which row is right?\n0: keep row 11\n1: keep row 12\n2: keep row 13\n3: keep row 14"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which row is right, because the problem gives me no row contents, no GTFS rules text and no agency facts. I'm calling the function with low confidence so the agency makes the decision.\n\nThe rule quote below is my recollection of the GTFS reference. I haven't checked it against the actual rules text.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01VPY7hfzxKoFBHDnFGynsr7",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The problem gives no row contents, so the candidates cannot be told apart. Deferring to the agency.",
+     "rule_quote": "Primary key (from_leg_group_id, to_leg_group_id, fare_product_id, transfer_count, duration_limit)",
+     "confidence": 0.1
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   713,
+   289
+  ],
+  "request_id": "req_011CheJrL7kaBa88yWtAAneE"
+ }
+}

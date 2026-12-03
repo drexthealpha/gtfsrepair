@@ -1,0 +1,90 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'TOUL - ARSENAL' is at 0, 0. Which place is its own?\n0: 27.140959, -3.404569\n1: 48.680137, 5.890107\n2: 48.679850, 5.889577"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQSsAgKEAgUGAI4AUIIdGhpbmtpbmcSDNUzwVvE8+8EP+SEsxoMF5NZXIOPGXy0CtiKIjApX5xFhT/zerbaRzbAkYITSIpctEFyfPpMd1vifSn9ExW8xBilcvPb9OXp1hpLi6wqzQeNuPj+CEfWVoPmH3KmDURZjedsfaMeKzgJOH+yn9S6X0Uu0HbZFE1DvLqS3uh/H1Bh+IlPIf+y8pWGMHS3/OdDjzsetBx1rCQsRDMIh3W6oJgRESjU4G+ADQ4dFejYpExSZr9j+iVw7jZ/U0rSvJ5TwJdFNIyP1gxhQdsHtW5lhS/fqtb1vRcZFqP8m/aavUCzESA3r4aHCpWKDTFOJDwqo415ev7keaq4zlOHL0hM6OWT5Uz7TJwab3zAvyheZxdvveqNlGjKwawfMvPw1DH1VVjW1Iv8GK9LwjOpyoqAOTB9vwqltAH2qEvy4IV1Qr684C0S88uz4jykmHWNUI9tFNbdEErwv9ZP12D68o2S+k7LKCyw/sWHbo77D+KEOSGXW9LJP7MlIyPeMtRf0ziVOdnanhmeHw5yrUvIc6mdjjYtT6Nt8N1v9cHvyv1O6jzV6yUaOx2YR8KA69RixyfKH39cGk6SuzM0Xc+UNbdGVRhP0pmkRix2xoqosusDIGY9GPybfscO3Q0zkQkHMBJ19B0AoVj98r69rhN2Zum2BLCYJ+9f6YjxzGsLZRpW5d0ISjCyiUnnwzoJo3fZEYBXRd4CvDREgx3/z0PU573Y0Fj6+lvJPxhUc2VUjfVduVRCjuuHdZBKTVRGteiQG0XhrCk3cp0fJ0bumyHvDQjw9K0D5ZN5mBgPm8olVTDqR0xsrppMFlCC1AdAfVTmlOSlBOsyt8+M76B2o1CoxJdcZ5ck5C44QTw1iTigkYAf5ZqjLIx7RkWSp7dAT4WlBcuXEu0bBWivFpa6PYmFVuPbkNzPQlA+GBUV8A3YZvFHaHNra3az03J00jGzDnQbiRaI6AJyOaFOOlwL+z0sUgsJ7SKy2aWNNziDUP8EJ4vvtVGcH7L9SYYsaoqACfv5fatc4XOlCL06eGjBhyJ0/Sj4CPtJSV2wv/p5dRsML5iIj1XxMkQwNrr67GX5LRxavSwmlXEi/IE86PNj/P6oZBUJekZuPMfCXT35eSsTl7U4chKmWx91RVwjRPl4yBchmC/JqAO6sU/XH1bIapSgKRoqPReoRmJ568/fy51Rn5+XCo6aoT5Y9tP86aqcAeCKNTPirPeFmo+Q+xsIFi+rjNUb10ABX/fjgVeuW3Kc0Hjr9LTfQlNRINIDM5TVRVIPdnoMJBSInhwS/0p8bylvBYDx7S21Z4bEGahzvI7smEgh3I/6M/5AWcdDhtVEdxkHHA5JQbvxMyHi2aU2Kzk3S8BEcw0gin9bTL2s3gBg7aC94ZICo/Jfw3ZDJm7K6r/nGAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01DgRC2jHxogQexirQARPtBc",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The stop is in Toul, France, so candidate 0 (Sahara, Algeria) is wrong. Candidates 1 and 2 are both in Toul and about 40 m apart. Nothing given separates them, so this is a guess between the two.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.35
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   721,
+   391
+  ],
+  "request_id": "req_011CheJtb8h2N3NhuSXDfNoi"
+ }
+}

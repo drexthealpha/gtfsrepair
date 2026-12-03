@@ -1,0 +1,95 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "stop_times.txt stop_id names a row that does not exist. Which row is meant?\n0: STA_ZCD_BT_QUAI_01_RIV\n1: STA_ZCD_BT_QUAI_03_RIV\n2: STA_ZCD_BT_QUAI_02_RIV\n3: STA_ZCD_BT_QUAI_01_SUN\n4: STA_ZCD_BT_QUAI_01_SDR\n5: STA_ZCD_BT_QUAI_01_RUI\n6: STA_ZCD_BT_QUAI_01_ROX\n7: STA_ZCD_BT_QUAI_01_PAN"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "I can't tell which stop is meant. The problem statement doesn't name the missing stop_id, so I have nothing to compare against the eight candidates. They differ only in the quai number or the suffix (RIV, SUN, SDR, RUI, ROX, PAN), and nothing here favors one over another.\n\nI'm calling the function with a low confidence so the agency decides. I'm also quoting a GTFS rule on stop_id references, which I'm giving from memory.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01B5nKS31aQgah9Bi76h76cw",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "No information identifies the missing stop_id, so the candidates cannot be told apart. Choosing the first one arbitrarily, with low confidence so the agency decides.",
+     "rule_quote": "Identifies the serviced stop. All stops serviced during a trip must have a record in stops.txt.",
+     "confidence": 0.1
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   881,
+   353
+  ],
+  "request_id": "req_011CheJzVgh5kebe9Pt5yxox"
+ }
+}

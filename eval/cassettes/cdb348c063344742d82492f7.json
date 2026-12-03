@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '高橋医院前' is at 0, 0. Which place is its own?\n0: 35.949561, 139.689114\n1: 35.949288, 139.692315"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQSywgKEAgUGAI4AUIIdGhpbmtpbmcSDGGNMv6UvaXriuCg5BoMS6SdeMYVmLZ1WaFDIjBxWEp6I/QRaBJbIrD1aD+lzpmvdnluseloKih+Ldwc+bTzl8dNiwlps8M/9Mem+8Mq6AcVfk6/fhzi1uPUyHngj68T0X/DveuKTARvKE5PErI2UuucDYAQXWNw/XUUPUty/9msQWnOjOVZdjLnA/q2afDa8/dzELTm7P+ysIRAbawzO+HCgkvcZpD9DtLthH1pFzLvdnr4Ee8bgO4SFGwEyAHuXvlRjvp5C16xR00jFx/GwgOsCYLe91daN76sZvbTHnCMbzXbB2sU9UJtjroJlz78pMVLg2vu+vtHcKsRNyYwKZRncchSIJPyv381DdcjEVwihYHiFOEw/I1JQVae8ksVdKhVMiiNapBeaXdboPtk5w9l6K45GI6xR1UMZiei7D5Wb8G9d2ioXoWHnha679WXcBoDP5tzXxRd7L9zZsTv9xd2P73qIjbBWbNNVueViCDMVyvRUo12NGUNFLrw0NrVA5kSyRpBmIl8zuSGhGXC6nPxhlKfzNZMGpyFP01nPCeCi6VsFQeKXuKzposRWQyT0Y6cHJqrTygnyTNg83ZD3fw/C4AuO5FmC/36qCdMBXdrepJiKkeEnn0AQ9B3tkFgNujRcSk8poD/PmhYRIqojvd5I5T7WEd1xnmEVCVVk8jLF2FQpGmrz/J24sft7vZw/QTgbmBEmF+AVxe/uvTnMuCuNdZkmJX9xYxjRJub+b9OsmYwmNp3qc2kX/odrMLaXpZUMxbaQxjWpNTZ0LL7Xq8ko5EvO9udLyPCF/Cp53p6szM5ycKWBgy14QHEM8pLi9zrsqP1X8rC8PtIqAwCTzpsD6QqoO56R8OQ0sV1OV6xfm02KIVyr7Nwm6NYgIOih6D9Q7mODXGfphdXxbw2BqmAv3OoyOpyVjHwV/haaYRCuCt5uz4sZ4+cqkfS04kJW4KqtVKjsW6rolc00sK4lKCwX8jVG8bNqWu+oXeTpV3HOZQURVzl6s7P0XAAMEkk8Np2iNaLfOwZCFa5Hngn9P9anMdJDAA9rsg+q1AeQVSiFJFYkMBOAitDTZFlIH16wfcrK8i5uTH2qKQ5GHhLczZfERJswmcgwtrHySdoUi9rApkPL9bcPwBbPiU5Dc6sdNM5xQzHexE++2GJGsMsPtYGqSTfV4yQwMnOzH9F+HT6v+kmTVaIR/IV+l6m95b9TsAML3wGM0M8GlXMps1o15Q4JXD9ePWqpvnqDIbuIiBU8s+X1+tixophcCg6QozZLRh1a8+jbyiWLdQFOEoSnrC4GKjhzfzMdY36KHcuaXQ2Y6op8yH+9ZmPtoROUaYkzONQ3f7RbCKg0h2DtfwUPrx9GL5gwYg1EHNNeBcWN9EOUT3BwF9+627FaO7abYeIHmsE4OoRBw+/nz3BMFDpx8kQMCNme6n/GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01EVF7BwdpCEpwWvq1pxC89C",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The facts give only the name and a 0,0 placeholder location. Nothing separates the two candidates, so this is a guess and the agency should decide.",
+     "rule_quote": "WGS84 latitude of the location.",
+     "confidence": 0.2
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   698,
+   373
+  ],
+  "request_id": "req_011CheKj29vNDnCQgQcjTdNs"
+ }
+}

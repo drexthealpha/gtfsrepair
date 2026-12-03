@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"foreign_key_violation\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule\", \"text\": \"Wrong foreign key.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies a route.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"route_id Foreign ID referencing routes.route_id Required\"}], \"question\": \"trips.txt route_id names a row that does not exist. Which row is meant?\", \"file\": \"trips.txt\", \"field\": \"route_id\", \"wrong_value\": \"lg_3E3\", \"rows_with_it\": 1, \"facts\": {\"rows_using_it\": \"1\", \"parent_file\": \"routes.txt\"}, \"candidates\": [{\"choice\": 0, \"label\": \"lg_393\", \"evidence\": \"text similarity 0.83\"}, {\"choice\": 1, \"label\": \"lg_133\", \"evidence\": \"text similarity 0.83\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "The two candidates tie on text similarity (0.83 each). The wrong value is \"lg_3E3\". Candidate lg_393 differs from it in one character, E→9. Candidate lg_133 differs in two characters, 3→1 and E→3, which would normally make it less similar, yet the evidence gives both the same score. Nothing else separates them.\n\n\"E\" and \"9\" don't look alike. A typo of \"E\" for \"9\" is not especially plausible, and \"E\" for \"3\" is no more likely. Since lg_393 differs from the wrong value in only one position, it is slightly more plausible, but the evidence doesn't really distinguish the two. I'm choosing with low confidence.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_013KGydWzJiCE8Y2iqCQ5L6z",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both candidates have the same text similarity score. lg_393 keeps the leading and trailing \"3\" of lg_3E3 and differs in one character, so it is marginally closer. The facts do not clearly separate the two, so the agency should decide.",
+     "rule_quote": "route_id Foreign ID referencing routes.route_id Required",
+     "confidence": 0.4
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1005,
+   435
+  ],
+  "request_id": "req_011CheLPgnCCzHZuYjhKTj2Y"
+ }
+}

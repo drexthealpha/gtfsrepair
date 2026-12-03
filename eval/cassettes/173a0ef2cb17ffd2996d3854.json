@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of calendar_dates.txt share one primary key but differ. Which row is right?\", \"file\": \"calendar_dates.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'service_id': '4', 'date': '20250609'}\", \"columns_that_differ\": \"exception_type\", \"header\": \"service_id,date,exception_type\", \"rows\": \"row 27: 4,20250609,1 | row 28: 4,20250609,2\", \"rows_next_to_them\": \"row 26: 4,20250602,2 | row 28: 4,20250609,2 | row 27: 4,20250609,1 | row 29: 4,20250616,2\", \"related_rows\": \"row 5: 2,20250609,2\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 27\", \"evidence\": \"exception_type=1 (in 3 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 28\", \"evidence\": \"exception_type=2 (in 42 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Service 4 has removal exceptions (type 2) on 20250602, 20250609 and 20250616. These are consecutive Mondays, so the pattern points to service 4 being removed on Mondays. The 20250609 row with type 1 doesn't fit that pattern. Related row 5 shows service 2 is also removed (type 2) on 20250609, which suggests a holiday. 20250609 is Whit Monday, so no service is expected that day. Keeping row 28 (type 2) fits both the pattern and the holiday.\n\nThe rule quote is only \"Duplicated entity.\", which is the one sentence the rules give.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01Te7iFZrsG9yeDfthvwjqxX",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Service 4 is removed (type 2) on consecutive Mondays (0602, 0616), and service 2 is also removed on 20250609, which is a holiday (Whit Monday). Removal fits the pattern, so keep row 28.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.72
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1066,
+   406
+  ],
+  "request_id": "req_011CheKA8ENepr6rM3DM4zu5"
+ }
+}

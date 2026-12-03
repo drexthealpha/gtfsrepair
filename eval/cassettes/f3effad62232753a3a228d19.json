@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'WILLOX & BLUE SPRUCE' is at 0, 0. Which place is its own?\n0: 40.610445, -105.073040\n1: 40.610193, -105.073334"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQStQkKEAgUGAI4AUIIdGhpbmtpbmcSDKui+tAQwTR+hugy0hoMI1IRUGOKxwWvv0iAIjCdCabHAQjwDUdGMLWXcrgZMGr/wLDqobDNCfbBUbH9xXYe8YxlyxtXkpxfNjj5gnUq0ghqi5+/vsd4ggAfHCyAjXgjM78ye7423LcfrQsqB5tK2Jb67WRJ9Xi1CATDXAeWwhsC52rzLOthIYXz05Y7bYRwIGUZi40lsPqMBz1iYaHKNk4pxIaWIm9J+mP4bB4xd37Ll0L0CNlpCKgOKGPHd2XZ+ZSnZqMto2CfytF3gijXu4rERsP1D8s0d6vLBHAT3hyXe03QS7oRAJ+NIAHUFasWXLOUg1y7J5aczXK/NNGXd4YDi87wDrM+iJZBsYVSNTtVJyqX10wYsgYReYbO2KXUhtM8u9miz6MyjjsKQW/BlvbkRjuUPc2Ry/LBn5Yls9iLteJVXYmOYilzMmiCfcmj7NDQ50veGkODoHpa65qcj9scdbMiZOwGXGKHO5JWiNxvSTZ6/Y43YPqXNH0KCXnyMiIU7vcj0t03xGAtKKFbkrAIWnca6SyuavQqeRuhTZknhACR4m52qtnEkKweUGyVPmyE43ZXWPlj+pMpBT3rpWjAqGhAgrp2tOVhtHo2NkbLF+vYFlNyUyN/VY86VqnWQUqWhEb0+1ekcMoV94cT05K1szmumX5o8lAoG/Iqay3PJwjjcgz4BKluWsI7WM3RWGTdNeC9RC9NSYd9h7zRUf05irCuftNGubk7RoTUL7swhOfC9BfhIgv1RnFy1eFfzp4H+nQSkSdXibDak0sLku4NgbjVRH3GASVcWb1FzkfIBRViSp8qJ76aH6n2sGuB1rXzV6bygc0h/ICVAz/ro0z9riphIbcyFNjZggyyFIWmZm94/uApRk/e0KZTHMUbWTns9DuxbsMENDpehBDRQwD0CVFhKSGdxbTd04xn/tJe8zSM23vVKoGlPJKPSiIFjmi66mvqopMLSSQDI1ootkt5ENcOaIG10v8SRXZMqbRAthFcPKrcyOcyesy+z+vW//v1YxObUzu9MaVH/uSMOw2gYVB4pXlI0PfJOCYBigoonHL82PQ+fA9D6Gc5FfTQnMxvxSu/3OpX/wMiIenUoIMvKrUvSEZg2fqaz7XHvDx78NyqoiUZ48DUVVqSsJvrUIAyM28tl+UBk6cKmyBSGNDNVXL/06DUKM5R3F4MQ3+2F7CdMIQKndAcon8EtXIDErSiInzp1bzNpELJCtg1y9HezxUfOYqzr9zuy7FApQDwSJjdrmH5VDrF0911FG3dP6Us9U1CZDy1gBBM6C7sE8J8s3HiT1vfnEa7l86PLLewr2fvtscyte6kgoaB83++VsL6jpkoXvrrruL4i00otvii9VjoGFfze+YDEOtoD27ZBsZv+QaOEoPclhM3Em8YT49wrvVjAYk2xWiIrumA9YxW2/s0fiVVmuBFMddRJEbOnGKOaLiGHTjhcEu+x/3uvXRBS4j+cyM3ejda/NploOUVeeT5E6alorBfau/ZfZHCN1EhoEdxZZTJd2BfTJu8rhyg74Gpt9zjwPl91P4u+PlAHmnQhShmQ7cQPEwY/tYtbxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01AjmSGAAw4UeWNfSpmnaH1T",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Both candidates are only about 35 m apart near the same intersection. Nothing in the facts separates them, so the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   709,
+   400
+  ],
+  "request_id": "req_011CheLAtVXbYBR3yJsCTxyw"
+ }
+}

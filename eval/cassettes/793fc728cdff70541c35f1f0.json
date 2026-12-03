@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Elm Opposite Park' is at 0, 0. Which place is its own?\n0: 42.763974, -81.169624\n1: 42.763273, -81.171168"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQSowkKEAgUGAI4AUIIdGhpbmtpbmcSDKw1fACnvkW5ONEkghoMNwLolOGFiCUpJekbIjCJHYqS9edVlV21bcQwq0c7KVD8TPfpMJ0HG8IrTwDPpsthYmq2RW11FCJ2XWpdP6EqwAgw2WLHKQlRLUtdk5uOhGl4Yk3wZEzBc32Z+Grol6LGR/mdNDvS5jI0PIC+/DRtodwXfYGJKk5T6XwaboyuwrlWu1FPPGPqeMvqig8q5GDSowwb9QkSYr7uDR1dsVYCpODq/pVVg1yUdF1kNoGogXpU7nva5ZQj8L/ESpdQkRevDicl2B7cC7mUye2nKAkbXcB7h/AsEUUB0FbsUaYRhpv+RYAiUaRtxT0PwMbIrBw0cwRzEOI3xOezbdRTPABGWxdC5ucSeI2GQ53KUQC0x3aJhNRR/pAkBxAoUXKTs66U7DyK6URZSr1ucVdrcSu9FovC0a0nzjINjck4xeNXnBA858g8WHvqV9eyqVGsX3LUtNMlVjNuCY0cY+w0JLgkr7p+nDkxPDW3anxe8pAepWWtCQGEOSF/9mHpdSkHACtY9e3p9Uo6yhqaYE5YGhgsAb6HX6BYiwjQtrCndtvvG2ma+ud45mYShmB7O7vptZeVx+rlopH0WeHe8xUkbw2nOmax9RxOYJcfFv4GamLvzEIaaaJP23kTMW8qn1V1eSIZyF5o8FaNx/nGrzw9efTe3aE6C6iArG7jmplDxT94eyGWPznHBcCBln/qZ7NcH1amx2tofQEaYv2JMU/rMGobTVlxnTGq/8P7Y8cKhYa8ZwlADSVJdqDkTQpLrxF5GI3tHDPCCgUOrSBhVKEIU0XJxfbfC8KfuEqWDxoZDUvjwUZS4+J6qkOquG4Yu1TKWZpZka5NuuhoyjfFUaaCn6QiXHIRPj9PsZ5k/++/ywI7CyZLBW3DB+K6IJKbgtmtlkapOWnL2UVB9qgWD3b6N4Ez25W2tvkm8oCsfUNV039OA1zuEUvz5RxaNQrYFsoJlq+t+W5uYeOS10dsfAmDF/wVBHmpBj9jFcoV+KSosqkURlwuFuF/PyLpTTDlrkJwj41+YgvK+XOqWS8O37JxKteuHuCEtlNhL4oLTvdHvGI/pPeMIPZwCAK/hX9rTSN0TcuhHSE2wbblZn08AdiuwiiHlb3vRB/X2NaYETAZI5zhrgkJBFnV+rZ3+6Yb4JglY7phhjgZzb+sqD+rBc6ZMcUdWK4nFCNON9F+Py1yCymBVA3YI0F0l+2sodY4Oqwhf3CJcmxar5PkWURSxnmtjHZouidmFOAKvE7dVL+vmw3cpl+kcvYvLSrSBo7Qgmw42J54fsZBgcTcjIjhVBKKerVaUB67sN9XigV5FfLwwF+H0eZCCYhHLCwmZ3sN1Vrj95q6/hrN+wyu3pEcxfD9xNnq+KWvOSg2S0TI9vEHQnBlDLODZWvtmgCrFiLFg5oy+EetoZvld6rGPT/SQvVj0jkM5WIDCl0+BCLaabEyGgoXxbhqj30hMcGNnosHVHL8EnDJ05LnloRaI1B8/8DN1VdO5MkJS8KVQ+w+xi3xxAPHdeAa6hoAsmpnhnIUD8qdxqYqFxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01UeaHS36Mf22DQBgfH3et4S",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop name and its 0,0 location give nothing to tell the two candidates apart. They are about 130 m apart and both plausible. I picked one arbitrarily, so the agency should decide. I did not have the GTFS rules text, so the quoted sentence is from memory.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   702,
+   432
+  ],
+  "request_id": "req_011CheLEWCwyYWfaJSVMigED"
+ }
+}

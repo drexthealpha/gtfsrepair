@@ -1,0 +1,85 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"foreign_key_violation\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#foreign_key_violation-rule\", \"text\": \"Wrong foreign key.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies a geospatial shape describing the vehicle travel path for a trip. Conditionally Required: - Required if the trip has a continuous pickup or drop-off behavior defined either in routes.txt or in stop_times.txt. - Optional otherwise.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"shape_id Foreign ID referencing shapes.shape_id Conditionally Required\"}], \"question\": \"More than one shape fits this trip. Which one does it follow?\", \"file\": \"trips.txt\", \"field\": \"shape_id\", \"wrong_value\": \"211-9819_9323\", \"rows_with_it\": 1, \"facts\": {\"trip_id\": \"11482_3_0\", \"missing_shape_id\": \"211-9819_9323\"}, \"candidates\": [{\"choice\": 0, \"label\": \"211-9819_9954_9825_9323\", \"evidence\": \"its line passes every stop of the trip in order, 21 m at most\"}, {\"choice\": 1, \"label\": \"211-9819_8306_9954_9825_9323\", \"evidence\": \"its line passes every stop of the trip in order, 30 m at most\"}, {\"choice\": 2, \"label\": \"211-9819_9825_9323\", \"evidence\": \"its line passes every stop of the trip in order, 30 m at most\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_01R3smZfpZLMrEVCbMC6Wf4A",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "All three shapes pass every stop in order. Candidate 0 fits the closest, with a 21 m maximum deviation against 30 m for the other two. Its ID also keeps the start and end codes of the missing ID (9819 and 9323). The facts do not strongly rule out the others, so confidence is moderate.",
+     "rule_quote": "Foreign ID referencing shapes.shape_id",
+     "confidence": 0.55
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1196,
+   236
+  ],
+  "request_id": "req_011CheKMPD5vvQxJwusFX1VK"
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '新道町' is at 0, 0. Which place is its own?\n0: 34.901110, 137.006747\n1: 34.899052, 137.006343"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQS4gYKEAgUGAI4AUIIdGhpbmtpbmcSDPn4uXDjw35AD+mtIhoM9pdmlZ0D8YWEEW1tIjCoMrw2d5Crvx9eI+lISpdihIhx4mWou1Z4BDZNNeKy24o85GvagqreGDBZzunF1KYq/wWH70YsbEnQxBQr08OtaRKczVwkFSX+2iQqv+bk27D0RjK80c0awB8/qeibgNHg+AL69qgNnDSR/8C0gJZmH1rhBSE1Sg1J+yqdR/bOZ77NtUQ6VQNfaeRPsjSkHU4E4iA88kK0PdvTgvxrQuQsATIpX+U8796Nn6pvBp9ORaRnspl9/kXbti/5bfTMBzjZZYawpPZhSakZhXW5Iy/fqHZbqQRm0m7gZZfsTzDh7CnqJQ0i9si8Klsa8KG/UfhWk9YsQ808iBgEWNSWBneophMP6e/8VG45LRf8NLhbFRwYfrkAXJbZ3eVMBU7xjpGmROgz8Aj3hHzPVPNuZiZcB1u1qJikxNdsQnOc5ZS85C1J/Q7jCqeoWvobh4f3dWdkUu9+23gL6VGn527G4PcCrmVVGh5JGlQOhHQ5VQJWB4VW92d4IIheCDVXWHAXcQ5UGHQmIuyrcOgNCxo48mJETmLr69JazCMC5K6fgR+qzLNuXzKB51qQufm2htp0U8xQlR/2MXrdgi36a9TgcfbkKfOaomCabHY1tzSvcI0PcUyGiyvAodmOCNn6R0DfjlpOO/156nbcase8Yq50fRAkDL3jQvwVY08RItmOeo6E91QGvlNtu2a6GakYkgI7/mN5GEpx8qP1YWW+XGD2OvbZR5BYw+JvE7e37tbbegV7OthfaqxRw5mc+/dEtXx3Aotusegg0T4BvXsZK20MoQove3hbENVxGXDHVRPILOhSxUsAFRy3HF3J31AXubeU9ibJzEvCEODkP9cl/BEm9cGaTy0+K97aKOu3I1uFoCURlYSxa2aQglXteNFAWN5HzLNmP69P6asD1aRx2fuzLuWSnvY3PInUndapSDjPK/zNA0M2K6kt0b5VxrQv0iujw/gI3W5R/DR+CrNRChBkRXaPQb+Zt4LMHKBowJlqL/7V1Trx97sf/3qp3jJFyaGIq99PT2dSFiKh5LxbXsNAaOwxCthbf+L82+Auqny+2LhA0iIW6H0cjP2CZCG1BDRNbBN1qhgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_01QFU5La6v5gUtpVVffgJg6C",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The stop is at 0,0, which is invalid. Both candidates are in the same area about 230 m apart. Nothing in the facts says which one is the stop, so the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   695,
+   285
+  ],
+  "request_id": "req_011CheKhpPxfcKBptQK4oQWg"
+ }
+}

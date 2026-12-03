@@ -1,0 +1,84 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of calendar.txt share one primary key but differ. Which row is right?\", \"file\": \"calendar.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'service_id': 'SUNDAY'}\", \"columns_that_differ\": \"start_date, end_date\", \"header\": \"service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\", \"rows\": \"row 7: SUNDAY,0,0,0,0,0,0,1,20260329,20260606 | row 13: SUNDAY,0,0,0,0,0,0,1,20250111,20260328\", \"rows_next_to_them\": \"row 6: SATURDAY,0,0,0,0,0,1,0,20260329,20260606 | row 8: WEEKDAY,1,1,1,1,1,0,0,20250111,20260328 | row 12: SATURDAY,0,0,0,0,0,1,0,20250111,20260328\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 7\", \"evidence\": \"start_date=20260329 (in 6 rows of the file), end_date=20260606 (in 6 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 13\", \"evidence\": \"start_date=20250111 (in 6 rows of the file), end_date=20260328 (in 6 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_01DCyKs2XhKHLhz13dvEtDmr",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The two rows cover consecutive, non-overlapping date ranges, so the facts don't show which one the agency wants. Each range appears in 6 rows of the file. Row 7 has the later dates and sits next to the other current-period rows (SATURDAY 20260329-20260606). Row 13 sits with the earlier-period rows. The agency probably meant both periods, but only one row can be kept. The tie is not resolved, so confidence is low.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1204,
+   270
+  ],
+  "request_id": "req_011CheKHFyA1fGCSfuDF9ZFz"
+ }
+}

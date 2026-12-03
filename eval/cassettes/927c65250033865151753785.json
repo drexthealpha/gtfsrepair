@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"block_trips_with_overlapping_stop_times\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#block_trips_with_overlapping_stop_times-rule\", \"text\": \"Trips with the same block id have overlapping stop times.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"Identifies the block to which the trip belongs. A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id. A block_id may have trips with different service days, making distinct blocks. See the example below. To provide in-seat transfers information, transfers of transfer_type 4 should be provided instead.\"}, {\"url\": \"https://gtfs.org/documentation/schedule/reference/#tripstxt\", \"text\": \"block_id ID Optional\"}], \"question\": \"Two trips of one block overlap, so one vehicle cannot run both. Which trip moves to its own block?\", \"file\": \"trips.txt\", \"field\": \"block_id\", \"wrong_value\": \"S2629A\", \"rows_with_it\": 1, \"facts\": {\"block_id\": \"S2629A\", \"trips_in_block\": \"11\", \"block_by_start_time\": \"2-33620037 route 2 service 19 13:27 to 13:56; 2-34144324 route 2 service 19 14:01 to 14:29; 2-17236000-S2629A-L______ route 1 service 12 14:40 to 15:19; 2-336134178 route 20 service 19 14:40 to 15:37; 2-19202079-S2629A-L______ route 1 service 12 15:31 to 16:12; 2-336134179 route 20 service 19 15:43 to 16:46; 2-33620038 route 2 service 19 16:57 to 17:26; 2-34144325 route 2 service 19 17:31 to 18:01; 2-6140919814 route 366 service 19 18:17 to 18:46; 2-6141116423 route 366 service 19 18:53 to 19:19; 2-6140919815 route 366 service 19 19:25 to 19:47\"}, \"candidates\": [{\"choice\": 0, \"label\": \"move trip 2-19202079-S2629A-L______, route 1, 15:31 to 16:12\", \"evidence\": \"overlaps 2 trips of the block; 1 other trips share its route; it does not start where the trip before it ends; it does not end where the trip after it starts\"}, {\"choice\": 1, \"label\": \"move trip 2-336134179, route 20, 15:43 to 16:46\", \"evidence\": \"overlaps 1 trips of the block; 1 other trips share its route; it does start where the trip before it ends; it does end where the trip after it starts\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Trips in the block, in start order:\n- 14:40-15:19 (route 1, S2629A)\n- 14:40-15:37 (route 20)\n- 15:31-16:12 (route 1)\n- 15:43-16:46 (route 20)\n\nOverlaps:\n- Route 1 trip 14:40-15:19 and route 20 trip 14:40-15:37 overlap.\n- Route 20 trip 14:40-15:37 and route 1 trip 15:31-16:12 overlap.\n- Route 1 trip 15:31-16:12 and route 20 trip 15:43-16:46 overlap.\n\nCandidate 0 is the trip at 15:31-16:12. It overlaps 2 trips. Its ID contains the block name S2629A, so it was probably assigned to that block originally. It also doesn't connect to the trips before and after it.\n\nCandidate 1 is the route 20 trip at 15:43-16:46. It connects to its neighbors, which suggests it belongs in the block.\n\nMoving candidate 0 resolves two overlaps: 14:40 route 20 with 15:31 route 1, and 15:31 route 1 with 15:43 route 20. That leaves 14:40 route 1 against 14:40 route 20, which still overlap.\n\nMoving candidate 1 resolves only the overlap with 15:31 route 1. The other overlaps remain.\n\nThe route 1 trips carry the block name in their IDs, so they are likely the originals. The route 20 trips were probably added to the block later. Even so, the evidence is mixed. The route 20 trips form a chain with route 2 trips: 14:01-14:29 route 2, then route 20, then 16:57 route 2. The route 1 trips don't fit that chain, so candidate 0 is the better pick.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01C5T6QjBriWPLvRfDRdiUBM",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "Candidate 0 overlaps 2 trips and does not connect to its neighbors in the block, so moving it removes the most conflicts. Candidate 1 connects to its neighbors and overlaps only 1 trip, so it more likely belongs in the block.",
+     "rule_quote": "A block consists of a single trip or many sequential trips made using the same vehicle, defined by shared service days and block_id.",
+     "confidence": 0.6
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1554,
+   823
+  ],
+  "request_id": "req_011CheKSTXwHxuFVRVzHFM28"
+ }
+}

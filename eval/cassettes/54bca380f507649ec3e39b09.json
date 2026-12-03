@@ -1,0 +1,90 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "{\"notice_code\": \"duplicate_key\", \"rules\": [{\"url\": \"https://gtfs-validator.mobilitydata.org/rules.html#duplicate_key-rule\", \"text\": \"Duplicated entity.\"}], \"question\": \"Rows of translations.txt share one primary key but differ. Which row is right?\", \"file\": \"translations.txt\", \"field\": \"*\", \"wrong_value\": \"\", \"rows_with_it\": 1, \"facts\": {\"key\": \"{'table_name': 'stop_times', 'field_name': 'stop_headsign', 'language': 'en', 'record_id': '', 'record_sub_id': '', 'field_value': '日和田'}\", \"columns_that_differ\": \"translation\", \"header\": \"table_name,field_name,language,translation,record_id,record_sub_id,field_value\", \"rows\": \"row 211: stop_times,stop_headsign,en,Iwakura,,,日和田 | row 214: stop_times,stop_headsign,en,Sawadani,,,日和田 | row 216: stop_times,stop_headsign,en,Shikibidani Onsen,,,日和田\", \"rows_next_to_them\": \"row 210: stop_times,stop_headsign,en,Harumori-kami,,,出原 | row 212: stop_times,stop_headsign,en,Kizawa Shinryosho-mae,,,出原 | row 213: stop_times,stop_headsign,en,Naka-cho Yakuba-mae,,,役場相生庁舎前 | row 215: stop_times,stop_headsign,en,Sawadani,,,木頭学校前 | row 215: stop_times,stop_headsign,en,Sawadani,,,木頭学校前 | row 217: stop_times,stop_headsign,en,Yakuba Aioi Chosha-mae,,,北川\", \"related_rows\": \"\"}, \"candidates\": [{\"choice\": 0, \"label\": \"keep row 211\", \"evidence\": \"translation=Iwakura (in 1 rows of the file)\"}, {\"choice\": 1, \"label\": \"keep row 214\", \"evidence\": \"translation=Sawadani (in 2 rows of the file)\"}, {\"choice\": 2, \"label\": \"keep row 216\", \"evidence\": \"translation=Shikibidani Onsen (in 1 rows of the file)\"}]}"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Three rows translate the same Japanese headsign, 日和田, into different English names. Nothing in the data separates them, so the agency has to decide.\n\nOne weak clue is that \"Sawadani\" appears in two rows. Row 215 uses it for 木頭学校前, which is a different headsign. That suggests the feed's rows may be misaligned, but it doesn't show that Sawadani is correct for 日和田.\n\nI'm choosing row 214 with low confidence, so the agency makes the final call. The rule quote is \"Duplicated entity.\"",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01XHYy7d4L4krEA2LxHMGWyn",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "Three conflicting translations for the same key, and the facts don't show which is correct. Sawadani is the only value that appears more than once in the file, but it is also used for a different headsign. This is a weak guess, so the agency should decide.",
+     "rule_quote": "Duplicated entity.",
+     "confidence": 0.2
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   1405,
+   374
+  ],
+  "request_id": "req_011CheK5Mu26uQTLra2T1BWB"
+ }
+}

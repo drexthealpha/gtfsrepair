@@ -1,0 +1,85 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Humberston Road' is at 0, 0. Which place is its own?\n0: 52.950066, -1.235600\n1: 52.950126, -1.235122\n2: 52.946916, -1.239138"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "id": "toolu_014Xt8bM1Z145htXcsNoqZYF",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 2,
+     "reason": "The facts don't separate the candidates. Candidates 0 and 1 are about 30 m apart, and candidate 2 is about 450 m away. Nothing in the problem says which one is Humberston Road, so the agency needs to decide.",
+     "rule_quote": "Latitude of the location. Longitude of the location.",
+     "confidence": 0.2
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   716,
+   211
+  ],
+  "request_id": "req_011CheJiHn8Afw5hYFcxQBsb"
+ }
+}

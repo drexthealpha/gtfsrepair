@@ -1,0 +1,89 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop '13 Decembrie - Tramvai' is at 0, 0. Which place is its own?\n0: 44.930916, 26.031852\n1: 44.930900, 26.030292"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "signature": "CAQSmgoKEAgUGAI4AUIIdGhpbmtpbmcSDAm4H2fRgrQW3RLSmRoMltP1VPgCs88B5V4qIjBMuTImK8CrCapu80Z4C/3FnXHpVMBO2L0VKawmNc0yBjaJ4ILICyO050yntzQZN00qtwn84nB5DSV1DJCh/YhNPIAqLs1KVTnIY1BtlBuNW10ypoBSOK9a+TolvmzGdKupcMsa185Lj5uSPV7ulzHb2FXriskljaMbmsI3l2VwLRwNLpTDzfA+NQn7++g1L9DaxVoXmd6GeoT//MF0oaFuFQMOsCI43ET7izSOC2JQJGzFTc8culgyfwr+dBlyF3FZJQQ07MtZam3WpBQaYHIoHbwj4JbXF/4fyNRLaicvSuObs6xBC8ztSNnwtpYzD1tC/yY2Ye+FKC3CwiXhPoI8vJ0XtdrJZXFVU15RCwslmyUbiUXsgyge5agPS9whjulW2f0QV/D3Ijznv8D8JG5tEDvTe8zWdT53YIM3yJQyEj4J44Cy9ncj60X1Mdl4AGPSvHFATnTs8MxCnPL+h6kOnou3NJV0H+SspFdeFSJJtbfKByZvYBQSI/iH/mlf48VhKz35pktSvv9hNkNcxTDDTjQNuCh9N/nFR1HGjNQ0mYZ9b7XUYSCoq5pgLWTCeoCUaOsidnDkn8pL8QbyO93mNdA9ugS+SygqKZo7NKyGBeJnqxesL8WOuzrgC+NBjqNm6WOQK7vDY6qcf5H1lZr/AlTYtViTCyeqtXkMiOJ4rQuuj8jEgjfVfxWDx7lwWduvP+Zm+rwVJ6ifEFn9q5fW32xmtsNp20JMqizgTHKjnN1QAYo9AuU86BQqCnxz6YPa3TdK4+SgOTbNRtNLjptHfUQEMU+aaFwj7LdnsUPdGbK7B5+xqqrLEtrDnrcvcKMJsKpBosvAngHgRwo3WKmVwfDqwvca17DllCkml4uFiamfOkP0zU15eAW4KhAEauelIb44hdcidBmqd7ZQm7fnpjsw4nCMlyFDvQ1xV2WQEvN5RAk1MSZDNG4TOx8Gb1LY6ixJhDV1BJ2Rqryylbpnq1TjNkWI5wqwPI8p9qGGg+TI/ZlgWNCeO/MAs9+hxkj0bfbniiI3I2rsqPGGbRqRfs0jN+YT/R691q/Ev+hzPC5P5PTd2fc6oTEERtCjNCnUUIdeYK2l4icERTTUmtnDlP4cC0c1N/JXv+xx08E08EWTBCaenCYBDv9WwhDKYLYb5CxbBRYYSTzdVGul9iPDJJpSUbn+YNSjPbSjPwW7xxx2Vi4/KoedtLQx2IcTbGbTfo/PHNoZqlOgVIj2gG/fvCoJVJkaNJtiorA5QGXfY06lmad0DuLNTyNqkk++iHD00hpMWHa8EYQtT90+cClueUFVOzCksMbHBMJ1RAirB03jgaiv5+EvPGBT/S88ZaTiz8UWJ4d6mxNUrXhLHCBL3U/AfNLbG8/4qczNZbnvTbMAUlJyfwXOtidDFIFr6PBO/VGrG4XuBJ9mwc8bW5TBzA2nuX7Xly02dl9b7EjbGT0zm4McJrStsiP9WIxg8BzjJ8xeBb1pklpYG/cAr7fIQJxq9t9yo0h5jYdKEtGFE3YFaRXdzlDx4CDSf9cDZMuUohTEcELZkVZOa7lY/ykVcI71HlCHs42mSfgNwO6f2X5Ob75d80JyvzdjltEXcYqc8wNjuJnUPmDvSa4q4PWs9mJWLJse0xJgFMQr6RyZP8c8A/FEbgaYzcSdbjeN/C/U14uGXlQZ3AT5GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "id": "toolu_012mQhpbdrLde4UC8N7Dhywh",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 0,
+     "reason": "The facts don't separate the two candidates. They are about 125 m apart, and nothing in the stop's data points to one of them. The 0, 0 coordinates are just a placeholder. I picked one arbitrarily, so the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.2
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   705,
+   444
+  ],
+  "request_id": "req_011CheKfh8MdqUZodAdeaMRz"
+ }
+}

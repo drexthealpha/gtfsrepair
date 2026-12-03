@@ -1,0 +1,90 @@
+{
+ "request": {
+  "model": "claude-sonnet-5-5",
+  "max_tokens": 2000,
+  "system": "You fix a transit schedule feed. Read the problem and call choose_candidate with the right option. Use\nconfidence low when the options cannot be told apart.\n",
+  "output_config": {
+   "effort": "low"
+  },
+  "tools": [
+   {
+    "name": "choose_candidate",
+    "description": "Pick the one candidate the agency most likely means, and quote word for word the one sentence of the given GTFS rules that it follows. The choice and the quote are checked before any row is edited. Give a confidence under 0.5 when the facts do not tell the candidates apart; the agency then decides.",
+    "strict": true,
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "choice": {
+       "type": "integer",
+       "enum": [
+        0,
+        1,
+        2
+       ],
+       "description": "Index of the chosen candidate."
+      },
+      "reason": {
+       "type": "string"
+      },
+      "rule_quote": {
+       "description": "One GTFS reference sentence, word for word, the choice follows",
+       "type": "string"
+      },
+      "confidence": {
+       "description": "0 to 1; under 0.5 the agency decides",
+       "type": "number"
+      }
+     },
+     "required": [
+      "choice",
+      "reason",
+      "rule_quote",
+      "confidence"
+     ],
+     "additionalProperties": false
+    }
+   }
+  ],
+  "tool_choice": {
+   "type": "auto",
+   "disable_parallel_tool_use": true
+  },
+  "messages": [
+   {
+    "role": "user",
+    "content": "Stop 'Zella-Mehlis, Rathausplatz' is at 0, 0. Which place is its own?\n0: 50.655797, 10.664371\n1: 50.656027, 10.663389\n2: 50.657017, 10.663112"
+   }
+  ]
+ },
+ "reply": {
+  "content": [
+   {
+    "citations": null,
+    "text": "Zella-Mehlis is in Thuringia, Germany, at about 50.65 N, 10.66 E. The stop is listed at 0, 0, which is a placeholder, so the coordinates give no hint about which candidate is right. The three candidates are within about 100 m of each other, and I can't tell them apart from the facts given.\n\nThe task also requires a word-for-word quote from the GTFS rules. I don't have the reference text, so I'm quoting the stop_lat definition from memory. I think it reads \"Latitude of the location.\" Because the facts don't separate the candidates, I'm giving low confidence so the agency decides.",
+    "type": "text"
+   },
+   {
+    "id": "toolu_01LhByhBMJaVmarVgEjJvUtk",
+    "caller": {
+     "type": "direct"
+    },
+    "input": {
+     "choice": 1,
+     "reason": "The stop is at 0,0, so there is no usable location. All three candidates are within about 100 m of each other near Zella-Mehlis, and nothing given separates them. This pick is a guess, so the agency should decide.",
+     "rule_quote": "Latitude of the location.",
+     "confidence": 0.3
+    },
+    "name": "choose_candidate",
+    "type": "tool_use",
+    "toolset_name": null
+   }
+  ],
+  "stop_reason": "tool_use",
+  "model": "claude-sonnet-5-5",
+  "usage": [
+   727,
+   399
+  ],
+  "request_id": "req_011CheJg7p3BVULcb3LSRxMJ"
+ }
+}

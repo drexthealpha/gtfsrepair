@@ -34,6 +34,7 @@ from starlette.background import BackgroundTask
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.routing import Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from gtfsrepair import __version__
@@ -284,8 +285,14 @@ def _version(service: Service) -> dict[str, Any]:
 
 
 def _add_create(app: FastAPI, service: Service) -> None:
-    @app.post("/api/jobs", status_code=202)
-    async def create(request: Request, fault: str = "") -> Response:
+    """POST /api/jobs, the call every new job makes.
+
+    A plain route in front answers it: it skips the dependency and response steps of the
+    documented route, a third of the work of each call. The documented route stays for the schema.
+    """
+
+    async def create_job(request: Request) -> Response:
+        fault = request.query_params.get("fault", "")
         key = request.headers.get("idempotency-key", "")
         if not key or len(key) > MAX_KEY:
             raise KeyRequiredError
@@ -324,6 +331,13 @@ def _add_create(app: FastAPI, service: Service) -> None:
         return JSONResponse(
             {"job_id": job_id, "url": url}, ACCEPTED, headers=counted, background=sizing
         )
+
+    @app.post("/api/jobs", status_code=202)
+    async def create(request: Request, fault: str = "") -> Response:
+        del fault  # read from the query by create_job
+        return await create_job(request)
+
+    app.router.routes.insert(0, Route("/api/jobs", create_job, methods=["POST"]))
 
 
 def _add_jobs(app: FastAPI, service: Service) -> None:

@@ -32,6 +32,8 @@ JAR_SHA256 = "80aaf4d745058c77e67307565048a40d42c521a55887f2c8f197481af3e14350"
 JAR_MAX_BYTES = 100_000_000
 JAR_LOCK = threading.Lock()
 """Two validations of one job start together; one download serves both."""
+JAR_CHECKED: set[tuple[str, int, int]] = set()
+"""Files whose hash matched, by path, size and time written; a file written again is hashed."""
 KILLED = 137
 OOM_TEXT = "java.lang.OutOfMemoryError"
 THREADS = 2
@@ -63,9 +65,14 @@ def jar_path() -> Path:
             part = path.with_suffix(f".{os.getpid()}.part")
             download(JAR_URL, part, JAR_MAX_BYTES)
             part.replace(path)
+    state = path.stat()
+    seen = (str(path), state.st_size, state.st_mtime_ns)
+    if seen in JAR_CHECKED:
+        return path
     if sha256_file(path) != JAR_SHA256:
         detail = f"{path} is not gtfs-validator {VERSION}"
         raise ValidatorFailedError(detail)
+    JAR_CHECKED.add(seen)
     return path
 
 

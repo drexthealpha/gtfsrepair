@@ -337,3 +337,25 @@ def test_every_kind_of_file_is_counted_as_select_reads_it(tmp_path: Path, text: 
     path = tmp_path / "t.txt"
     path.write_bytes(text)
     assert count_records(path) == sum(1 for _ in select(path, ()))
+
+
+def test_the_jar_is_hashed_once_until_it_is_written_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    jar = tmp_path / "validator.jar"
+    jar.write_bytes(b"one")
+    monkeypatch.setenv("GTFSREPAIR_JAR", str(jar))
+    hashed: list[Path] = []
+
+    def pinned(path: Path) -> str:
+        hashed.append(path)
+        return runner.JAR_SHA256 if path.read_bytes() == b"one" else "other"
+
+    monkeypatch.setattr(runner, "sha256_file", pinned)
+    assert runner.jar_path() == jar
+    assert runner.jar_path() == jar
+    assert len(hashed) == 1
+    jar.write_bytes(b"other file")
+    with pytest.raises(ValidatorFailedError):
+        runner.jar_path()
+    assert len(hashed) == 2

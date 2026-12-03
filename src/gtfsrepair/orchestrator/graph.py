@@ -57,6 +57,7 @@ from gtfsrepair.validator.invariants import (
     same_service,
 )
 from gtfsrepair.validator.runner import (
+    JAR_CHECKED,
     SMALL_FEED_BYTES,
     Report,
     ValidatorLimits,
@@ -703,7 +704,7 @@ class EarlyProcess:
         self.final: tuple[Early | None] | None = None
         self.pipe, child = context.Pipe(duplex=False)
         inbox, self.outbox = context.Pipe(duplex=False)
-        args = (child, inbox, str(root), progress.to_json(), size)
+        args = (child, inbox, str(root), progress.to_json(), size, set(JAR_CHECKED))
         self.process = context.Process(target=_early_child, args=args, daemon=True)
         self.process.start()
         child.close()
@@ -760,10 +761,16 @@ def _nothing(*_args: object) -> None:
 
 
 def _early_child(
-    pipe: Connection, inbox: Connection, root: str, files: dict[str, Any], size: int
+    pipe: Connection,
+    inbox: Connection,
+    root: str,
+    files: dict[str, Any],
+    size: int,
+    checked: set[tuple[str, int, int]] | None = None,
 ) -> None:
     """In the early process: its own process group, lowest priority, then the early families."""
     getattr(os, "setpgrp", _nothing)()
+    JAR_CHECKED.update(checked or ())
     getattr(os, "nice", _nothing)(19)
     blobs = BlobStore(Path(root))
     graph = Graph(JobInput("early"), cast(NodeRunner, None), blobs, cast(Chooser, None))

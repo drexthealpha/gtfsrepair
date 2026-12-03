@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import runpy
+import threading
 import socket
 import sqlite3
 import subprocess
@@ -414,9 +415,22 @@ def test_the_server_starts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("PORT", "9001")
     monkeypatch.setattr(jsonlog, "setup_logging", lambda: None)
     monkeypatch.setattr(uvicorn, "run", lambda _app, **given: started.append(given["port"]))
+    asked: list[str] = []
+
+    class Held:
+        """A thread that is only noted: no JVM starts and nothing is fetched in a test."""
+
+        def __init__(self, target: Any, **_kw: Any) -> None:
+            asked.append(target.__name__)
+
+        def start(self) -> None:
+            return None
+
+    monkeypatch.setattr(threading, "Thread", Held)
     with pytest.raises(SystemExit) as stopped:
         runpy.run_path(str(Path(app_module.__file__)), run_name="__main__")
     assert (stopped.value.code, started) == (0, [9001])
+    assert asked == ["warm", "prefetch_demos"]
 
 
 def test_a_url_job_is_placed_after_its_reply(

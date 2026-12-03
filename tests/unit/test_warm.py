@@ -19,8 +19,10 @@ from gtfsrepair.validator import runner, warm
 
 
 @pytest.fixture(autouse=True)
-def no_port(monkeypatch: pytest.MonkeyPatch) -> None:
+def no_port(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.delenv(warm.PORT_ENV, raising=False)
+    yield
+    os.environ.pop(warm.PORT_ENV, None)
 
 
 def serving(reply: bytes | None) -> Iterator[int]:

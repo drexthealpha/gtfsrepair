@@ -6,6 +6,7 @@ import itertools
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import cached_property
 
 from gtfsrepair.repairs.base import Cell, Outcome, RepairContext
 from gtfsrepair.repairs.geometry import (
@@ -63,14 +64,16 @@ class ShapePoint:
 
 @dataclass
 class TripStop:
+    """One stop of a trip; its text is never changed, so its number is read once."""
+
     row: int
     sequence: int
     stop_id: str
     text: str
 
-    @property
+    @cached_property
     def dist(self) -> float | None:
-        """Return the distance as a number."""
+        """Return the distance as a number, read once."""
         return number(self.text)
 
 
@@ -238,9 +241,10 @@ def goes_back(stops: list[TripStop]) -> bool:
     for item in stops:
         if not item.stop_id:
             continue
-        if before is not None and item.dist is not None and before >= item.dist:
+        dist = item.dist
+        if before is not None and dist is not None and before >= dist:
             return True
-        before = item.dist
+        before = dist
     return False
 
 

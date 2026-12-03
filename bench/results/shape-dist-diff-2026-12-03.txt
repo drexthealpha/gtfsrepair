@@ -1,0 +1,38 @@
+shape_dist: TripStop reads its distance once (HEAD ca13c65 against the working tree), exact compare of both families with every code in the report
+bbb.zip changes 0 old 1.12 s new 1.02 s
+jbda-kuroishicity-kuroishi.zip changes 0 old 0.02 s new 0.02 s
+jbda-nagahamacity-nishiazaiodekakewagon.zip changes 0 old 0.00 s new 0.00 s
+jbda-nikkocity-nikkocity.zip changes 0 old 0.08 s new 0.09 s
+jbda-sankobus-sankobus.zip changes 0 old 7.38 s new 7.89 s
+mdb-1331.zip changes 0 old 0.46 s new 0.51 s
+mdb-2441.zip changes 15 old 0.21 s new 0.22 s
+mdb-2448.zip changes 1 old 1.80 s new 1.60 s
+mdb-2932.zip changes 0 old 0.54 s new 0.52 s
+mdb-3400.zip changes 0 old 0.46 s new 0.57 s
+mdb-3470.zip changes 0 old 0.04 s new 0.03 s
+ntd-50209.zip changes 0 old 0.24 s new 0.40 s
+ntd-50282.zip changes 0 old 0.00 s new 0.00 s
+ntd-50386.zip changes 0 old 0.01 s new 0.01 s
+ntd-90091.zip changes 1225 old 0.79 s new 0.95 s
+ntd-90217.zip changes 0 old 0.00 s new 0.00 s
+tdg-79831.zip changes 7284 old 7.76 s new 5.81 s
+tdg-82291.zip changes 182 old 1.36 s new 1.34 s
+feeds 18 different 0 old 22.3 s new 21.0 s
+tdg-82583.zip changes 0 old 0.01 s new 0.01 s
+tdg-83787.zip changes 0 old 0.05 s new 0.04 s
+tdg-83821.zip changes 47 old 0.03 s new 0.03 s
+tdg-84245.zip changes 0 old 0.00 s new 0.01 s
+tld-6756.zip changes 0 old 0.13 s new 0.13 s
+tld-6985.zip changes 3 old 0.38 s new 0.44 s
+tld-7002.zip changes 8 old 0.34 s new 0.37 s
+tld-7877.zip changes 0 old 0.00 s new 0.00 s
+mdb-3700.zip changes 1 old 0.01 s new 0.02 s
+mdb-546.zip changes 1 old 0.12 s new 0.12 s
+tdg-80471.zip changes 15 old 0.01 s new 0.01 s
+tdg-81535.zip changes 72 old 0.08 s new 0.09 s
+tdg-82350.zip changes 20 old 4.86 s new 4.98 s
+tdg-83383.zip changes 287 old 0.01 s new 0.01 s
+tld-6966.zip changes 3 old 3.60 s new 3.86 s
+tld-7005.zip changes 1 old 0.03 s new 0.02 s
+mdb-29.zip changes 0 old 26.60 s new 26.82 s
+feeds 17 different 0 old 36.3 s new 37.0 s

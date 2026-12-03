@@ -176,7 +176,7 @@ class Graph:
         unpacked = job.run(0, "unpack_guard", lambda: self._unpack(fetched["zip"]))
         self.original = unpacked["files"]
         progress = Progress(files=unpacked["files"])
-        early_too = fresh and size < SMALL_FEED_BYTES
+        early_too = THREADS and fresh and size < SMALL_FEED_BYTES
         ahead = self._ahead(progress, size) if early_too else None
         profile = job.run(0, "profile", lambda: self._profile(progress.files))
         if fresh and first is None:
@@ -669,6 +669,10 @@ def _same(output: NodeOutput) -> NodeOutput:
     return output
 
 
+THREADS = sys.platform != "emscripten"
+"""False in the browser, where no thread can start: work runs where it is asked for."""
+
+
 def _background(work: Callable[[], Any]) -> Future[Any]:
     """Run work on a daemon thread and hand its result, or its error, to whoever waits."""
     future: Future[Any] = Future()
@@ -679,7 +683,10 @@ def _background(work: Callable[[], Any]) -> Future[Any]:
         except BaseException as exc:  # noqa: BLE001 - passed to the thread that waits
             future.set_exception(exc)
 
-    threading.Thread(target=body, daemon=True).start()
+    if THREADS:
+        threading.Thread(target=body, daemon=True).start()
+    else:
+        body()
     return future
 
 

@@ -303,3 +303,13 @@ def test_the_warm_up_feed_repeats_the_trips_under_new_ids(tmp_path: Path) -> Non
     assert trips[1].split(",")[2] == "T1-0"
     assert trips[-1].split(",")[5] == "B2-2"
     assert len(stops) == 5
+
+
+def test_without_threads_the_job_runs_in_order(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(graph_module, "THREADS", False)
+    graph = build(tmp_path, by_content({BLOCK: 1}, {}))
+    result = graph.run()
+    assert result.verdict == "repaired"
+    assert not any(name.startswith("early ") for name in graph.nodes.ran)

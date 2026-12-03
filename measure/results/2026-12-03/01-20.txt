@@ -1,0 +1,37 @@
+file: docs/ARCHITECTURE.md
+words (all text, wc -w method): 274
+diagram boxes listed: 8 linked to an existing file: 8
+  box web -> ../web True
+  box api -> ../src/gtfsrepair/api True
+  box orchestrator -> ../src/gtfsrepair/orchestrator True
+  box validator -> ../src/gtfsrepair/validator True
+  box repairs -> ../src/gtfsrepair/repairs True
+  box agent -> ../src/gtfsrepair/agent True
+  box store -> ../src/gtfsrepair/store True
+  box workflows -> ../.github/workflows True
+invariants listed: 8 linked to an existing test file: 8
+   I1 test_no_loss -> ../tests/invariants/test_no_loss.py
+   I2 test_service_hours -> ../tests/invariants/test_service_hours.py
+   I3 test_citations -> ../tests/invariants/test_citations.py
+   I4 test_verdict -> ../tests/invariants/test_verdict.py
+   I5 test_input_untouched -> ../tests/invariants/test_input_untouched.py
+   I6 test_no_key_leak -> ../tests/invariants/test_no_key_leak.py
+   I7 test_single_owner -> ../tests/invariants/test_single_owner.py
+   I8 test_checkpoint_replay -> ../tests/invariants/test_checkpoint_replay.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/gtfsrepair/gtfsrepair
+configfile: pyproject.toml
+plugins: anyio-4.16.0, langsmith-0.16.6
+collected 47 items
+
+tests/invariants/test_checkpoint_replay.py ....                          [  8%]
+tests/invariants/test_citations.py ......................                [ 55%]
+tests/invariants/test_input_untouched.py ..                              [ 59%]
+tests/invariants/test_no_key_leak.py .....                               [ 70%]
+tests/invariants/test_no_loss.py ...                                     [ 76%]
+tests/invariants/test_service_hours.py ..                                [ 80%]
+tests/invariants/test_single_owner.py ...                                [ 87%]
+tests/invariants/test_verdict.py ......                                  [100%]
+
+============================== 47 passed in 5.35s ==============================

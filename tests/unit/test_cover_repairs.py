@@ -1,5 +1,6 @@
 """The rare paths of each repair family, on tiny feeds and hand-made values."""
 
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -404,3 +405,68 @@ def test_both_ways_of_grouping_stop_times_agree(
     once = list(shape_dist.trips_by_row(c))
     monkeypatch.setattr(shape_dist, "ONE_PASS_BYTES", 0)
     assert list(shape_dist.trips_by_row(c)) == once
+
+
+BACK = stop_times({"T1": 8, "T2": 9, "T3": 8}, ("0", "2224", "1112", "3336"))
+"""Stop times of three trips whose distances go back."""
+
+
+def test_the_fast_path_finds_the_trips_the_rows_give(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    c = context(tmp_path, {shape_dist.STOP_TIMES: [{}]}, stop_times=BACK)
+    fast = shape_dist.going_back_fast(c.feed.path("stop_times.txt"))
+    assert fast is not None
+    assert [trip for trip, _ in fast] == ["T1", "T2", "T3"]
+    quick = shape_dist.repair_stop_times(c)
+    monkeypatch.setattr(shape_dist, "going_back_fast", lambda _path: None)
+    slow = shape_dist.repair_stop_times(c)
+    assert (quick.edits, quick.changes) == (slow.edits, slow.changes)
+
+
+FALLS_BACK = {
+    "a lone carriage return": BACK.replace("\n", "\r", 2),
+    "an odd quote on a line": BACK.replace("T1,", '"T1,', 1),
+    "a blank line": BACK + "\nT9,08:00:00,08:00:00,S1,1,0\n",
+    "a bad number": BACK.replace(",2224", ",x2224", 1),
+    "a short row": BACK + "T9,08:00:00\n",
+}
+
+
+@pytest.mark.parametrize("name", sorted(FALLS_BACK))
+def test_the_fast_path_steps_aside(tmp_path: Path, name: str) -> None:
+    path = tmp_path / "stop_times.txt"
+    path.write_bytes(FALLS_BACK[name].encode())
+    assert shape_dist.going_back_fast(path) is None
+
+
+def test_the_fast_path_steps_aside_for_a_big_file_or_no_pyarrow(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "stop_times.txt"
+    path.write_text("trip_id,stop_sequence,stop_id,shape_dist_traveled\nT1,1,S1,0\n")
+    assert shape_dist.going_back_fast(path) == []
+    monkeypatch.setitem(sys.modules, "pyarrow", None)
+    assert shape_dist.going_back_fast(path) is None
+    monkeypatch.setattr(shape_dist, "ONE_PASS_BYTES", 1)
+    assert shape_dist.going_back_fast(path) is None
+
+
+def test_the_fast_path_steps_aside_when_rows_and_lines_differ(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pacsv = pytest.importorskip("pyarrow.csv")
+    path = tmp_path / "stop_times.txt"
+    path.write_bytes(BACK.encode())
+    real = pacsv.read_csv
+    monkeypatch.setattr(pacsv, "read_csv", lambda *args, **kw: real(*args, **kw).slice(1))
+    assert shape_dist.going_back_fast(path) is None
+
+
+def test_a_trip_the_rows_do_not_confirm_is_left_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "stop_times.txt"
+    path.write_bytes(BACK.encode())
+    monkeypatch.setattr(shape_dist, "goes_back", lambda _stops: False)
+    assert shape_dist.going_back_fast(path) == []

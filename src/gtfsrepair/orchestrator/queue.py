@@ -25,6 +25,9 @@ SMALL_BYTES = 40_000_000
 BOX_BYTES = 320_000_000
 TICK_S = 0.25
 IDLE_S = 5.0
+FOLD_S = 1.0
+"""The write-ahead log is folded into the database at most once a second: a fold on every new
+job made the store wait while jobs came in fast."""
 # Anthropic's research lead prompt: never more than 20 subagents. Here: runners at once.
 MAX_RUNNERS = 20
 GONE = frozenset({JobStatus.QUEUED, JobStatus.RUNNING})
@@ -47,6 +50,7 @@ class Queue:
     workers: dict[str, subprocess.Popen[bytes]] = field(default_factory=dict)
     stopping: threading.Event = field(default_factory=threading.Event)
     wake: threading.Event = field(default_factory=threading.Event)
+    folded: float = float("-inf")
 
     def start(self) -> None:
         """Run the scheduler in the background; jobs left running by a restart start again."""
@@ -70,7 +74,10 @@ class Queue:
             if self.stopping.is_set():
                 return
             try:
-                self.db.fold_log()
+                now = time.monotonic()
+                if now - self.folded >= FOLD_S:
+                    self.db.fold_log()
+                    self.folded = now
                 self.tick()
             except (GtfsRepairError, OSError, sqlite3.Error) as exc:
                 log.warning("scheduler", extra={"error": str(exc)})

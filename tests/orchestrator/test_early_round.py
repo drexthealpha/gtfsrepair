@@ -5,6 +5,7 @@ from __future__ import annotations
 import multiprocessing
 import os
 import sqlite3
+import zipfile
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any, cast
@@ -20,8 +21,9 @@ from gtfsrepair.orchestrator.refine import Progress
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
 from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator import warm as warm_jvm
 from gtfsrepair.validator.runner import Report, ValidatorLimits, start_options
-from tests.feeds import BROKEN, OVERLAP, make_feed
+from tests.feeds import BASE, BROKEN, OVERLAP, make_feed, stop_times
 
 BLOCK = "block_trips_with_overlapping_stop_times"
 Errors = dict[str, int]
@@ -155,8 +157,13 @@ def test_the_first_cited_change_shows_before_the_verdict(tmp_path: Path) -> None
     assert nodes.index("found") < nodes.index("deliver")
 
 
-def test_the_warm_up_runs_on_the_bundled_tiny_feed() -> None:
+def test_the_warm_up_runs_on_the_bundled_tiny_feed(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[Path] = []
+    monkeypatch.setattr(warm_jvm, "start", started.append)
+    monkeypatch.setattr(graph_module, "WARM_ROUNDS", 1)
+    monkeypatch.setattr(graph_module, "WARM_COPIES", 2)
     graph_module.warm(web_folder() / "warm.zip")
+    assert len(started) == 1
 
 
 def test_before_the_report_duplicates_reads_only_small_files(
@@ -261,3 +268,38 @@ def test_the_zip_written_in_the_early_round_is_the_one_delivered(tmp_path: Path)
     graph = build(tmp_path, by_content({BLOCK: 1}, {}))
     graph.run()
     assert graph.delivered["output.zip"] in graph.zipped.values()
+
+
+def test_a_stop_past_its_shape_waits_for_the_report(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({}, {}))
+    stops = BASE["stops.txt"].replace("34.0300", "34.0310")
+    past = stop_times({"T1": 8, "T2": 9, "T3": 8}, ("0", "1112", "2224", "3400"))
+    feed = FeedState.unpack(
+        make_feed(tmp_path / "p.zip", stop_times=past, stops=stops), graph.blobs
+    )
+    progress = Progress(files=feed.files)
+    assert "stop_distances" not in graph._early(progress, lambda: None).moved
+    exceeds = frozenset({"trip_distance_exceeds_shape_distance"})
+    assert "stop_distances" in graph._early(progress, lambda: exceeds).moved
+
+
+def test_after_a_change_the_early_round_guesses_no_more(tmp_path: Path) -> None:
+    graph = build(tmp_path, by_content({}, {}))
+    feed = FeedState.unpack(make_feed(tmp_path / "b.zip", **BROKEN), graph.blobs)
+    progress = Progress(files=feed.files)
+    assert graph._early(progress, lambda: None).moved == ["duplicates"]
+    both = frozenset({"duplicate_key", "decreasing_or_equal_stop_time_distance"})
+    assert graph._early(progress, lambda: both).moved == ["duplicates", "stop_distances"]
+
+
+def test_the_warm_up_feed_repeats_the_trips_under_new_ids(tmp_path: Path) -> None:
+    larger = graph_module._repeated(web_folder() / "warm.zip", tmp_path / "l.zip", 3)
+    with zipfile.ZipFile(larger) as made:
+        trips = made.read("trips.txt").decode().splitlines()
+        times = made.read("stop_times.txt").decode().splitlines()
+        stops = made.read("stops.txt").decode().splitlines()
+    assert len(trips) == 1 + 3 * 3
+    assert len(times) == 1 + 3 * 12
+    assert trips[1].split(",")[2] == "T1-0"
+    assert trips[-1].split(",")[5] == "B2-2"
+    assert len(stops) == 5

@@ -1,0 +1,6 @@
+stream.select: one csv.reader over the whole text for files with quotes whose records each lie on one line (HEAD 8bc0ef2's select against the working tree, every column of every file)
+feeds 18 files 238 different 0 old 15.3 s new 13.9 s
+feeds 17 files 144 different 0 old 25.5 s new 41.3 s
+codespace: feeds 1 files 10 different 0 old 2.7 s new 2.5 s
+codespace: feeds 1 files 20 different 0 old 6.7 s new 6.6 s
+note: the 41.3 s of the second set is mdb-29's 307 MB stop_times.txt, above PLAIN_BYTES so read line by line by both; it ran second while the first reader's 4.5 million rows were still held in memory on an 8 GB machine.

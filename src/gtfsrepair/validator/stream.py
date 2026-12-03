@@ -13,6 +13,8 @@ from pathlib import Path
 
 BOM = "\N{ZERO WIDTH NO-BREAK SPACE}"
 HEADER_ROW = 1
+PLAIN_BYTES = 100_000_000
+"""Files up to this size may be read whole by one csv.reader."""
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,70 @@ def select(path: Path, names: Iterable[str]) -> Iterator[tuple[int, list[str]]]:
 
     The same rows and values as read_rows, without trimming the cells nobody asked for.
     """
+    names = tuple(names)
+    text = _one_line_records(path)
+    if text is None:
+        yield from _select_lines(path, names)
+    else:
+        yield from _select_text(path, text, names)
+
+
+def _one_line_records(path: Path) -> str | None:
+    """Return the text of a file with quotes whose records each lie on one line, else None.
+
+    That is a file under PLAIN_BYTES with its header on line 1, no lone carriage return and no
+    line with an odd number of quotes: lines_of then never joins two lines.
+    """
+    if path.stat().st_size > PLAIN_BYTES:
+        return None
+    with path.open(encoding="utf-8", errors="surrogateescape", newline="") as handle:
+        text = handle.read()
+    if '"' not in text or text.count("\r") != text.count("\r\n"):
+        return None
+    first = text.removeprefix(BOM).split("\n", 1)[0]
+    if not first.strip() or any(line.count('"') % 2 for line in text.split("\n")):
+        return None
+    return text
+
+
+def _select_text(path: Path, text: str, names: tuple[str, ...]) -> Iterator[tuple[int, list[str]]]:
+    """select by one csv.reader over the whole text, for a file _one_line_records accepted.
+
+    Should the reader ever take two lines for one record, or refuse a field longer than its
+    limit, the rest is read line by line.
+    """
+    rows = csv.reader(io.StringIO(text.removeprefix(BOM), newline=""))
+    header = [cell.strip() for cell in next(rows)]
+    places = [header.index(name) if name in header else -1 for name in names]
+    number = HEADER_ROW
+    while True:
+        number += 1
+        try:
+            cells = next(rows)
+        except StopIteration:
+            return
+        except csv.Error:
+            cells = None
+        if cells is None or rows.line_num != number:
+            yield from ((at, row) for at, row in _select_lines(path, names) if at >= number)
+            return
+        if _filled(cells):
+            yield number, _picked(cells, places)
+
+
+def _filled(cells: list[str]) -> bool:
+    """Say whether a record read by csv.reader is not a blank line."""
+    return bool(cells) and not (len(cells) == 1 and cells[0] != "" and not cells[0].strip())
+
+
+def _picked(cells: list[str], places: list[int]) -> list[str]:
+    """Return the trimmed cells at the places; a place past the record reads as empty."""
+    size = len(cells)
+    return [cells[at].strip() if 0 <= at < size else "" for at in places]
+
+
+def _select_lines(path: Path, names: tuple[str, ...]) -> Iterator[tuple[int, list[str]]]:
+    """select line by line, joining the lines of a quoted line break as lines_of does."""
     places: list[int] | None = None
     for number, raw in enumerate(lines_of(path), HEADER_ROW):
         if places is None:

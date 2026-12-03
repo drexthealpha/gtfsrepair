@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 from collections.abc import Callable
 from concurrent.futures import Future
 from concurrent.futures import TimeoutError as Waiting
@@ -42,13 +43,14 @@ from gtfsrepair.orchestrator.refine import (
     write_outcome,
 )
 from gtfsrepair.protocol import JobResult, JobStatus
-from gtfsrepair.repairs import duplicates
+from gtfsrepair.repairs import duplicates, shape_dist
 from gtfsrepair.repairs.base import Outcome, RepairContext
 from gtfsrepair.repairs.changes import read_changes
 from gtfsrepair.repairs.families import FAMILIES, detect, plan
 from gtfsrepair.repairs.scope import IN_SCOPE
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator import warm as warm_jvm
 from gtfsrepair.validator.invariants import (
     FeedFacts,
     feed_counts,
@@ -61,6 +63,7 @@ from gtfsrepair.validator.runner import (
     SMALL_FEED_BYTES,
     Report,
     ValidatorLimits,
+    jar_path,
     limits_for,
     validate,
 )
@@ -80,6 +83,13 @@ if START == "forkserver":  # pragma: no branch - the platform is fixed for a run
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
 EARLY_WAIT_S = 120.0
 """The longest the job waits for the early process once the input's report is in."""
+ONLY_WHEN_KNOWN = frozenset({shape_dist.EXCEEDS})
+"""Codes the early round acts on only once the input's report holds them: finding them reads every
+shape, and no feed of the 61 has them."""
+WARM_ROUNDS = 6
+"""Runs of the larger warm-up feed that warm the validator JVM at a start."""
+WARM_COPIES = 5000
+"""Copies of the bundled tiny feed's trips in the warm-up feed: 60,000 stop times."""
 GUESS_BYTES = 2_000_000
 """Before the report is known, duplicates reads only files smaller than this."""
 SAY_S = 0.05
@@ -181,7 +191,7 @@ class Graph:
             needed = set(before["errors"]) & EARLY_CODES
             if needed:
                 ahead.tell(frozenset(needed))
-                counting = _background(partial(self._facts, progress.files))
+                counting = _background(partial(self._facts_quietly, progress.files))
                 early = ahead.result(partial(job.say, "found"))
                 counting.result()
             else:
@@ -251,6 +261,12 @@ class Graph:
             written = FeedState(self.blobs, files).write_zip(Path(work) / "output.zip")
             return self.blobs.put(written)
 
+    def _facts_quietly(self, files: dict[str, str]) -> FeedFacts:
+        """Count a feed version on a thread at the lowest priority, as the early process runs:
+        the validator of the early output, under that process, keeps the CPU."""
+        _lowest_priority(threading.get_native_id())
+        return self._facts(files)
+
     def _facts(self, files: dict[str, str]) -> FeedFacts:
         """Count a feed version once; the same four files give the same facts."""
         key = tuple(files.get(name, "") for name in FACT_FILES)
@@ -301,10 +317,13 @@ class Graph:
     def _early_repair(self, name: str, files: dict[str, str], *, sure: bool = True) -> NodeOutput:
         """Run one early family as if every code it answers were in the report; no choices.
 
-        Before the report is known, duplicates reads only the small files: a repeated row in a
-        big file waits for the rounds, which check every file the report names.
+        Before the report is known, duplicates reads only the small files, and the codes of
+        ONLY_WHEN_KNOWN are not assumed: what they would find waits for the rounds, which act on
+        every code the report names.
         """
-        codes = sorted(set().union(*(CODES[item] for item in EARLY)))
+        codes = sorted(
+            set().union(*(CODES[item] for item in EARLY)) - (set() if sure else ONLY_WHEN_KNOWN)
+        )
         samples: dict[str, list[dict[str, Any]]] = {}
         if name == "duplicates" and not sure:
             feed = FeedState(self.blobs, files)
@@ -318,16 +337,17 @@ class Graph:
     def _early(self, progress: Progress, told: Told = lambda: None) -> Early:
         """Run the early families on the input, each on the last one's output.
 
-        A family runs when its column is there and, once the input's report is known, only when
-        the report holds one of its codes.
+        A family runs when its column is there. Once the input's report is known, it runs only
+        when the report holds one of its codes; before that it runs only while no family has
+        changed the feed, so a found change is validated at once rather than after more guesses.
         """
         steps: list[tuple[str, NodeOutput, NodeOutput]] = []
-        current, moved = progress, []
+        current, moved = progress, list[str]()
         for name in EARLY:
             file, column = NEEDS.get(name, ("", ""))
             feed = FeedState(self.blobs, current.files)
             known = told()
-            wanted = known is None or bool(CODES[name] & known)
+            wanted = not moved if known is None else bool(CODES[name] & known)
             if wanted and (not file or column in feed.header(file)):
                 found = self._early_repair(name, current.files, sure=known is not None)
             else:
@@ -769,6 +789,12 @@ class EarlyProcess:
         self.process.join()
 
 
+def _lowest_priority(thread: int) -> None:
+    """Run one thread at nice 19 where threads have their own priority (Linux)."""
+    with contextlib.suppress(OSError):
+        getattr(os, "setpriority", _nothing)(getattr(os, "PRIO_PROCESS", 0), thread, 19)
+
+
 def _nothing(*_args: object) -> None:
     """Stands for a call this platform does not have."""
 
@@ -798,13 +824,38 @@ def _early_child(pipe: Connection, inbox: Connection, start: dict[str, Any]) -> 
     pipe.send(("done", early))
 
 
+def _repeated(source: Path, target: Path, copies: int) -> Path:
+    """Write a feed whose trips and stop times are those of `source` repeated `copies` times
+    under new trip and block ids: a feed of a real size, only to warm the validator JVM."""
+    with zipfile.ZipFile(source) as given, zipfile.ZipFile(target, "w") as made:
+        for name in given.namelist():
+            lines = given.read(name).decode("utf-8").splitlines()
+            if name in {"trips.txt", "stop_times.txt"}:
+                header, rows = lines[0], lines[1:]
+                lines = [header] + [_renamed(row, n) for n in range(copies) for row in rows]
+            made.writestr(name, "\n".join(lines) + "\n")
+    return target
+
+
+def _renamed(row: str, number: int) -> str:
+    """Give the trip and block ids of a trips.txt or stop_times.txt row a copy number."""
+    return ",".join(
+        f"{cell}-{number}" if cell[:1] in {"T", "B"} and cell[1:].isdigit() else cell
+        for cell in row.split(",")
+    )
+
+
 def warm(feed_zip: Path) -> None:
-    """Validate a tiny feed and run the early families on it once, so the first job after a
-    start does not pay for cold files, a cold JVM and first imports."""
+    """Start the warm validator JVM and validate a tiny feed in it WARM_ROUNDS times, then run
+    the early families once, so the first job after a start does not pay for cold files, a cold
+    JVM and first imports. The JVM starts first: the early process inherits its port."""
+    warm_jvm.start(jar_path())
     with tempfile.TemporaryDirectory() as work:
         blobs = BlobStore(Path(work))
         feed = FeedState.unpack(feed_zip, blobs)
-        run_validator(feed, limits_for(feed_zip.stat().st_size))
+        larger = _repeated(feed_zip, Path(work) / "larger.zip", WARM_COPIES)
+        for _ in range(WARM_ROUNDS):
+            run_validator(FeedState.unpack(larger, blobs), limits_for(larger.stat().st_size))
         graph = Graph(JobInput("warm"), cast(NodeRunner, None), blobs, cast(Chooser, None))
         graph._early(Progress(files=feed.files))
         context: Any = multiprocessing.get_context(START)

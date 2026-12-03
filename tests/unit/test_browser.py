@@ -40,7 +40,7 @@ def test_a_closed_tab_resumes(tmp_path: Path) -> None:
     assert first["want"] == "validate"
     job.db.close()
     copy = tmp_path / "copy"
-    shutil.copytree(root, copy, ignore=shutil.ignore_patterns("*.part"))
+    shutil.copytree(root, copy, ignore=shutil.ignore_patterns("*.part", "tmp*"))
     again = BrowserJob(str(copy), "j_tab")
     assert len(json.loads(again.state())["trace"]["nodes"]) == len(first["trace"]["nodes"])
     page = play(again, tmp_path)

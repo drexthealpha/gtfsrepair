@@ -7,6 +7,8 @@ import math
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from functools import cached_property
+from pathlib import Path
+from typing import Any
 
 from gtfsrepair.repairs.base import Cell, Outcome, RepairContext
 from gtfsrepair.repairs.geometry import (
@@ -309,8 +311,11 @@ def repair_stop_times(context: RepairContext) -> Outcome:
     for _, (trip_id, shape_id) in context.table("trips.txt", "trip_id", "shape_id"):
         tools.trip_shape[trip_id] = shape_id
     tops = _shape_tops(context) if EXCEEDS in context.report.errors else {}
+    fast = None if tops else going_back_fast(context.feed.path("stop_times.txt"))
     todo: list[tuple[str, str, list[TripStop]]] = []
-    for trip_id, stops in trips_by_row(context):
+    if fast is not None:
+        todo = [(trip_id, STOP_TIMES, stops) for trip_id, stops in fast]
+    for trip_id, stops in trips_by_row(context) if fast is None else ():
         code = _trip_problem(tools, tops, trip_id, stops)
         if code:
             todo.append((trip_id, code, stops))
@@ -486,3 +491,111 @@ def _small_steps(stops: list[TripStop]) -> tuple[list[str] | None, str]:
     values = [start + 0.001 * index for index in range(len(stops))]
     texts = format_increasing(values, [item.text for item in stops], set())
     return texts, "the stops share one place, so each value is one small step after the last"
+
+
+FAST_COLUMNS = ("trip_id", "stop_sequence", "stop_id", FIELD)
+
+
+def going_back_fast(path: Path) -> list[tuple[str, list[TripStop]]] | None:
+    """The trips whose distances go back, in the order trips_by_row yields them, found by the C
+    reader of pyarrow; None when pyarrow is not there or the file is not one it reads as select
+    does: under ONE_PASS_BYTES, one record per line, no lone carriage return, no line with an odd
+    number of quotes. The trips it finds are read again here the way select reads them.
+    """
+    data = _plain_bytes(path)
+    found = None if data is None else _arrow_going_back(data)
+    if found is None:
+        return None
+    table, back = found
+    return _trips_of(table, back)
+
+
+def _plain_bytes(path: Path) -> bytes | None:
+    """Return the bytes of a stop_times.txt the fast path may read, else None."""
+    if path.stat().st_size >= ONE_PASS_BYTES:
+        return None
+    data = path.read_bytes()
+    if data.count(b"\r") != data.count(b"\r\n"):
+        return None
+    if b'"' in data and any(line.count(b'"') % 2 for line in data.split(b"\n")):
+        return None
+    return data
+
+
+def _arrow_going_back(data: bytes) -> tuple[Any, set[str]] | None:
+    """Read the four columns with pyarrow and find, by vector steps, the trips that go back."""
+    try:
+        import pyarrow as pa  # noqa: PLC0415 - absent in the browser tab, where select reads
+        import pyarrow.compute as pc  # noqa: PLC0415
+        import pyarrow.csv as pacsv  # noqa: PLC0415
+    except ImportError:
+        return None
+    names = list(FAST_COLUMNS)
+    convert = pacsv.ConvertOptions(
+        include_columns=names,
+        column_types=dict.fromkeys(names, pa.string()),
+        strings_can_be_null=False,
+        quoted_strings_can_be_null=False,
+    )
+    parse = pacsv.ParseOptions(newlines_in_values=False, ignore_empty_lines=False)
+    try:
+        table = pacsv.read_csv(pa.BufferReader(data), parse_options=parse, convert_options=convert)
+    except (pa.ArrowException, ValueError):
+        return None
+    lines = data.count(b"\n") + (not data.endswith(b"\n"))
+    if table.num_rows != lines - 1:
+        return None
+
+    def numbers(column: Any) -> Any:
+        text = pc.utf8_trim_whitespace(column)
+        values = pc.cast(pc.if_else(pc.equal(text, ""), None, text), pa.float64())
+        return pc.if_else(pc.is_finite(values), values, None)
+
+    try:
+        dist, sequence = numbers(table[FIELD]), numbers(table["stop_sequence"])
+    except (pa.ArrowException, ValueError):
+        return None
+    rows = pa.table(
+        {
+            "trip": pc.utf8_trim_whitespace(table["trip_id"]),
+            "order": pc.cast(pc.trunc(pc.fill_null(sequence, 0.0)), pa.int64()),
+            "dist": dist,
+            "at": pa.array(range(table.num_rows), pa.int64()),
+        }
+    ).filter(pc.not_equal(pc.utf8_trim_whitespace(table["stop_id"]), ""))
+    rows = rows.sort_by([("trip", "ascending"), ("order", "ascending"), ("at", "ascending")])
+    trip, values = rows["trip"].combine_chunks(), rows["dist"].combine_chunks()
+    back = pc.and_kleene(pc.equal(trip[1:], trip[:-1]), pc.greater_equal(values[:-1], values[1:]))
+    return table, set(pc.filter(trip[1:], pc.fill_null(back, False)).to_pylist())
+
+
+def _trips_of(table: Any, back: set[str]) -> list[tuple[str, list[TripStop]]]:
+    """Read the rows of the found trips as select does; keep the ones goes_back confirms."""
+    if not back:
+        return []
+    import pyarrow as pa  # noqa: PLC0415
+    import pyarrow.compute as pc  # noqa: PLC0415
+
+    held: dict[str, list[TripStop]] = {}
+    last: dict[str, int] = {}
+    chosen = pc.is_in(pc.utf8_trim_whitespace(table["trip_id"]), value_set=pa.array(sorted(back)))
+    at = pa.array(range(table.num_rows), pa.int64())
+    picked = table.append_column("at", at).filter(chosen).to_pylist()
+    for item in picked:
+        trip_id = item["trip_id"].strip()
+        order = number(item["stop_sequence"].strip())
+        stop = TripStop(
+            item["at"] + 2,
+            int(order) if order is not None else 0,
+            item["stop_id"].strip(),
+            item[FIELD].strip(),
+        )
+        held.setdefault(trip_id, []).append(stop)
+        last[trip_id] = item["at"]
+    found = []
+    for trip_id in sorted(held, key=last.__getitem__):
+        stops = held[trip_id]
+        stops.sort(key=lambda stop: stop.sequence)
+        if goes_back(stops):
+            found.append((trip_id, stops))
+    return found

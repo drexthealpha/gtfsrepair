@@ -329,7 +329,7 @@ class Graph:
         changed the feed, so a found change is validated at once rather than after more guesses.
         """
         steps: list[tuple[str, NodeOutput, NodeOutput]] = []
-        current, moved = progress, []
+        current, moved = progress, list[str]()
         for name in EARLY:
             file, column = NEEDS.get(name, ("", ""))
             feed = FeedState(self.blobs, current.files)

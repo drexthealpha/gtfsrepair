@@ -18,7 +18,7 @@ from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
 from gtfsrepair.store.feed import FeedState
 from gtfsrepair.validator.runner import Report, ValidatorLimits, start_options
-from tests.feeds import OVERLAP, make_feed
+from tests.feeds import BROKEN, OVERLAP, make_feed
 
 BLOCK = "block_trips_with_overlapping_stop_times"
 Errors = dict[str, int]
@@ -154,3 +154,15 @@ def test_the_first_cited_change_shows_before_the_verdict(tmp_path: Path) -> None
 
 def test_the_warm_up_runs_on_the_bundled_tiny_feed() -> None:
     graph_module.warm(web_folder() / "warm.zip")
+
+
+def test_before_the_report_duplicates_reads_only_small_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    graph = build(tmp_path, by_content({}, {}))
+    feed = FeedState.unpack(make_feed(tmp_path / "b.zip", **BROKEN), graph.blobs)
+    progress = Progress(files=feed.files)
+    assert "duplicates" in graph._early(progress, lambda: None).moved
+    monkeypatch.setattr(graph_module, "GUESS_BYTES", 1)
+    assert "duplicates" not in graph._early(progress, lambda: None).moved
+    assert "duplicates" in graph._early(progress, lambda: frozenset({"duplicate_key"})).moved

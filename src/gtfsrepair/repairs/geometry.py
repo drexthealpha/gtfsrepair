@@ -5,7 +5,7 @@ from __future__ import annotations
 import bisect
 import itertools
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from decimal import ROUND_FLOOR, ROUND_HALF_EVEN, Decimal
 
 EARTH_M = 6_371_008.8
@@ -40,6 +40,37 @@ def segment_nearest(point: Point, start: Point, end: Point) -> tuple[float, floa
     return part, meters(point, place)
 
 
+Segment = tuple[float, float, float, float, float, float, float]
+"""Start latitude and longitude, x scale, latitude delta, longitude delta, scaled x, length."""
+
+
+def _segments(shape: Sequence[Point]) -> list[Segment]:
+    """The parts of segment_nearest that depend on the segment only, worked out once."""
+    out: list[Segment] = []
+    for start, end in itertools.pairwise(shape):
+        scale = math.cos(math.radians(start[0]))
+        ax, ay = (end[1] - start[1]) * scale, end[0] - start[0]
+        out.append((start[0], start[1], scale, ay, end[1] - start[1], ax, ax * ax + ay * ay))
+    return out
+
+
+def _nearest_on(point: Point) -> Callable[[Segment], tuple[float, float]]:
+    """segment_nearest for one point, with the same operations in the same order."""
+    lat1 = math.radians(point[0])
+    cos1 = math.cos(lat1)
+
+    def near(segment: Segment) -> tuple[float, float]:
+        lat0, lon0, scale, ay, dlon, ax, length = segment
+        px, py = (point[1] - lon0) * scale, point[0] - lat0
+        part = 0.0 if length == 0 else max(0.0, min(1.0, (px * ax + py * ay) / length))
+        lat2 = math.radians(lat0 + part * ay)
+        half_lat, half_lon = (lat2 - lat1) / 2, math.radians(lon0 + part * dlon - point[1]) / 2
+        inner = math.sin(half_lat) ** 2 + cos1 * math.cos(lat2) * math.sin(half_lon) ** 2
+        return part, 2 * EARTH_M * math.asin(min(1.0, math.sqrt(inner)))
+
+    return near
+
+
 def project(stops: Sequence[Point], shape: Sequence[Point]) -> list[tuple[int, float]]:
     """Place each stop on the shape in travel order; return (segment index, fraction).
 
@@ -48,16 +79,18 @@ def project(stops: Sequence[Point], shape: Sequence[Point]) -> list[tuple[int, f
     if len(shape) < 2:
         return [(0, 0.0)] * len(stops)
     count = len(shape) - 1
+    segments = _segments(shape)
     best = [0.0] * count
     picks: list[list[int]] = []
     fractions: list[list[float]] = []
     for stop in stops:
         row_cost, row_pick, row_part = [], [], []
         low, low_at = math.inf, 0
+        near = _nearest_on(stop)
         for index in range(count):
             if best[index] < low:
                 low, low_at = best[index], index
-            part, gap = segment_nearest(stop, shape[index], shape[index + 1])
+            part, gap = near(segments[index])
             row_cost.append(low + gap * gap)
             row_pick.append(low_at)
             row_part.append(part)

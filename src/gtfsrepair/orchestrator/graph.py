@@ -42,6 +42,7 @@ from gtfsrepair.orchestrator.refine import (
     write_outcome,
 )
 from gtfsrepair.protocol import JobResult, JobStatus
+from gtfsrepair.repairs import duplicates
 from gtfsrepair.repairs.base import Outcome, RepairContext
 from gtfsrepair.repairs.changes import read_changes
 from gtfsrepair.repairs.families import FAMILIES, detect, plan
@@ -72,6 +73,8 @@ POLL_S = 0.2
 START = "fork" if sys.platform == "linux" else "spawn"
 """How the early process starts: a fork has the modules loaded already, a spawn imports them."""
 EARLY_CODES = frozenset().union(*(CODES[name] for name in EARLY))
+GUESS_BYTES = 2_000_000
+"""Before the report is known, duplicates reads only files smaller than this."""
 SAY_S = 0.05
 """How often the wait for the input's report looks for the early families' line."""
 NEEDS = {
@@ -109,7 +112,7 @@ class Early:
     moved: list[str]
     after: NodeOutput = field(default_factory=lambda: NodeOutput({}))
     checked: NodeOutput = field(default_factory=lambda: NodeOutput({}))
-    seconds: tuple[float, float] = (0.0, 0.0)
+    seconds: tuple[float, float, float] = (0.0, 0.0, 0.0)
     facts: dict[tuple[str, ...], FeedFacts] = field(default_factory=dict)
 
 
@@ -277,12 +280,20 @@ class Graph:
         first = rows[0]
         return f"{len(rows):,} cited changes, first {first.file} row {first.row} ({first.code})"
 
-    def _early_repair(self, name: str, files: dict[str, str]) -> NodeOutput:
-        """Run one early family as if every code it answers were in the report; no choices."""
+    def _early_repair(self, name: str, files: dict[str, str], *, sure: bool = True) -> NodeOutput:
+        """Run one early family as if every code it answers were in the report; no choices.
+
+        Before the report is known, duplicates reads only the small files: a repeated row in a
+        big file waits for the rounds, which check every file the report names.
+        """
         codes = sorted(set().union(*(CODES[item] for item in EARLY)))
-        found = self._repair(
-            name, files, asdict(Report(errors=dict.fromkeys(codes, 1))), quiet=True
-        )
+        samples: dict[str, list[dict[str, Any]]] = {}
+        if name == "duplicates" and not sure:
+            feed = FeedState(self.blobs, files)
+            small = [n for n in sorted(files) if feed.path(n).stat().st_size < GUESS_BYTES]
+            samples = {duplicates.CODE: [{"filename": n} for n in small]}
+        report = Report(errors=dict.fromkeys(codes, 1), samples=samples)
+        found = self._repair(name, files, asdict(report), quiet=True)
         found.data |= {"cases": [], "decisions": []}
         return found
 
@@ -300,7 +311,7 @@ class Graph:
             known = told()
             wanted = known is None or bool(CODES[name] & known)
             if wanted and (not file or column in feed.header(file)):
-                found = self._early_repair(name, current.files)
+                found = self._early_repair(name, current.files, sure=known is not None)
             else:
                 blob = write_outcome(Outcome(), self.blobs)
                 data = {"outcome": blob, "replaced": {}, "cases": [], "decisions": []}
@@ -340,8 +351,10 @@ class Graph:
         self._facts(progress.files)
         self._facts(early.progress.files)
         early.facts = dict(self.known_facts)
+        counted = time.monotonic() - started
         early.after = checking.result()
-        early.seconds = (round(repaired, 2), round(time.monotonic() - started, 2))
+        done = time.monotonic() - started
+        early.seconds = (round(repaired, 2), round(counted, 2), round(done, 2))
         return early
 
     def _early_fits(self, early: Early, report: dict[str, Any], profile: dict[str, Any]) -> bool:
@@ -395,8 +408,9 @@ class Graph:
         after = self.nodes.run(1, "revalidate", partial(_same, early.after) if early else again)
         self.nodes.say("revalidate", f"round 1: {_total(after):,} errors")
         if early is not None:
-            repaired, checked = early.seconds
-            self.nodes.say("early", f"families {repaired} s, output validated {checked} s")
+            repaired, counted, checked = early.seconds
+            text = f"families {repaired} s, facts {counted} s, output validated {checked} s"
+            self.nodes.say("early", text)
         return current, after
 
     def _validate(self, files: dict[str, str], size: int) -> NodeOutput:

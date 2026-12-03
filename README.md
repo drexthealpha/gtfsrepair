@@ -1,7 +1,7 @@
 Live app, no sign-up: https://drexthealpha.github.io/gtfsrepair/
 
 <!-- numbers:videos -->
-Demo, 5.04 s, one uncut take: [video/demo.mp4](video/demo.mp4). Walkthrough, 13.0 s, 3 tasks: [video/walkthrough.mp4](video/walkthrough.mp4).
+Demo, 3.96 s, one uncut take: [video/demo.mp4](video/demo.mp4). Walkthrough, 10.96 s, 3 tasks: [video/walkthrough.mp4](video/walkthrough.mp4).
 <!-- /numbers -->
 
 [![ci](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml) [![e2e](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml) [![pages](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml) 

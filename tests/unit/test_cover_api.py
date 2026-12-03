@@ -519,3 +519,25 @@ def test_the_demo_feeds_are_fetched_once_and_only_as_pinned(
     app_module.prefetch_demos(blobs)
     assert fetched.count("https://a.example/good.zip") == 1
     assert "https://a.example/plain.zip" not in fetched
+
+
+def test_a_held_request_for_lines_returns_on_a_new_line_or_its_time(tmp_path: Path) -> None:
+    client, service = api(tmp_path)
+    service.db.add_job("j_h", "o", {}, "box", "Waiting for a worker.")
+    first = client.get("/api/jobs/j_h/events?after=0&wait=5").json()
+    assert [item["seq"] for item in first] == [1]
+
+    def later() -> None:
+        threading.Event().wait(0.3)
+        service.db.add_event("j_h", "validate", "4 errors")
+
+    threading.Thread(target=later).start()
+    started = time.monotonic()
+    found = client.get("/api/jobs/j_h/events?after=1&wait=5").json()
+    assert [item["text"] for item in found] == ["4 errors"]
+    assert time.monotonic() - started < 3
+    assert client.get("/api/jobs/j_h/events?after=2&wait=0.2").json() == []
+    service.db.set_job("j_h", status=JobStatus.DONE)
+    started = time.monotonic()
+    assert client.get("/api/jobs/j_h/events?after=2&wait=5").json() == []
+    assert time.monotonic() - started < 3

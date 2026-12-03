@@ -336,9 +336,16 @@ def _add_jobs(app: FastAPI, service: Service) -> None:
         return {name: found[name] for name in keep} | {"request": request}
 
     @app.get("/api/jobs/{job_id}/events")
-    def events(job_id: str, after: int = 0) -> list[dict[str, Any]]:
-        service.db.job(job_id)
-        return [item.model_dump() for item in service.db.events(job_id, after)]
+    def events(job_id: str, after: int = 0, wait: float = 0) -> list[dict[str, Any]]:
+        """Lines after `after`. With `wait`, hold the reply up to that many seconds (at most
+        WAIT_S) until a new line comes, so the page sees each line as soon as it is written."""
+        deadline = time.monotonic() + min(max(wait, 0.0), WAIT_S)
+        while True:
+            open_job = service.db.job(job_id)["status"] in OPEN
+            found = service.db.events(job_id, after)
+            if found or not open_job or time.monotonic() >= deadline:
+                return [item.model_dump() for item in found]
+            time.sleep(WAIT_STEP_S)
 
     @app.get("/api/jobs/{job_id}/trace")
     def trace(job_id: str) -> dict[str, Any]:
@@ -593,6 +600,12 @@ def _home_page(web: Path, version: dict[str, Any]) -> str:
     )
 
 
+WAIT_S = 10.0
+"""The longest a request for new job lines is held."""
+WAIT_STEP_S = 0.05
+"""How often a held request looks for new lines."""
+OPEN = frozenset({JobStatus.QUEUED, JobStatus.RUNNING})
+"""States in which a job may still write lines."""
 DEMO_BYTES = 100_000_000
 """The largest demo feed fetched at a start."""
 

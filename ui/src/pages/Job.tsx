@@ -31,6 +31,7 @@ const FILES = ["output.zip", "changes.json", "certificate.json", "agency_decisio
 const PAGE = 50;
 /** How often the job is asked for its state, in ms. */
 const POLL = 200;
+const HOLD = 8;
 
 type Result = {
   errors_before: Record<string, number>;
@@ -198,6 +199,7 @@ export default function Job() {
     let filesAsked = false;
     let polling = false;
     let timer = 0;
+    let delivered = false;
     let allChanges = 0;
 
     const log = (items: LogItem[]) => {
@@ -206,6 +208,7 @@ export default function Job() {
         const first = item.node === "validate" ? item.text.match(/^([\d,]+) errors/) : null;
         if (first?.[1]) setFirstBefore((had) => had ?? first[1] ?? null);
         if (item.node === "found") setFound((had) => had ?? item.text);
+        if (item.node === "deliver") delivered = true;
         seen = item.seq;
       }
       if (fresh.length) setEvents((had) => [...had, ...fresh]);
@@ -264,10 +267,11 @@ export default function Job() {
     };
     ctl.current.more = () => loadChanges(allChanges).catch(show);
 
+    // Until the verdict, the server holds each request for lines until a new one is written.
     const poll = async () => {
       try {
+        log(await call(`${api}/events?after=${seen}&wait=${delivered ? 0 : HOLD}`));
         const data = await call<JobRecord>(api);
-        log(await call(`${api}/events?after=${seen}`));
         draw(data);
         if (data.status === "done" && data.result) {
           if (!loaded) {
@@ -287,7 +291,7 @@ export default function Job() {
       return true;
     };
     const loop = async () => {
-      if (await poll()) timer = window.setTimeout(loop, POLL);
+      if (await poll()) timer = window.setTimeout(loop, delivered ? POLL : 0);
       else polling = false;
     };
     ctl.current.kick = () => {

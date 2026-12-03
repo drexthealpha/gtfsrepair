@@ -16,8 +16,10 @@ How to decide:
 - For a fare transfer rule with no count: when the rule has a duration limit, the time is its limit, so
   the count has no limit (-1).
 
-Quote: copy, word for word, the one sentence of the GTFS rules in the JSON that your choice follows.
-It is checked against the GTFS reference page; a quote that is not there sends the choice to the agency.
+Quote: copy, word for word, one sentence from "rules" in the JSON that your choice follows, without the
+field name. "notice" is the validator's description of the problem, not a rule: do not quote it. The
+quote is checked against the GTFS reference page; a quote that is not there sends the choice to the
+agency.
 
 Confidence, from 0 to 1:
 - 0.8 or more: the facts support one candidate and speak against the others.

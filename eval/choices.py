@@ -101,7 +101,7 @@ def single_prompt(case: Case, ask: Asker) -> Given:
 
 def facts_prompt(case: Case, ask: Asker) -> Given:
     """One short prompt and everything the product's request holds."""
-    request = choose_request(case, SONNET)
+    request = choose_request(case, SONNET, notice_apart=False)
     return _plain_prompt(case, ask, request["messages"][0]["content"])
 
 
@@ -122,7 +122,7 @@ def _plain_prompt(case: Case, ask: Asker, content: str) -> Given:
 
 def free_write(case: Case, ask: Asker) -> Given:
     """The same facts and rules, no candidate list."""
-    request = choose_request(case, SONNET)
+    request = choose_request(case, SONNET, notice_apart=False)
     problem = json.loads(request["messages"][0]["content"])
     problem.pop("candidates")
     request["messages"] = [{"role": "user", "content": json.dumps(problem, ensure_ascii=False)}]

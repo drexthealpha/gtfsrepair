@@ -1,7 +1,7 @@
 Live app, no sign-up: https://drexthealpha.github.io/gtfsrepair/
 
 <!-- numbers:videos -->
-Demo, 79.0 s, one uncut take: [video/demo.mp4](video/demo.mp4). Walkthrough, 77.7 s, 3 tasks: [video/walkthrough.mp4](video/walkthrough.mp4).
+Demo, 5.04 s, one uncut take: [video/demo.mp4](video/demo.mp4). Walkthrough, 13.24 s, 3 tasks: [video/walkthrough.mp4](video/walkthrough.mp4).
 <!-- /numbers -->
 
 [![ci](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/ci.yml) [![e2e](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/e2e.yml) [![pages](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml/badge.svg)](https://github.com/drexthealpha/gtfsrepair/actions/workflows/pages.yml) 
@@ -113,7 +113,7 @@ Labels come from the agencies: dataset N fails, the same feed's next dataset doe
 <!-- numbers:choices -->
 | real (97 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| product | 5 of 28 | 19 | 4 | 34 of 49 | 0 | 97 | 0.689 |
+| product | 6 of 28 | 16 | 6 | 33 of 49 | 0 | 97 | 0.700 |
 | tools_only | 0 of 28 | 28 | 0 | 49 of 49 | 0 | 0 | 0.000 |
 | single_prompt | 0 of 28 | 23 | 5 | 44 of 49 | 0 | 97 | 0.417 |
 | facts_prompt | 2 of 28 | 23 | 3 | 37 of 49 | 0 | 97 | 0.648 |
@@ -121,7 +121,7 @@ Labels come from the agencies: dataset N fails, the same feed's next dataset doe
 
 | mutated (30 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| product | 20 of 30 | 6 | 4 | 0 of 0 | 0 | 30 | 0.176 |
+| product | 25 of 30 | 1 | 4 | 0 of 0 | 0 | 30 | 0.169 |
 | tools_only | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 0 | 0.000 |
 | single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.122 |
 | facts_prompt | 16 of 30 | 8 | 6 | 0 of 0 | 0 | 30 | 0.217 |
@@ -129,7 +129,7 @@ Labels come from the agencies: dataset N fails, the same feed's next dataset doe
 
 | mutated_heldout (30 cases) | right | left to the agency | wrong | removals left to the agency | values not in the feed | calls | dollars |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| product | 20 of 30 | 9 | 1 | 0 of 0 | 0 | 30 | 0.174 |
+| product | 27 of 30 | 2 | 1 | 0 of 0 | 0 | 30 | 0.167 |
 | tools_only | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 0 | 0.000 |
 | single_prompt | 0 of 30 | 30 | 0 | 0 of 0 | 0 | 30 | 0.123 |
 | facts_prompt | 8 of 30 | 12 | 10 | 0 of 0 | 0 | 30 | 0.216 |

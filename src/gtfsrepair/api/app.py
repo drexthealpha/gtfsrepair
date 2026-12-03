@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import httpx
-from fastapi import BackgroundTasks, FastAPI, File, Form, Request, UploadFile
+from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import (
     FileResponse,
@@ -30,6 +30,7 @@ from fastapi.responses import (
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from starlette.background import BackgroundTask
 from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
@@ -143,9 +144,9 @@ def make_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="gtfsrepair", version=__version__, lifespan=life)
     app.state.service = service
     _add_errors(app, service)
+    _add_create(app, service)
     _add_health(app, service)
     _add_jobs(app, service)
-    _add_create(app, service)
     _add_uploads(app, service)
     _add_actions(app, service)
     _add_internal(app, service)
@@ -284,7 +285,7 @@ def _version(service: Service) -> dict[str, Any]:
 
 def _add_create(app: FastAPI, service: Service) -> None:
     @app.post("/api/jobs", status_code=202)
-    async def create(request: Request, background: BackgroundTasks, fault: str = "") -> Response:
+    async def create(request: Request, fault: str = "") -> Response:
         key = request.headers.get("idempotency-key", "")
         if not key or len(key) > MAX_KEY:
             raise KeyRequiredError
@@ -318,10 +319,10 @@ def _add_create(app: FastAPI, service: Service) -> None:
             made = add_job(service, owner, request_body | {"size": size}, size, job_id)
             return JSONResponse(made, ACCEPTED, headers=counted)
         service.db.add_job(job_id, owner, request_body, SIZING, "Waiting for a worker.")
-        background.add_task(place, service, job_id, job.feed_url)
         url = f"/jobs/{job_id}"
+        sizing = BackgroundTask(place, service, job_id, job.feed_url)
         return JSONResponse(
-            {"job_id": job_id, "url": url}, ACCEPTED, headers=counted, background=background
+            {"job_id": job_id, "url": url}, ACCEPTED, headers=counted, background=sizing
         )
 
 

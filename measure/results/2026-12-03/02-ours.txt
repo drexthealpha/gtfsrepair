@@ -1,2 +1,2 @@
 1.26.1
-functions: 647; CCN>15: 0 (0.00%); CCN>10: 32; max CCN: 15; mean CCN: 3.62
+functions: 649; CCN>15: 0 (0.00%); CCN>10: 32; max CCN: 15; mean CCN: 3.62

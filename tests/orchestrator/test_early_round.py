@@ -20,6 +20,7 @@ from gtfsrepair.orchestrator.refine import Progress
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.db import Database
 from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator import warm as warm_jvm
 from gtfsrepair.validator.runner import Report, ValidatorLimits, start_options
 from tests.feeds import BASE, BROKEN, OVERLAP, make_feed, stop_times
 
@@ -155,8 +156,12 @@ def test_the_first_cited_change_shows_before_the_verdict(tmp_path: Path) -> None
     assert nodes.index("found") < nodes.index("deliver")
 
 
-def test_the_warm_up_runs_on_the_bundled_tiny_feed() -> None:
+def test_the_warm_up_runs_on_the_bundled_tiny_feed(monkeypatch: pytest.MonkeyPatch) -> None:
+    started: list[Path] = []
+    monkeypatch.setattr(warm_jvm, "start", started.append)
+    monkeypatch.setattr(graph_module, "WARM_ROUNDS", 2)
     graph_module.warm(web_folder() / "warm.zip")
+    assert len(started) == 1
 
 
 def test_before_the_report_duplicates_reads_only_small_files(

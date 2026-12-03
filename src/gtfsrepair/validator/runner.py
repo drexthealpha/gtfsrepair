@@ -22,6 +22,7 @@ from gtfsrepair.errors import (
     ValidatorTimeoutError,
 )
 from gtfsrepair.http.client import TIMEOUT_S, download
+from gtfsrepair.validator import warm
 
 VERSION = "9.0.0"
 JAR_URL = (
@@ -168,6 +169,24 @@ def release_memory() -> None:
         ctypes.CDLL("libc.so.6").malloc_trim(0)
 
 
+WARM_HEAPS = ("768m", "2g")
+"""The size classes the warm JVM takes; a larger feed gets a JVM of its own."""
+
+
+def _warm_report(
+    arguments: list[str], out_dir: Path, limits: ValidatorLimits, feed_zip: Path
+) -> Report | None:
+    """Run in the warm JVM when there is one and the feed is in its size classes."""
+    if limits.heap not in WARM_HEAPS:
+        return None
+    try:
+        took = warm.run(arguments, limits.seconds)
+    except TimeoutError as exc:
+        raise ValidatorTimeoutError(str(feed_zip)) from exc
+    report = out_dir / "report.json"
+    return read_report(report) if took and report.exists() else None
+
+
 def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = None) -> Report:
     """Validate a zip or a folder; raise a typed error on memory, time or crash."""
     limits = limits or limits_for(feed_zip.stat().st_size)
@@ -176,11 +195,15 @@ def validate(feed_zip: Path, out_dir: Path, limits: ValidatorLimits | None = Non
         raise JavaMissingError
     out_dir.mkdir(parents=True, exist_ok=True)
     jar = jar_path()
+    arguments = ["-i", str(feed_zip), "-o", str(out_dir), "-t", str(limits.threads), "-svu"]
+    found = _warm_report(arguments, out_dir, limits, feed_zip)
+    if found is not None:
+        return found
     command = [java, f"-Xmx{limits.heap}", "-XX:-UseBASE64Intrinsics"]
     if limits.parallel_gc:
         command += ["-XX:+UseParallelGC", f"-Xms{limits.heap}"]
     command += [*start_options(jar, limits.fast_start), "-jar", str(jar)]
-    command += ["-i", str(feed_zip), "-o", str(out_dir), "-t", str(limits.threads), "-svu"]
+    command += arguments
     log_file = out_dir / "validator.log"
     release_memory()
     with log_file.open("wb") as sink:

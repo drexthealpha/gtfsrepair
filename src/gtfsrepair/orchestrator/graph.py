@@ -49,6 +49,7 @@ from gtfsrepair.repairs.families import FAMILIES, detect, plan
 from gtfsrepair.repairs.scope import IN_SCOPE
 from gtfsrepair.store.blobs import BlobStore
 from gtfsrepair.store.feed import FeedState
+from gtfsrepair.validator import warm as warm_jvm
 from gtfsrepair.validator.invariants import (
     FeedFacts,
     feed_counts,
@@ -61,6 +62,7 @@ from gtfsrepair.validator.runner import (
     SMALL_FEED_BYTES,
     Report,
     ValidatorLimits,
+    jar_path,
     limits_for,
     validate,
 )
@@ -83,6 +85,8 @@ EARLY_WAIT_S = 120.0
 ONLY_WHEN_KNOWN = frozenset({shape_dist.EXCEEDS})
 """Codes the early round acts on only once the input's report holds them: finding them reads every
 shape, and no feed of the 61 has them."""
+WARM_ROUNDS = 12
+"""Runs of the tiny feed that warm the validator JVM at a start."""
 GUESS_BYTES = 2_000_000
 """Before the report is known, duplicates reads only files smaller than this."""
 SAY_S = 0.05
@@ -818,12 +822,15 @@ def _early_child(pipe: Connection, inbox: Connection, start: dict[str, Any]) -> 
 
 
 def warm(feed_zip: Path) -> None:
-    """Validate a tiny feed and run the early families on it once, so the first job after a
-    start does not pay for cold files, a cold JVM and first imports."""
+    """Start the warm validator JVM and validate a tiny feed in it WARM_ROUNDS times, then run
+    the early families once, so the first job after a start does not pay for cold files, a cold
+    JVM and first imports. The JVM starts first: the early process inherits its port."""
+    warm_jvm.start(jar_path())
     with tempfile.TemporaryDirectory() as work:
         blobs = BlobStore(Path(work))
         feed = FeedState.unpack(feed_zip, blobs)
-        run_validator(feed, limits_for(feed_zip.stat().st_size))
+        for _ in range(WARM_ROUNDS):
+            run_validator(feed, limits_for(feed_zip.stat().st_size))
         graph = Graph(JobInput("warm"), cast(NodeRunner, None), blobs, cast(Chooser, None))
         graph._early(Progress(files=feed.files))
         context: Any = multiprocessing.get_context(START)

@@ -118,10 +118,19 @@ def _select_text(path: Path, text: str, names: tuple[str, ...]) -> Iterator[tupl
         if cells is None or rows.line_num != number:
             yield from ((at, row) for at, row in _select_lines(path, names) if at >= number)
             return
-        if not cells or (len(cells) == 1 and cells[0] != "" and not cells[0].strip()):
-            continue
-        size = len(cells)
-        yield number, [cells[at].strip() if 0 <= at < size else "" for at in places]
+        if _filled(cells):
+            yield number, _picked(cells, places)
+
+
+def _filled(cells: list[str]) -> bool:
+    """Say whether a record read by csv.reader is not a blank line."""
+    return bool(cells) and not (len(cells) == 1 and cells[0] != "" and not cells[0].strip())
+
+
+def _picked(cells: list[str], places: list[int]) -> list[str]:
+    """Return the trimmed cells at the places; a place past the record reads as empty."""
+    size = len(cells)
+    return [cells[at].strip() if 0 <= at < size else "" for at in places]
 
 
 def _select_lines(path: Path, names: tuple[str, ...]) -> Iterator[tuple[int, list[str]]]:

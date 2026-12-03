@@ -18,6 +18,7 @@ dependencies = [
   "uvicorn>=0.30",
   "uvloop>=0.19; sys_platform != 'win32'",
   "httptools>=0.6",
+  "pyarrow>=17; sys_platform != 'emscripten'",
 ]
 
 [project.scripts]
@@ -61,6 +62,10 @@ platform = "linux"
 mypy_path = "src"
 explicit_package_bases = true
 files = ["src", "scan", "tools", "tests", "eval", "scripts", "bench"]
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

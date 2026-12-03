@@ -1,0 +1,6 @@
+shape_dist: trips that go back found by the pyarrow C reader, the rest unchanged (HEAD fe05431's shape_dist against the working tree); both families with every code, and stop_distances with only decreasing_or_equal_stop_time_distance, which takes the fast path; 27 of the 35 local feeds take it, the others fall back
+feeds 18 different 0 old 31.3 s new 24.2 s
+feeds 16 different 0 old 11.5 s new 10.7 s
+codespace: mdb-15-202611080040.zip changes 159 old 7.08 s new 5.46 s
+codespace: ntd-40-4-202611240107.zip changes 0 old 12.40 s new 7.90 s
+codespace: feeds 2 different 0 old 19.5 s new 13.4 s

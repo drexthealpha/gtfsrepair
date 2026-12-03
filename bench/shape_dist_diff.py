@@ -34,9 +34,14 @@ def outcomes(module: ModuleType, blobs: BlobStore, feed: FeedState) -> tuple[flo
     """Run both families and return their edits, changes, cases and decisions."""
     started = time.perf_counter()
     out = []
-    for family in (module.repair_shapes, module.repair_stop_times):
+    runs = [
+        (module.repair_shapes, CODES),
+        (module.repair_stop_times, CODES),
+        (module.repair_stop_times, (shape_dist.STOP_TIMES,)),
+    ]
+    for family, codes in runs:
         context = RepairContext(
-            FeedState(blobs, feed.files), Report(errors=dict.fromkeys(CODES, 1))
+            FeedState(blobs, feed.files), Report(errors=dict.fromkeys(codes, 1))
         )
         found = family(context)
         cases = [case.case_id for case in found.cases]

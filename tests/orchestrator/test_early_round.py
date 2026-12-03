@@ -243,7 +243,8 @@ def test_the_early_child_hears_the_codes_and_sends_its_line_first(
     inbox, outbox = multiprocessing.Pipe(duplex=False)
     outbox.send(frozenset({BLOCK}))
     progress = Progress(files=feed.files)
-    graph_module._early_child(pipe, inbox, str(blobs.root), progress.to_json(), 1)
+    start = {"root": str(blobs.root), "files": progress.to_json(), "size": 1}
+    graph_module._early_child(pipe, inbox, start)
     kind, text = reader.recv()
     assert (kind, text.endswith(f"({BLOCK})")) == ("found", True)
     assert reader.recv()[0] == "done"

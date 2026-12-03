@@ -178,7 +178,9 @@ class Graph:
             needed = set(before["errors"]) & EARLY_CODES
             if needed:
                 ahead.tell(frozenset(needed))
+                counting = _background(partial(self._facts, progress.files))
                 early = ahead.result(partial(job.say, "found"))
+                counting.result()
             else:
                 ahead.stop()
         planned = job.run(0, "plan", lambda: NodeOutput({"families": plan(before["errors"])}))
@@ -355,7 +357,6 @@ class Graph:
             return None
         repaired = time.monotonic() - started
         checking = _background(partial(self._validate, early.progress.files, size))
-        self._facts(progress.files)
         self._facts(early.progress.files)
         early.facts = dict(self.known_facts)
         counted = time.monotonic() - started
@@ -704,7 +705,8 @@ class EarlyProcess:
         self.final: tuple[Early | None] | None = None
         self.pipe, child = context.Pipe(duplex=False)
         inbox, self.outbox = context.Pipe(duplex=False)
-        args = (child, inbox, str(root), progress.to_json(), size, set(JAR_CHECKED))
+        start = {"root": str(root), "files": progress.to_json(), "size": size}
+        args = (child, inbox, start | {"checked": set(JAR_CHECKED)})
         self.process = context.Process(target=_early_child, args=args, daemon=True)
         self.process.start()
         child.close()
@@ -760,19 +762,16 @@ def _nothing(*_args: object) -> None:
     """Stands for a call this platform does not have."""
 
 
-def _early_child(
-    pipe: Connection,
-    inbox: Connection,
-    root: str,
-    files: dict[str, Any],
-    size: int,
-    checked: set[tuple[str, int, int]] | None = None,
-) -> None:
-    """In the early process: its own process group, lowest priority, then the early families."""
+def _early_child(pipe: Connection, inbox: Connection, start: dict[str, Any]) -> None:
+    """In the early process: its own process group, lowest priority, then the early families.
+
+    `start` holds the blob folder, the input's files, the zip's size and the JAR files already
+    checked by the job's process.
+    """
     getattr(os, "setpgrp", _nothing)()
-    JAR_CHECKED.update(checked or ())
+    JAR_CHECKED.update(start.get("checked", ()))
     getattr(os, "nice", _nothing)(19)
-    blobs = BlobStore(Path(root))
+    blobs = BlobStore(Path(start["root"]))
     graph = Graph(JobInput("early"), cast(NodeRunner, None), blobs, cast(Chooser, None))
     heard: list[frozenset[str]] = []
 
@@ -784,7 +783,7 @@ def _early_child(
     def found(text: str) -> None:
         pipe.send(("found", text))
 
-    early = graph._early_checked(Progress.from_json(files), size, told, found)
+    early = graph._early_checked(Progress.from_json(start["files"]), start["size"], told, found)
     pipe.send(("done", early))
 
 

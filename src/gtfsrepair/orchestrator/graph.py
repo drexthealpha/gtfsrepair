@@ -184,7 +184,7 @@ class Graph:
             needed = set(before["errors"]) & EARLY_CODES
             if needed:
                 ahead.tell(frozenset(needed))
-                counting = _background(partial(self._facts, progress.files))
+                counting = _background(partial(self._facts_quietly, progress.files))
                 early = ahead.result(partial(job.say, "found"))
                 counting.result()
             else:
@@ -253,6 +253,12 @@ class Graph:
         with tempfile.TemporaryDirectory(dir=self.blobs.root) as work:
             written = FeedState(self.blobs, files).write_zip(Path(work) / "output.zip")
             return self.blobs.put(written)
+
+    def _facts_quietly(self, files: dict[str, str]) -> FeedFacts:
+        """Count a feed version on a thread at the lowest priority, as the early process runs:
+        the validator of the early output, under that process, keeps the CPU."""
+        _lowest_priority(threading.get_native_id())
+        return self._facts(files)
 
     def _facts(self, files: dict[str, str]) -> FeedFacts:
         """Count a feed version once; the same four files give the same facts."""
@@ -774,6 +780,12 @@ class EarlyProcess:
             getattr(os, "killpg", _nothing)(self.process.pid or 0, getattr(signal, "SIGKILL", 9))
         self.process.kill()
         self.process.join()
+
+
+def _lowest_priority(thread: int) -> None:
+    """Run one thread at nice 19 where threads have their own priority (Linux)."""
+    with contextlib.suppress(OSError):
+        getattr(os, "setpriority", _nothing)(getattr(os, "PRIO_PROCESS", 0), thread, 19)
 
 
 def _nothing(*_args: object) -> None:

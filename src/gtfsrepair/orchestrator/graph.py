@@ -17,6 +17,7 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 from collections.abc import Callable
 from concurrent.futures import Future
 from concurrent.futures import TimeoutError as Waiting
@@ -85,8 +86,10 @@ EARLY_WAIT_S = 120.0
 ONLY_WHEN_KNOWN = frozenset({shape_dist.EXCEEDS})
 """Codes the early round acts on only once the input's report holds them: finding them reads every
 shape, and no feed of the 61 has them."""
-WARM_ROUNDS = 12
-"""Runs of the tiny feed that warm the validator JVM at a start."""
+WARM_ROUNDS = 6
+"""Runs of the larger warm-up feed that warm the validator JVM at a start."""
+WARM_COPIES = 5000
+"""Copies of the bundled tiny feed's trips in the warm-up feed: 60,000 stop times."""
 GUESS_BYTES = 2_000_000
 """Before the report is known, duplicates reads only files smaller than this."""
 SAY_S = 0.05
@@ -821,6 +824,27 @@ def _early_child(pipe: Connection, inbox: Connection, start: dict[str, Any]) -> 
     pipe.send(("done", early))
 
 
+def _repeated(source: Path, target: Path, copies: int) -> Path:
+    """Write a feed whose trips and stop times are those of `source` repeated `copies` times
+    under new trip and block ids: a feed of a real size, only to warm the validator JVM."""
+    with zipfile.ZipFile(source) as given, zipfile.ZipFile(target, "w") as made:
+        for name in given.namelist():
+            lines = given.read(name).decode("utf-8").splitlines()
+            if name in {"trips.txt", "stop_times.txt"}:
+                header, rows = lines[0], lines[1:]
+                lines = [header] + [_renamed(row, n) for n in range(copies) for row in rows]
+            made.writestr(name, "\n".join(lines) + "\n")
+    return target
+
+
+def _renamed(row: str, number: int) -> str:
+    """Give the trip and block ids of a trips.txt or stop_times.txt row a copy number."""
+    return ",".join(
+        f"{cell}-{number}" if cell[:1] in {"T", "B"} and cell[1:].isdigit() else cell
+        for cell in row.split(",")
+    )
+
+
 def warm(feed_zip: Path) -> None:
     """Start the warm validator JVM and validate a tiny feed in it WARM_ROUNDS times, then run
     the early families once, so the first job after a start does not pay for cold files, a cold
@@ -829,8 +853,9 @@ def warm(feed_zip: Path) -> None:
     with tempfile.TemporaryDirectory() as work:
         blobs = BlobStore(Path(work))
         feed = FeedState.unpack(feed_zip, blobs)
+        larger = _repeated(feed_zip, Path(work) / "larger.zip", WARM_COPIES)
         for _ in range(WARM_ROUNDS):
-            run_validator(feed, limits_for(feed_zip.stat().st_size))
+            run_validator(FeedState.unpack(larger, blobs), limits_for(larger.stat().st_size))
         graph = Graph(JobInput("warm"), cast(NodeRunner, None), blobs, cast(Chooser, None))
         graph._early(Progress(files=feed.files))
         context: Any = multiprocessing.get_context(START)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import multiprocessing
 import os
 import sqlite3
+import zipfile
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any, cast
@@ -159,7 +160,8 @@ def test_the_first_cited_change_shows_before_the_verdict(tmp_path: Path) -> None
 def test_the_warm_up_runs_on_the_bundled_tiny_feed(monkeypatch: pytest.MonkeyPatch) -> None:
     started: list[Path] = []
     monkeypatch.setattr(warm_jvm, "start", started.append)
-    monkeypatch.setattr(graph_module, "WARM_ROUNDS", 2)
+    monkeypatch.setattr(graph_module, "WARM_ROUNDS", 1)
+    monkeypatch.setattr(graph_module, "WARM_COPIES", 2)
     graph_module.warm(web_folder() / "warm.zip")
     assert len(started) == 1
 
@@ -288,3 +290,16 @@ def test_after_a_change_the_early_round_guesses_no_more(tmp_path: Path) -> None:
     assert graph._early(progress, lambda: None).moved == ["duplicates"]
     both = frozenset({"duplicate_key", "decreasing_or_equal_stop_time_distance"})
     assert graph._early(progress, lambda: both).moved == ["duplicates", "stop_distances"]
+
+
+def test_the_warm_up_feed_repeats_the_trips_under_new_ids(tmp_path: Path) -> None:
+    larger = graph_module._repeated(web_folder() / "warm.zip", tmp_path / "l.zip", 3)
+    with zipfile.ZipFile(larger) as made:
+        trips = made.read("trips.txt").decode().splitlines()
+        times = made.read("stop_times.txt").decode().splitlines()
+        stops = made.read("stops.txt").decode().splitlines()
+    assert len(trips) == 1 + 3 * 3
+    assert len(times) == 1 + 3 * 12
+    assert trips[1].split(",")[2] == "T1-0"
+    assert trips[-1].split(",")[5] == "B2-2"
+    assert len(stops) == 5

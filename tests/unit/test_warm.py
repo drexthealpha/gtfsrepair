@@ -181,3 +181,20 @@ def test_the_runner_asks_the_warm_jvm_only_for_its_sizes(
     found = runner._warm_report([], tmp_path, small, feed)
     assert found is not None
     assert found.errors == {}
+
+
+def test_validate_returns_the_report_of_a_warm_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def warm_run(arguments: list[str], _seconds: float) -> bool:
+        out = Path(arguments[arguments.index("-o") + 1])
+        (out / "report.json").write_text('{"notices": []}', encoding="utf-8")
+        return True
+
+    monkeypatch.setattr(warm, "run", warm_run)
+    monkeypatch.setattr(runner, "jar_path", lambda: tmp_path / "validator.jar")
+    monkeypatch.setattr(shutil, "which", lambda _name: "java")
+    feed = tmp_path / "feed.zip"
+    feed.write_bytes(b"zip")
+    found = runner.validate(feed, tmp_path / "out", runner.ValidatorLimits("768m"))
+    assert found.errors == {}

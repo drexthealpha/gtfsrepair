@@ -20,8 +20,7 @@ jobs:
       - env: { URL: "${{ inputs.url }}" }
         run: |
           mkdir -p out
-          curl -sS -H "X-Tunnel-Skip-AntiPhishing-Page: True" -o ready.txt -w "%{http_code}
-" "$URL/health/readiness" | tee code.txt; cat ready.txt; grep -qx 200 code.txt
+          curl -sS -H "X-Tunnel-Skip-AntiPhishing-Page: True" -o ready.txt -w "%{http_code}\n" "$URL/health/readiness" | tee code.txt; cat ready.txt; grep -qx 200 code.txt
           python measure/live_page.py "$URL" time out > out/08-ours.txt
           python measure/live_page.py "$URL" walk out > out/18-ours.txt
           python measure/live_page.py "$URL" demo out > out/21-ours.txt

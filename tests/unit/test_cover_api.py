@@ -5,11 +5,11 @@ import json
 import logging
 import os
 import runpy
-import threading
 import socket
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager

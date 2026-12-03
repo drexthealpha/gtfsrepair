@@ -1,7 +1,7 @@
-{"case": "c503x2", "outcome": "success", "seconds": 1.29, "message_shown": "ok"}
+{"case": "c503x2", "outcome": "success", "seconds": 1.4, "message_shown": "ok"}
 {"case": "c400", "outcome": "UpstreamRejectedError", "seconds": 0.01, "message_shown": "An outside service refused the request. It was not retried. Check the feed URL, then send again; this request was not retried."}
 {"case": "c429ra2", "outcome": "success", "seconds": 2.01, "message_shown": "ok"}
-{"case": "c429ra300", "outcome": "UpstreamRateLimitedError", "seconds": 0.0, "message_shown": "An outside service is rate limiting us and asked for a longer wait than we allow. Wait for the seconds in retry-after, then send again."}
-{"case": "c500always", "outcome": "UpstreamUnavailableError", "seconds": 1.23, "message_shown": "An outside service did not answer after 2 retries. Try again in a few minutes. Wait a few minutes, then send the same request with the same Idempotency-Key."}
-{"case": "cbadjson", "outcome": "ModelReplyInvalidError", "seconds": 1.31, "message_shown": "Claude's reply did not match the schema, so the choice is listed for the agency. Answer the choice in agency_decisions.json."}
-{"case": "crefused", "outcome": "UpstreamUnavailableError", "seconds": 1.22, "message_shown": "An outside service did not answer after 2 retries. Try again in a few minutes. Wait a few minutes, then send the same request with the same Idempotency-Key."}
+{"case": "c429ra300", "outcome": "UpstreamRateLimitedError", "seconds": 0.01, "message_shown": "An outside service is rate limiting us and asked for a longer wait than we allow. Wait for the seconds in retry-after, then send again."}
+{"case": "c500always", "outcome": "UpstreamUnavailableError", "seconds": 1.5, "message_shown": "An outside service did not answer after 2 retries. Try again in a few minutes. Wait a few minutes, then send the same request with the same Idempotency-Key."}
+{"case": "cbadjson", "outcome": "ModelReplyInvalidError", "seconds": 1.26, "message_shown": "Claude's reply did not match the schema, so the choice is listed for the agency. Answer the choice in agency_decisions.json."}
+{"case": "crefused", "outcome": "UpstreamUnavailableError", "seconds": 1.31, "message_shown": "An outside service did not answer after 2 retries. Try again in a few minutes. Wait a few minutes, then send the same request with the same Idempotency-Key."}

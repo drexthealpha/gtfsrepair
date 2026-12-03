@@ -1,5 +1,5 @@
-{"target": "ours", "concurrency": 1, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 1.16, "throughput_rps": 1729.3, "p50_ms": 0.48, "p95_ms": 0.59, "p99_ms": 1.49, "max_ms": 35.02}
-{"target": "ours", "concurrency": 5, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 0.82, "throughput_rps": 2445.0, "p50_ms": 1.65, "p95_ms": 3.39, "p99_ms": 3.46, "max_ms": 6.32}
-{"target": "ours", "concurrency": 20, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 0.78, "throughput_rps": 2554.7, "p50_ms": 7.43, "p95_ms": 12.6, "p99_ms": 15.21, "max_ms": 68.77}
-{"target": "ours", "concurrency": 20, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 0.72, "throughput_rps": 2765.2, "p50_ms": 6.66, "p95_ms": 11.51, "p99_ms": 14.6, "max_ms": 73.36}
-{"target": "ours", "concurrency": 20, "requests": 5000, "errors": 0, "error_kinds": [], "duration_s": 1.97, "throughput_rps": 2539.6, "p50_ms": 7.53, "p95_ms": 11.93, "p99_ms": 15.83, "max_ms": 71.12}
+{"target": "ours", "concurrency": 1, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 1.13, "throughput_rps": 1774.4, "p50_ms": 0.52, "p95_ms": 0.61, "p99_ms": 1.71, "max_ms": 12.22}
+{"target": "ours", "concurrency": 5, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 0.86, "throughput_rps": 2325.7, "p50_ms": 1.73, "p95_ms": 3.52, "p99_ms": 3.6, "max_ms": 6.16}
+{"target": "ours", "concurrency": 20, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 0.79, "throughput_rps": 2539.2, "p50_ms": 7.33, "p95_ms": 12.66, "p99_ms": 15.48, "max_ms": 67.18}
+{"target": "ours", "concurrency": 20, "requests": 2000, "errors": 0, "error_kinds": [], "duration_s": 0.76, "throughput_rps": 2632.5, "p50_ms": 7.05, "p95_ms": 11.64, "p99_ms": 15.68, "max_ms": 70.19}
+{"target": "ours", "concurrency": 20, "requests": 5000, "errors": 0, "error_kinds": [], "duration_s": 2.0, "throughput_rps": 2495.5, "p50_ms": 7.67, "p95_ms": 11.88, "p99_ms": 16.36, "max_ms": 79.87}
